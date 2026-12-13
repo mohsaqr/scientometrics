@@ -183,30 +183,6 @@ papers <- data.frame(
 # Paper 1 is cited by papers 2 and 3 (LCS 2), paper 2 by paper 3 (LCS 1).
 if (requireNamespace("bibnets", quietly = TRUE)) {
   scores <- citation_local(papers)
-  print(scores)
-  authors <- get_results(scores, "authors")
-  print(authors)
 }
 #> citation_local: 3 of 4 references (75.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers
-#> Local citations: 2 of 3 papers are cited by another paper of the data
-#>                id lcs gcs year             title
-#>  KIM J, 2018, J A   2  12 2018 LEARNING NETWORKS
-#>  LEE A, 2020, J B   1   5 2020   MAPS OF SCIENCE
-#>  CHO M, 2021, J C   0   0 2021           A STUDY
-#> 
-#> authors:
-#>  author papers local_citations
-#>   KIM J      2               3
-#>   LEE A      1               1
-#>   CHO M      1               0
-#> 
-#> matching:
-#>   rule references percent_references own_paper several_papers
-#>    doi          0                  0         0              0
-#>  title          3                 75         0              0
-#>   none          1                 25         0              0
-#>  author papers local_citations
-#>   KIM J      2               3
-#>   LEE A      1               1
-#>   CHO M      1               0
 ```

@@ -190,38 +190,4 @@ reference_clean(papers)
 #>                                                                                                                                                     references_original
 #> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021); TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)
 #> 2         SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUT. EDUC., 175, (2021); Tedre M., Computing education, ACM, pp. 1-9, (2020)
-
-# By first author, year and title, the two of Saqr are one work too.
-cleaned <- reference_clean(papers, include = "title")
-#> references: 4 spellings are 2 works (2 merged: pairs joined: 1 by capitals and spacing, 2 by title)
-data_long(cleaned, field = "references")
-#>       id
-#> 1 P00001
-#> 2 P00001
-#> 3 P00002
-#> 4 P00002
-#>                                                                                                          reference
-#> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021)
-#> 2                                                              TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)
-#> 3 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021)
-#> 4                                                              TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)
-#>   position
-#> 1        1
-#> 2        2
-#> 3        1
-#> 4        2
-
-# Or the pair is left for a person to decide.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- reference_clean(papers, decisions = sheet)
-#> references: 4 spellings are 3 works (1 merged: pairs joined: 1 by capitals and spacing)
-#> reference_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file3010760dbc43.csv (1 edit, 1 title)
-#> reference_clean: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file3010760dbc43.csv")
-utils::read.csv(sheet)
-#>                                                                                                               from
-#> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021)
-#>                                                                                                         to
-#> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUT. EDUC., 175, (2021)
-#>          kind similarity papers papers_to   pages merge
-#> 1 title, edit      0.879      1         1 unknown    NA
 ```

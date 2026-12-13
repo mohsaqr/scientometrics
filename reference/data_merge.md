@@ -103,30 +103,4 @@ stacked
 #> 2 P00002 Another 2021   <NA>  Bo Kim scopus    P00002
 #> 3 P00003 A STUDY 2020 10.1/A   A LEE    wos    P00001
 #> 4 P00004   Third 2022 10.1/c  C PARK    wos    P00002
-# The record of both databases is removed next, by a named rule.
-data_deduplicate(stacked)
-#> data_deduplicate: 1 of 4 records removed (25.0%; doi: 1, title_year: 0); 3 papers remain
-#> 3 records kept of 4, 1 removed
-#>        rule                                                description removed
-#>         doi                             same DOI, titles not different       1
-#>  title_year same title and year; in one source, journals not different       0
-#>  review
-#>       0
-#>       0
-#> 
-#> papers:
-#>      id   title year    doi authors origin origin_id
-#>  P00001 A study 2020 10.1/a Ann Lee scopus    P00001
-#>  P00002 Another 2021   <NA>  Bo Kim scopus    P00002
-#>  P00004   Third 2022 10.1/c  C PARK    wos    P00002
-#> 
-#> removed:
-#>      id rule duplicate_of   kept   title year    doi authors origin origin_id
-#>  P00003  doi       P00001 P00001 A STUDY 2020 10.1/A   A LEE    wos    P00001
-#> 
-#> review:
-#>  [1] id           other_id     reason       similarity   title       
-#>  [6] other_title  year         other_year   doi          other_doi   
-#> [11] origin       other_origin
-#> <0 rows> (or 0-length row.names)
 ```

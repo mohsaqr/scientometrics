@@ -210,38 +210,4 @@ author_clean(papers)
 #> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed
 #> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed
 #> 3 P00003       Gasevic, Dragan; Saqr, M. 2023       Gašević, Dragan; Saqr, M.
-author_clean(papers, include = "conservative")
-#> author_clean: 5 written forms are 4 names; 1 papers changed; forms treated as one when they differ only by capitals, spacing
-#>       id                         authors year                authors_original
-#> 1 P00001 Gašević, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed
-#> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed
-#> 3 P00003       Gašević, Dragan; Saqr, M. 2023       Gašević, Dragan; Saqr, M.
-author_clean(papers, include = c("accents", "initials"))
-#> author_clean: 5 written forms are 2 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents, initials
-#>       id                         authors year                authors_original
-#> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed
-#> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed
-#> 3 P00003 Gasevic, Dragan; Saqr, Mohammed 2023       Gašević, Dragan; Saqr, M.
-
-# The pairs left to decide go to a sheet. Answer yes or no in `merge`,
-# then apply the answers; a row left empty changes nothing.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- author_clean(papers, decisions = sheet)
-#> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents
-#> author_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30107e127ed0.csv (1 initials)
-#> author_clean: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30107e127ed0.csv")
-pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
-answered <- transform(pairs, merge = "yes")
-answered
-#>       from             to     kind similarity papers papers_to shared_coauthors
-#> 1 Saqr, M. Saqr, Mohammed initials      0.462      1         2                1
-#>   merge
-#> 1   yes
-data_replace(cleaned, "authors", answered)
-#> data_replace: 1 rows answered yes, 0 no, 0 left open: the rows answered yes are applied
-#> data_replace: authors: 1 of 1 values found; 1 entries replaced in 1 papers
-#>       id                         authors year                authors_original
-#> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed
-#> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed
-#> 3 P00003 Gasevic, Dragan; Saqr, Mohammed 2023       Gašević, Dragan; Saqr, M.
 ```

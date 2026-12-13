@@ -15,7 +15,7 @@ from the data are omitted."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -365,72 +365,6 @@ the authors in depth; <code><a href="keyword_descriptives.html">keyword_descript
 <span class="r-out co"><span class="r-pr">#&gt;</span>   First-time authors, percent of the year's authors         4 of 9 (44.4%), in 2013   0 of 17 (0.0%)            -6.19 (-9.26 to 0)  0.004  falling</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares").</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"status"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        section                 indicator</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Output                    papers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration   degree_of_collaboration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration       collaborative_index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_coefficient</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      Community        first_time_authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                     label  kind years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    Papers count    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Multi-authored papers, percent (degree of collaboration) share    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   Authors per paper (collaborative index)  mean    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                 Collaborative coefficient  mean    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         First-time authors, percent of the year's authors share     9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  first_year last_year    first       last       slope    slope_low slope_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021 12.00000 12.0000000  0.00000000  0.000000000  0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  0.00000 58.3333333  5.95238095  0.000000000 12.5000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  1.00000  2.0000000  0.11111111  0.055555556  0.1666667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  0.00000  0.3541667  0.03935185  0.006944444  0.0625000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2013      2021 44.44444  0.0000000 -6.18622449 -9.259259259  0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     intercept        tau     p_value exact serial_ratio    serial_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      12.00000  0.0000000 1.000000000 FALSE           NA          NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -11964.88095  0.4836508 0.078567625 FALSE            1 0.078567625</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    -222.52778  0.6592612 0.011580534 FALSE            1 0.011580534</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     -79.13657  0.5683286 0.030463803 FALSE            1 0.030463803</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   12490.24235 -0.8498366 0.003972243 FALSE            1 0.003972243</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           trend holds                                           source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  no trend shown    NA             Price (1963); Bornmann &amp; Mutz (2015)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  no trend shown    NA                               Subramanyam (1983)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          rising  TRUE                                    Lawani (1986)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          rising  TRUE                Ajiferuke, Burrell &amp; Tague (1988)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         falling  TRUE Price &amp; Gursey (1975); Bettencourt et al. (2008)</span>
-<span class="r-in"><span><span class="co"># One indicator year by year: the mean number of authors per paper.</span></span></span>
-<span class="r-in"><span><span class="va">team_size</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"years"</span>, measure <span class="op">=</span> <span class="st">"collaborative_index"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">team_size</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        section           indicator                                   label year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2014</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Collaboration collaborative_index Authors per paper (collaborative index) 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     value conf_low conf_high  n  basis count out_of counted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.000000 1.000000  1.000000 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.000000 1.000000  1.000000 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.583333 1.256163  1.910503 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.416667 1.089497  1.743837 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.500000 1.168189  1.831811 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.500000 1.071634  1.928366 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2.250000 1.771072  2.728928 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.666667 1.102696  2.230637 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2.166667 1.361460  2.971874 12 papers    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2.000000 1.336378  2.663622 12 papers    NA     NA      NA</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"shares"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                indicator</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  degree_of_collaboration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       first_time_authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                     label odds_ratio    or_low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Multi-authored papers, percent (degree of collaboration)  1.2935680 0.9953167</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         First-time authors, percent of the year's authors  0.4106373 0.2882876</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    or_high dispersion chi_squared      p_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.6811916  2.4981674    13.83793 1.992730e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5849124  0.4398455    27.47076 1.594876e-07</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

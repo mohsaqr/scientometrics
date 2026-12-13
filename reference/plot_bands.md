@@ -175,8 +175,4 @@ topics <- keyword_trends(papers, n = 3)
 plot_bands(topics)
 
 plot_bands(topics, marks = "dots", colour = "year", size = 2)
-
-plot_bands(topics, background = "dark", thickness = 1, jitter = 0.5)
-
-plot_bands(topics, marks = "points")
 ```

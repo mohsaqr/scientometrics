@@ -178,25 +178,7 @@ get_results(found, analysis = "descriptives")
 #>                  50
 #>                  75
 #>                 100
-# One analysis, with its figure
-countries(papers, analysis = "descriptives", plot = TRUE)
-
-#> Countries: 3 of 3
-#>  rank    name papers percent_papers first_year last_year active_years authors
-#>     1   KOREA     10             50       2018      2022            5       3
-#>     2 FINLAND      5             25       2018      2022            5       1
-#>     2  NORWAY      5             25       2018      2022            5       1
-#>  citations citations_per_paper uncited_percent h_index percent_total
-#>         50                 5.0              10       5            50
-#>         10                 2.0              40       2            25
-#>          6                 1.2              40       2            25
-#>  cumulative_percent
-#>                  50
-#>                  75
-#>                 100
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

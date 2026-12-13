@@ -258,17 +258,5 @@ papers <- data.frame(
 )
 topics <- keyword_timing(papers)
 #> trend_topics: 3 of 3 terms shown; left out: 0 beyond n_per_year = 5 in their median year, 0 below min_freq = 2, 0 outside median_years 2016 to 2022, 0 beyond n = 20
-get_results(topics, "trend_topics")
-#>       term frequency year_q1 year_median year_q3 rank
-#>       MOOC         3    2016        2016    2016    1
-#>  DASHBOARD         2    2016        2018    2020    1
-#>    CHATBOT         4    2020        2022    2022    1
-frequent <- keyword_timing(papers, min_freq = 3)
-#> trend_topics: 2 of 3 terms shown; left out: 0 beyond n_per_year = 5 in their median year, 1 below min_freq = 3, 0 outside median_years 2016 to 2022, 0 beyond n = 20
-get_results(frequent, "terms")
-#>       term frequency year_q1 year_median year_q3 rank         status
-#>       MOOC         3    2016        2016    2016    1          shown
-#>  DASHBOARD         2    2016        2018    2020    1 below_min_freq
-#>    CHATBOT         4    2020        2022    2022    1          shown
 plot(topics)
 ```

@@ -186,14 +186,4 @@ authorship_joiners(papers)
 #>              NA             NA                  NA
 #>          0.6667         0.8333                  50
 #>          1.0000         1.0000                 100
-authorship_joiners(papers, burn_in = 0, repeat_links = TRUE)
-#> Newcomers and fresh teams, 2020 to 2022
-#>  year papers authorships newcomers percent_newcomers multi_authored
-#>  2020      1           2         2               100              1
-#>  2021      2           5         3                60              2
-#>  2022      1           2         0                 0              1
-#>  node_freshness link_freshness percent_fully_fresh percent_repeat_links
-#>          1.0000         1.0000                 100                    0
-#>          0.6667         0.8333                  50                   25
-#>          1.0000         1.0000                 100                    0
 ```

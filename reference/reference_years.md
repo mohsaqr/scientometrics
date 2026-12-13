@@ -185,23 +185,4 @@ spectrum
 #>  2011                     KIM J., MODELS, (2011)         1      1
 #>  2012        SAQR M., NETWORKS, PLOS ONE, (2012)         1      1
 #>  2014                       LEE A., MAPS, (2014)         1      1
-get_results(spectrum, "references")
-#>  year                                  reference citations papers
-#>  2010 TEDRE M., COMPUTING EDUCATION, ACM, (2010)         2      2
-#>  2011                     KIM J., MODELS, (2011)         1      1
-#>  2012        SAQR M., NETWORKS, PLOS ONE, (2012)         1      1
-#>  2014                       LEE A., MAPS, (2014)         1      1
-reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
-#> Reference publication year spectroscopy, 2011 to 2014: 3 references, backward median
-#>  year references median deviation  peak
-#>  2011          1      2        -1 FALSE
-#>  2012          1      2        -1 FALSE
-#>  2013          0      1        -1 FALSE
-#>  2014          1      1         0 FALSE
-#> 
-#> references:
-#>  year                           reference citations papers
-#>  2011              KIM J., MODELS, (2011)         1      1
-#>  2012 SAQR M., NETWORKS, PLOS ONE, (2012)         1      1
-#>  2014                LEE A., MAPS, (2014)         1      1
 ```

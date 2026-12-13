@@ -39,7 +39,7 @@ analysisRun byIts functionWhat it gives
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -286,49 +286,11 @@ analysis.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Luukkonen, Persson &amp; Sivertsen (1992); Lariviere et al. (...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                       Lariviere et al. (2015)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                   Leydesdorff &amp; Wagner (2008)</span>
-<span class="r-in"><span><span class="co"># One analysis, with its figure</span></span></span>
-<span class="r-in"><span><span class="fu">authorship</span><span class="op">(</span><span class="va">papers</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="authorship-1.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Author status, 2018 to 2022: 12 indicators over 5 years; 0 rising, 0 falling, 9 with no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mann-Kendall test of each yearly series, p not adjusted for the number of tests; a trend is called when p is below 0.05.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Change a year: Sen's slope. A value of another year than its column says its year.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors                                                                                    4               4                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   First-time authors, percent of the year's authors                     0 of 4 (0.0%), in 2019   0 of 4 (0.0%)                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Productivity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers per author                                                                       1.00            1.00                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Concentration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors with one paper in 5 years, percent                            0 of 4 (0.0%), in 2022   0 of 4 (0.0%)                                       too few years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lotka exponent of the papers per author in 5 years                             1.41, in 2022            1.41                                       too few years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Flows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Continuants (papers before and later), percent of the year's authors                                                                               too few years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Teams</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors per paper                                                                       1.50            1.50                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Multi-authored papers, percent                                                2 of 4 (50.0%)  2 of 4 (50.0%)                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Collaborative coefficient                                                               0.25            0.25                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Geography</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           2018            2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with authors in several countries, percent                             1 of 4 (25.0%)  1 of 4 (25.0%)                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Countries per paper                                                                     1.25            1.25                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Countries with an author                                                                   3               3                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "authors"), get_results(x, "cohorts").</span>
-<span class="r-in"><span><span class="co"># The figure of every core analysis, drawn from the result already made</span></span></span>
+<span class="r-in"><span><span class="co"># The figure of every core analysis, each drawn once, from the result already made</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">found</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="authorship-1.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="authorship-2.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="authorship-3.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="authorship-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

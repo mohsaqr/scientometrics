@@ -69,9 +69,4 @@ data_filter(papers, exclude = 2026)
 #> 1 P00001       A 2024
 #> 2 P00002       B 2025
 #> 3 P00004       A   NA
-data_filter(papers, include = 2024:2025)
-#> data_filter: 2 of 4 papers kept (50.0%), 2024-2025; left out: 2026 (1), no year (1)
-#>       id journal year
-#> 1 P00001       A 2024
-#> 2 P00002       B 2025
 ```

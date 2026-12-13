@@ -206,24 +206,4 @@ papers <- data.frame(references = cites,
 # 2009. Kim is cited from 2006 to 2009: beauty 3.
 paths <- reference_trajectories(papers, min_citations = 2)
 #> reference_trajectories: 12 references in 12 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
-get_results(paths, "trajectories")
-#>                          reference cited_year citations first_cited last_cited
-#>  Kim J., T2, J, 2, pp. 3-4, (2002)       2002         6        2006       2009
-#>  Lee A., T1, J, 1, pp. 1-9, (2002)       2002         6        2002       2012
-#>  peak_year peak_citations years_to_peak beauty awakening_year sequence type
-#>       2006              2             4      3           2005 00000000 none
-#>       2011              2             9     11           2009 00000000 none
-#>         work
-#>  KIM|2002|P3
-#>  LEE|2002|P1
-get_results(paths, "counts")
-#>         work citing_year citations
-#>  KIM|2002|P3        2006         2
-#>  KIM|2002|P3        2007         2
-#>  KIM|2002|P3        2008         1
-#>  KIM|2002|P3        2009         1
-#>  LEE|2002|P1        2002         1
-#>  LEE|2002|P1        2010         1
-#>  LEE|2002|P1        2011         2
-#>  LEE|2002|P1        2012         2
 ```

@@ -206,24 +206,4 @@ papers <- data_tidy(data.frame(
 cleaned <- institution_clean(papers)
 #> institutions: 3 institutions in 4 of 4 papers (100.0%)
 #> institutions: 1 names made one across a leading "The"
-data_long(cleaned, field = "institutions")
-#>       id         institution position
-#> 1 P00001 UNIVERSITY OF TURKU        1
-#> 2 P00002 UNIVERSITY OF TURKU        1
-#> 3 P00002   UNIVERSTY OF OULU        2
-#> 4 P00003  UNIVERSITY OF OULU        1
-#> 5 P00004  UNIVERSITY OF OULU        1
-
-# The typo in "Universty" is left for a person to decide.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- institution_clean(papers, decisions = sheet)
-#> institutions: 3 institutions in 4 of 4 papers (100.0%)
-#> institutions: 1 names made one across a leading "The"
-#> institution_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30103eea0a58.csv (1 edit, 1 spelling)
-#> institution_clean: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30103eea0a58.csv")
-utils::read.csv(sheet)
-#>                from                 to           kind similarity papers
-#> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1
-#>   papers_to countries countries_to merge
-#> 1         2   Finland      Finland    NA
 ```

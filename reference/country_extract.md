@@ -185,43 +185,4 @@ country_extract(papers)
 #>   corresponding_country_inferred
 #> 1                          FALSE
 #> 2                           TRUE
-country_extract(papers, corresponding = FALSE)
-#> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 2 of 2 papers have a country
-#>       id                                                           addresses
-#> 1 P00001 University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain
-#> 2 P00002                             Stockholm University, Stockholm, Sweden
-#>                                                                   correspondence
-#> 1 M. Saqr; University of Eastern Finland, Joensuu, Finland; email: m@example.org
-#> 2                                                                           <NA>
-#>          country country_source
-#> 1 Finland; Spain      addresses
-#> 2         Sweden      addresses
-# A name the list does not hold is accepted when it is given.
-address <- data.frame(addresses = "Station, Ross Island, Antarctica")
-station <- data_tidy(address)
-country_extract(station, known = "Antarctica")
-#> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country
-#> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0
-#>       id                        addresses    country country_source
-#> 1 P00001 Station, Ross Island, Antarctica Antarctica      addresses
-#>   corresponding_country corresponding_country_inferred
-#> 1            Antarctica                           TRUE
-# Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.
-stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
-                               country = "Finland; Sweden", country_source = "authors"))
-country_extract(stated)
-#> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country
-#> country_extract: the countries the data states are kept in 1 of 1 papers (1 of them stated author by author), and the addresses are read for the others (`country_source`); `replace = TRUE` reads every paper's addresses
-#> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0
-#>       id                        addresses         country country_source
-#> 1 P00001 Aalto University, Espoo, Finland Finland; Sweden        authors
-#>   corresponding_country corresponding_country_inferred
-#> 1               Finland                           TRUE
-country_extract(stated, replace = TRUE)
-#> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country
-#> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0
-#>       id                        addresses country country_source
-#> 1 P00001 Aalto University, Espoo, Finland Finland      addresses
-#>   corresponding_country corresponding_country_inferred
-#> 1               Finland                           TRUE
 ```

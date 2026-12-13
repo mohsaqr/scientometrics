@@ -260,10 +260,4 @@ source_hindex(papers, current_year = 2026)
 #>       name h_index g_index m_index i10_index citations papers first_year
 #>  JOURNAL A       2       3  0.2857         1        13      3       2020
 #>  JOURNAL B       1       1  0.1667         0         5      1       2021
-# The indices of each author on the papers they wrote as first author.
-author_hindex(papers, position = "first", current_year = 2026)
-#> h-index of authors, as first author: 2 of 2
-#>   name h_index h_frac g_index m_index i10_index citations papers first_year
-#>  KIM J       1      1       1  0.1429         1        10      1       2020
-#>  LEE A       1      1       1  0.1667         0         5      1       2021
 ```

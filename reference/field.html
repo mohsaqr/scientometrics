@@ -35,7 +35,7 @@ analysisRun byIts functionWhat it gives
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -300,72 +300,12 @@ analysis.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    20.0000000 100.00000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    20.0000000 100.00000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    20.0000000 100.00000</span>
-<span class="r-in"><span><span class="co"># One analysis, with its figure</span></span></span>
-<span class="r-in"><span><span class="fu">field</span><span class="op">(</span><span class="va">papers</span>, analysis <span class="op">=</span> <span class="st">"descriptives"</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="field-1.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 papers, 2018 to 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Corpus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers                                                     20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   First year                                               2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Last year                                                2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Years with papers                                           5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Median year                                              2020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Peak year                                                2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers in the peak year                                     4  20.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Sources                                                     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Growth</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers per year, median                                     4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers per year, mean                                       4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Growth per year, % (95% CI -0.0 to 0.0)                     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Doubling time, years (95% CI 529127171768647.7 to none)  none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors                                                     4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors per paper, mean                                  1.50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors per paper, median                                1.50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Largest team                                                2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Single-authored papers                                     10  50.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors with one paper                                      0  0.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Collaboration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Countries (of all authors)                                  3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a country                                      20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with authors in several countries                    5  25.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Institutions                                                3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Content</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Author keywords                                             3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Author keywords per paper that has them, mean            1.20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers without author keywords                              0  0.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Citations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations                                                  66</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper, mean                                3.30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper, median                                 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper per year since publication, mean     0.44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Uncited papers                                              5  25.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   h-index of the corpus                                       5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations of the most cited 10% of papers                  21  31.8%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> References</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cited references, distinct as written                       3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers without references                                   0  0.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Completeness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with authors                                        20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a year                                         20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a source                                       20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with author keywords                                20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with references                                     20  100.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a citation count                               20  100.0%</span>
-<span class="r-in"><span><span class="co"># The figure of every core analysis, drawn from the result already made</span></span></span>
+<span class="r-in"><span><span class="co"># The figure of every core analysis, each drawn once, from the result already made</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">found</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="field-1.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="field-2.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="field-3.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="field-4.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="field-5.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

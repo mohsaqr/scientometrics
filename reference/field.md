@@ -246,67 +246,7 @@ get_results(found, analysis = "descriptives")
 #>    20.0000000 100.00000
 #>    20.0000000 100.00000
 #>    20.0000000 100.00000
-# One analysis, with its figure
-field(papers, analysis = "descriptives", plot = TRUE)
-
-#> 20 papers, 2018 to 2022
-#> 
-#> Corpus
-#>   Papers                                                     20
-#>   First year                                               2018
-#>   Last year                                                2022
-#>   Years with papers                                           5
-#>   Median year                                              2020
-#>   Peak year                                                2018
-#>   Papers in the peak year                                     4  20.0%
-#>   Sources                                                     3
-#> 
-#> Growth
-#>   Papers per year, median                                     4
-#>   Papers per year, mean                                       4
-#>   Growth per year, % (95% CI -0.0 to 0.0)                     0
-#>   Doubling time, years (95% CI 529127171768647.7 to none)  none
-#> 
-#> Authors
-#>   Authors                                                     4
-#>   Authors per paper, mean                                  1.50
-#>   Authors per paper, median                                1.50
-#>   Largest team                                                2
-#>   Single-authored papers                                     10  50.0%
-#>   Authors with one paper                                      0  0.0%
-#> 
-#> Collaboration
-#>   Countries (of all authors)                                  3
-#>   Papers with a country                                      20  100.0%
-#>   Papers with authors in several countries                    5  25.0%
-#>   Institutions                                                3
-#> 
-#> Content
-#>   Author keywords                                             3
-#>   Author keywords per paper that has them, mean            1.20
-#>   Papers without author keywords                              0  0.0%
-#> 
-#> Citations
-#>   Citations                                                  66
-#>   Citations per paper, mean                                3.30
-#>   Citations per paper, median                                 2
-#>   Citations per paper per year since publication, mean     0.44
-#>   Uncited papers                                              5  25.0%
-#>   h-index of the corpus                                       5
-#>   Citations of the most cited 10% of papers                  21  31.8%
-#> 
-#> References
-#>   Cited references, distinct as written                       3
-#>   Papers without references                                   0  0.0%
-#> 
-#> Completeness
-#>   Papers with authors                                        20  100.0%
-#>   Papers with a year                                         20  100.0%
-#>   Papers with a source                                       20  100.0%
-#>   Papers with author keywords                                20  100.0%
-#>   Papers with references                                     20  100.0%
-#>   Papers with a citation count                               20  100.0%
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

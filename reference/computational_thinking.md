@@ -127,15 +127,72 @@ domain (CC0). The script that builds the data is
 ## Examples
 
 ``` r
-whole <- field(computational_thinking)
-#> field_status: 17,873 references in 745 papers; 10,088 distinct cited works (identity "work"); 396 references without a year; 0 that name no work (no letter but a year or a page); 69 keys held references with different DOIs (as parsed) and were split by DOI
-whole
-#> field(): 4 analyses
-#>   descriptives   47 rows
-#>   production     19 rows
-#>   growth         7 rows
-#>   trends         21 rows
-#> Take a table with get_results(x, analysis = "descriptives")
+overview <- field(computational_thinking, analysis = "descriptives")
+overview
+#> 760 papers, 2007 to 2026
+#> 
+#> Corpus
+#>   Papers                                                   760
+#>   First year                                              2007
+#>   Last year                                               2026
+#>   Years with papers                                         19
+#>   Median year                                             2021
+#>   Peak year                                               2021
+#>   Papers in the peak year                                   72  9.5%
+#>   Sources                                                   11
+#>   Type: Conference-paper                                   559  73.6%
+#>   Type: Article                                            191  25.1%
+#>   Type: Review                                              10  1.3%
+#> 
+#> Growth
+#>   Papers per year, median                                   33
+#>   Papers per year, mean                                     38
+#>   Growth per year, % (95% CI 8.3 to 15.9)                12.05
+#>   Doubling time, years (95% CI 4.7 to 8.7)                6.09
+#> 
+#> Authors
+#>   Authors                                                1,756
+#>   Authors per paper, mean                                 3.56
+#>   Authors per paper, median                                  3
+#>   Largest team                                              17
+#>   Single-authored papers                                   123  16.2%
+#>   Authors with one paper                                 1,361  77.5%
+#> 
+#> Collaboration
+#>   Countries (of all authors)                                56
+#>   Papers with a country                                    751  98.8%
+#>   Papers with authors in several countries                  76  10.1%
+#>   Institutions                                             516
+#> 
+#> Content
+#>   Author keywords                                        2,286
+#>   Author keywords per paper that has them, mean           8.03
+#>   Papers without author keywords                             0  0.0%
+#> 
+#> Citations
+#>   Citations                                             22,091
+#>   Citations per paper, mean                              29.07
+#>   Citations per paper, median                                9
+#>   Citations per paper per year since publication, mean    3.61
+#>   Uncited papers                                           108  14.2%
+#>   h-index of the corpus                                     72
+#>   Citations of the most cited 10% of papers             13,112  59.4%
+#> 
+#> References
+#>   Cited references, distinct as written                 10,090
+#>   Papers without references                                 15  2.0%
+#> 
+#> Completeness
+#>   Papers with authors                                      760  100.0%
+#>   Papers with a year                                       760  100.0%
+#>   Papers with a source                                     760  100.0%
+#>   Papers with a title                                      760  100.0%
+#>   Papers with an abstract                                  753  99.1%
+#>   Papers with author keywords                              760  100.0%
+#>   Papers with addresses                                    759  99.9%
+#>   Papers with a DOI                                        757  99.6%
+#>   Papers with references                                   745  98.0%
+#>   Papers with a citation count                             760  100.0%
 cited <- references(computational_thinking, analysis = "ranking", n = 5)
 #> reference_ranking: 15 of 760 papers have no references
 #> reference_ranking: 1 pieces name no work (no comma or no word), such as "Kieran C" (1 appearances), left out

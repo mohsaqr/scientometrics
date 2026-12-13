@@ -25,7 +25,7 @@ for."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -264,40 +264,6 @@ the other cleaners.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003       Gasevic, Dragan; Saqr, M. 2023       Gašević, Dragan; Saqr, M.</span>
-<span class="r-in"><span><span class="fu">author_clean</span><span class="op">(</span><span class="va">papers</span>, include <span class="op">=</span> <span class="st">"conservative"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> author_clean: 5 written forms are 4 names; 1 papers changed; forms treated as one when they differ only by capitals, spacing</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                         authors year                authors_original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gašević, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003       Gašević, Dragan; Saqr, M. 2023       Gašević, Dragan; Saqr, M.</span>
-<span class="r-in"><span><span class="fu">author_clean</span><span class="op">(</span><span class="va">papers</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"accents"</span>, <span class="st">"initials"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> author_clean: 5 written forms are 2 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents, initials</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                         authors year                authors_original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003 Gasevic, Dragan; Saqr, Mohammed 2023       Gašević, Dragan; Saqr, M.</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The pairs left to decide go to a sheet. Answer yes or no in `merge`,</span></span></span>
-<span class="r-in"><span><span class="co"># then apply the answers; a row left empty changes nothing.</span></span></span>
-<span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">author_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> author_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30107e127ed0.csv (1 initials)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> author_clean: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/file30107e127ed0.csv")</span>
-<span class="r-in"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8-BOM"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">answered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">pairs</span>, merge <span class="op">=</span> <span class="st">"yes"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">answered</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       from             to     kind similarity papers papers_to shared_coauthors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Saqr, M. Saqr, Mohammed initials      0.462      1         2                1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   merge</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   yes</span>
-<span class="r-in"><span><span class="fu"><a href="data_replace.html">data_replace</a></span><span class="op">(</span><span class="va">cleaned</span>, <span class="st">"authors"</span>, <span class="va">answered</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_replace: 1 rows answered yes, 0 no, 0 left open: the rows answered yes are applied</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_replace: authors: 1 of 1 values found; 1 entries replaced in 1 papers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                         authors year                authors_original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gasevic, Dragan; Saqr, Mohammed 2021 Gašević, Dragan; Saqr, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002 Gasevic, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; SAQR, Mohammed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003 Gasevic, Dragan; Saqr, Mohammed 2023       Gašević, Dragan; Saqr, M.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -200,22 +200,4 @@ papers <- data.frame(
 roots <- reference_periods(papers, width = 5, n = 1)
 #> reference_periods: 16 references in 8 papers; 5 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 #> reference_periods: 4 periods of 5 years; 5 cited years are peaks of a period, 1 sticky
-get_results(roots, "peaks")
-#>  cited_year periods first_period last_period years_spanned sticky
-#>        1927       4    1990-1994        2005            16   TRUE
-#>        1985       1    1990-1994   1990-1994             5  FALSE
-#>        1990       1    1995-1999   1995-1999             5  FALSE
-#>        1995       1    2000-2004   2000-2004             5  FALSE
-#>        2000       1         2005        2005             1  FALSE
-periods <- get_results(roots, "periods")
-subset(periods, peak)
-#>     period cited_year references median deviation rank peak
-#>  1990-1994       1927          2      0         2 67.5 TRUE
-#>  1990-1994       1985          2      0         2 67.5 TRUE
-#>  1995-1999       1927          2      0         2 72.5 TRUE
-#>  1995-1999       1990          2      0         2 72.5 TRUE
-#>  2000-2004       1927          2      0         2 73.5 TRUE
-#>  2000-2004       1995          2      0         2 73.5 TRUE
-#>       2005       1927          2      0         2 73.5 TRUE
-#>       2005       2000          2      0         2 73.5 TRUE
 ```

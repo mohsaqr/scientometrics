@@ -17,7 +17,7 @@ summarised for units such as journals."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -252,35 +252,6 @@ year; <code><a href="get_results.html">get_results()</a></code> for the tables.<
 <span class="r-in"><span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu">citation_percentiles</span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> citation_percentiles: no document type in the data; the reference sets are the years</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> citation_percentiles: 105 papers in 1 reference sets (by year)</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">shares</span>, <span class="st">"units"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  journal papers mean_percentile pp_top_10 pp_top_1 percent_outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      J A     35        42.85714         0        0               0.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      J B     35        42.85714         0        0               0.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      J C     35        64.28571        30        3              14.28571</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">shares</span>, <span class="st">"sets"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  year papers mean_citations       b1       b2 b3 percent_poorly percent_fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2020    105       1.904762 1.904762 13.33333 20       85.71429        9.52381</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_remarkably percent_outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   0              4.761905</span>
-<span class="r-in"><span><span class="co"># Each paper cited 10 times holds 0.55 of a place in the top 10%.</span></span></span>
-<span class="r-in"><span><span class="va">each_paper</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">shares</span>, <span class="st">"papers"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">each_paper</span>, <span class="va">citations</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper year journal citations set_size percentile top_10 top_1         class</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P091 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P092 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P093 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P094 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P095 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P096 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P097 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P098 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P099 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P100 2020     J C        10      105   90.47619   0.55  0.00        fairly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P101 2020     J C        20      105   97.61905   1.00  0.21 outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P102 2020     J C        20      105   97.61905   1.00  0.21 outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P103 2020     J C        20      105   97.61905   1.00  0.21 outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P104 2020     J C        20      105   97.61905   1.00  0.21 outstandingly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   P105 2020     J C        20      105   97.61905   1.00  0.21 outstandingly</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

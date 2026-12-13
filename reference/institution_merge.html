@@ -17,7 +17,7 @@ merge, is applied by data_replace()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -237,18 +237,6 @@ and <code>to</code>; <code><a href="keyword_merge.html">keyword_merge()</a></cod
 <span class="r-in"><span>                      institution_backup <span class="op">=</span> <span class="st">"TURKU UNIVERSITY"</span>, status <span class="op">=</span> <span class="st">"needs_revision"</span>,</span></span>
 <span class="r-in"><span>                      merge <span class="op">=</span> <span class="st">"yes"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">institution_merge</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">checked</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> institution_merge: 1 merged, 0 unmerged (the decisions data frame)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 2 institutions in 3 of 3 papers (100.0%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                    addresses year        institutions institutions_id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 UNIVERSITY OF TURKU, FINLAND 2020 UNIVERSITY OF TURKU              NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002    TURKU UNIVERSITY, FINLAND 2021 UNIVERSITY OF TURKU              NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003  UNIVERSITY OF OULU, FINLAND 2022  UNIVERSITY OF OULU              NA</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The same merge, as OpenRefine writes it: `institution` edited,</span></span></span>
-<span class="r-in"><span><span class="co"># `institution_backup` untouched.</span></span></span>
-<span class="r-in"><span><span class="va">edited</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>institution <span class="op">=</span> <span class="st">"UNIVERSITY OF TURKU"</span>,</span></span>
-<span class="r-in"><span>                     institution_backup <span class="op">=</span> <span class="st">"TURKU UNIVERSITY"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">institution_merge</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">edited</span>, by <span class="op">=</span> <span class="st">"edit"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institution_merge: 1 merged, 0 unmerged (the decisions data frame)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 2 institutions in 3 of 3 papers (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       id                    addresses year        institutions institutions_id</span>

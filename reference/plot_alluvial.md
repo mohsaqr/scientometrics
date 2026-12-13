@@ -75,7 +75,6 @@ papers <- data.frame(
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
   flows <- networks(papers, network = c("countries", "keywords", "sources"))
-  flows
   plot_alluvial(flows)
 }
 ```

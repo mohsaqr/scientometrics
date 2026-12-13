@@ -217,12 +217,4 @@ papers <- data.frame(
 # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 aged <- reference_age(papers, id = "id")
 #> reference_age: 3 references in 2 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
-get_results(aged, "ages")
-#>  year papers references dated mean_age median_age price_index percent_old
-#>  2015      1          2     2      9.5        9.5          50          50
-#>  2020      1          1     1     19.0       19.0           0         100
-get_results(aged, "papers")
-#>  paper id year references mean_age   sd_age   cov_age
-#>      1 P1 2015          2      9.5 6.363961 0.6698906
-#>      2 P2 2020          1     19.0       NA        NA
 ```

@@ -193,31 +193,4 @@ papers <- data.frame(
 # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 cited <- reference_extract(papers, id = "id")
 #> reference_extract: 3 references in 2 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
-get_results(cited, "references")
-#>  paper id                                  reference citing_year cited_year
-#>      1 P1          Lee A., T1, J, 1, pp. 1-9, (2001)        2010       2001
-#>      1 P1          Kim J., T2, J, 2, pp. 3-4, (2005)        2010       2005
-#>      2 P2 LEE A., Title one, J X, 1, pp. 1-9, (2001)        2011       2001
-#>         work
-#>  LEE|2001|P1
-#>  KIM|2005|P3
-#>  LEE|2001|P1
-# Under "text" they are two works.
-as_written <- reference_extract(papers, identity = "text")
-#> reference_extract: 3 references in 2 papers; 3 distinct cited works (identity "text"); 0 references without a year; 0 that name no work (no letter but a year or a page)
-get_results(as_written, "references")
-#>  paper                                  reference citing_year cited_year
-#>      1          Lee A., T1, J, 1, pp. 1-9, (2001)        2010       2001
-#>      1          Kim J., T2, J, 2, pp. 3-4, (2005)        2010       2005
-#>      2 LEE A., Title one, J X, 1, pp. 1-9, (2001)        2011       2001
-#>                     work
-#>         LEEAT1J1PP192001
-#>         KIMJT2J2PP342005
-#>  LEEATITLEONEJX1PP192001
-# The table is read once and given to the other reference_ verbs.
-aged <- reference_age(cited)
-get_results(aged, "ages")
-#>  year papers references dated mean_age median_age price_index percent_old
-#>  2010      1          2     2        7          7          50           0
-#>  2011      1          1     1       10         10           0         100
 ```

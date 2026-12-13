@@ -285,7 +285,4 @@ homophily
 #> strata:
 #>  papers authorships  women kept
 #>      30          90 0.5333 TRUE
-get_results(homophily, "strata")
-#>  papers authorships     women kept
-#>      30          90 0.5333333 TRUE
 ```

@@ -31,7 +31,7 @@ A column, such as "journal", "country", "type" or "year"The three values with mo
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,14 +89,7 @@ argument of every subject function: <code><a href="authors.html">authors()</a></
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, n <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'scientometrics_comparison'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span></span>
-<span>  <span class="va">x</span>,</span>
-<span>  row.names <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  optional <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span>,</span>
-<span>  table <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  analysis <span class="op">=</span> <span class="cn">NULL</span></span>
-<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">x</span>, row.names <span class="op">=</span> <span class="cn">NULL</span>, optional <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span>, table <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'scientometrics_comparison'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -135,12 +128,6 @@ in the analysis.</p></dd>
 table.</p></dd>
 
 
-<dt id="arg-analysis">analysis<a class="anchor" aria-label="anchor" href="#arg-analysis"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> of a subject that ran several
-analyses: the analysis whose table is handed over, such as
-<code>"descriptives"</code>. Default <code>NULL</code>: the only analysis, when there is one.</p></dd>
-
-
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
 <dd><p>Chunk options, supplied by knitr.</p></dd>
 
@@ -150,8 +137,8 @@ analyses: the analysis whose table is handed over, such as
     <p>A subject function with <code>compare</code> returns a
 <code>scientometrics_comparison</code>, a list with the result of each group.</p><ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>: the result of each group; returns <code>x</code> invisibly.</p></li>
 <li><p><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>: the main table of all groups as one data frame, with
-the first column <code>group</code>; for a subject that ran several analyses, the
-table of <code>analysis</code>.</p></li>
+the first column <code>group</code>; for a subject that ran several analyses,
+<code>scientometrics_bad_input</code>: take each table with <code><a href="get_results.html">get_results()</a></code>.</p></li>
 <li><p><code><a href="get_results.html">get_results()</a></code>: the main table or another table of all groups, with the
 first column <code>group</code>.</p></li>
 <li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: a <code>scientometrics_figures</code>, with one or more figures per group.</p></li>

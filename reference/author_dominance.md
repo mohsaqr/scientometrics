@@ -157,10 +157,4 @@ author_dominance(papers)
 #>  rank_papers rank_dominance
 #>            1              1
 #>            2              1
-author_dominance(papers, n = 1)
-#> Dominance factor of the 1 first authors with most papers
-#>  author dominance_factor papers single_authored multi_authored first_authored
-#>   KIM J           0.6667      4               1              3              2
-#>  rank_papers rank_dominance
-#>            1              1
 ```

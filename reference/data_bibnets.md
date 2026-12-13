@@ -132,34 +132,6 @@ data_bibnets(records, database = "Web of Science")
 #> 1 networks; education Web of Science     WOS:1
 #> 2                <NA> Web of Science     WOS:2
 if (requireNamespace("bibnets", quietly = TRUE)) {
-  wos_file <- system.file("extdata", "wos_sample.txt", package = "bibnets")
-  if (nzchar(wos_file)) {
-    exported <- bibnets::read_biblio(wos_file)
-    papers <- data_bibnets(exported)
-    first_three <- head(papers, n = 3)
-    print(first_three)
-  }
 }
-#> data_bibnets: 2 records, 13 fields; `id` is `source_id`; `authors` under the full name, given names first, without special characters (as bibnets gave them in `authors_raw`)
-#>       id                                       title year
-#> 1 P00001 Bibliometric networks in education research 2022
-#> 2 P00002  Co-citation analysis of learning analytics 2021
-#>                     journal                  doi cited_by_count
-#> 1 Journal of Scientometrics 10.1000/jos.2022.001             12
-#> 2        Learning Analytics  10.1000/la.2021.077              8
-#>                                                     abstract    type
-#> 1 An overview of bibliometric networks applied to education. Article
-#> 2     Co-citation patterns in learning analytics literature. Article
-#>            authors        authors_raw
-#> 1 J SMITH; A JONES SMITH, J; JONES, A
-#> 2   M DAVIS; K LEE   DAVIS, M; LEE, K
-#>                                                            references
-#> 1 BROWN T, 2018, J EDUC RES, V10, P55; LEE K, 2020, SCI LETT, V5, P12
-#> 2                                       SMITH J, 2022, J SCI, V12, P1
-#>                             keywords               keywords_plus
-#> 1 bibliometrics; networks; education SCIENTOMETRICS; CO-CITATION
-#> 2    learning analytics; co-citation                   ANALYTICS
-#>             source_id
-#> 1 WOS:000000000000001
-#> 2 WOS:000000000000002
+#> NULL
 ```

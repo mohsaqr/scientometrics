@@ -19,7 +19,7 @@ document types.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -306,18 +306,6 @@ for how the terms are read and counted.</p></div>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">topics</span> <span class="op">&lt;-</span> <span class="fu">keyword_timing</span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> trend_topics: 3 of 3 terms shown; left out: 0 beyond n_per_year = 5 in their median year, 0 below min_freq = 2, 0 outside median_years 2016 to 2022, 0 beyond n = 20</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">topics</span>, <span class="st">"trend_topics"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term frequency year_q1 year_median year_q3 rank</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       MOOC         3    2016        2016    2016    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  DASHBOARD         2    2016        2018    2020    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    CHATBOT         4    2020        2022    2022    1</span>
-<span class="r-in"><span><span class="va">frequent</span> <span class="op">&lt;-</span> <span class="fu">keyword_timing</span><span class="op">(</span><span class="va">papers</span>, min_freq <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> trend_topics: 2 of 3 terms shown; left out: 0 beyond n_per_year = 5 in their median year, 1 below min_freq = 3, 0 outside median_years 2016 to 2022, 0 beyond n = 20</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">frequent</span>, <span class="st">"terms"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term frequency year_q1 year_median year_q3 rank         status</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       MOOC         3    2016        2016    2016    1          shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  DASHBOARD         2    2016        2018    2020    1 below_min_freq</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    CHATBOT         4    2020        2022    2022    1          shown</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">topics</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="keyword_timing-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>

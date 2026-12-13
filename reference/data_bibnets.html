@@ -21,7 +21,7 @@ list-columns; this makes each a column of text."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -182,36 +182,8 @@ join several exports, <code><a href="data_tidy.html">data_tidy()</a></code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 networks; education Web of Science     WOS:1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                &lt;NA&gt; Web of Science     WOS:2</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"bibnets"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">wos_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wos_sample.txt"</span>, package <span class="op">=</span> <span class="st">"bibnets"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">wos_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">exported</span> <span class="op">&lt;-</span> <span class="fu">bibnets</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/bibnets/man/read_biblio.html" class="external-link">read_biblio</a></span><span class="op">(</span><span class="va">wos_file</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu">data_bibnets</span><span class="op">(</span><span class="va">exported</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">first_three</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">papers</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">first_three</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_bibnets: 2 records, 13 fields; `id` is `source_id`; `authors` under the full name, given names first, without special characters (as bibnets gave them in `authors_raw`)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                                       title year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Bibliometric networks in education research 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002  Co-citation analysis of learning analytics 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     journal                  doi cited_by_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Journal of Scientometrics 10.1000/jos.2022.001             12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        Learning Analytics  10.1000/la.2021.077              8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                     abstract    type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 An overview of bibliometric networks applied to education. Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     Co-citation patterns in learning analytics literature. Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            authors        authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 J SMITH; A JONES SMITH, J; JONES, A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   M DAVIS; K LEE   DAVIS, M; LEE, K</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                            references</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 BROWN T, 2018, J EDUC RES, V10, P55; LEE K, 2020, SCI LETT, V5, P12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                       SMITH J, 2022, J SCI, V12, P1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             keywords               keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 bibliometrics; networks; education SCIENTOMETRICS; CO-CITATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    learning analytics; co-citation                   ANALYTICS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             source_id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 WOS:000000000000001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 WOS:000000000000002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -156,12 +156,8 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 found <- themes(papers)
 found
 get_results(found, analysis = "map")
-# One analysis, with its figure
-themes(papers, analysis = "map", plot = TRUE)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 }
 #> theme_map: 3 words in 1 clusters; 0 words with fewer than 2 papers are left out of the measures
-#> theme_map: 3 words in 1 clusters; 0 words with fewer than 2 papers are left out of the measures
-
 ```

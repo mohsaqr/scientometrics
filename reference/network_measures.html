@@ -15,7 +15,7 @@ networks() measures the networks of a corpus with cograph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -304,71 +304,8 @@ cograph; <code><a href="network_of.html">network_of()</a></code> for the network
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"bibnets"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"igraph"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">measured</span> <span class="op">&lt;-</span> <span class="fu">network_measures</span><span class="op">(</span><span class="va">papers</span>, network <span class="op">=</span> <span class="st">"authors"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">measured</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">measured</span>, <span class="st">"nodes"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">nodes</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">measured</span>, <span class="st">"communities"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> network_measures: the network has 2 components; closeness is computed within each, and its centralisation is NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Network of authors: 6 nodes, 5 links, unweighted, 2 communities (walktrap)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     measure value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       nodes     6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       links     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     density 0.333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                transitivity  0.75</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    diameter     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            mean_path_length  1.17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  components     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           largest_component     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       degree_centralization   0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    closeness_centralization      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  betweenness_centralization   0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  eigenvector_centralization  0.75</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 communities     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  modularity 0.408</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> nodes:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            node community degree strength degree_centrality closeness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          SAQR M         2      2        4               0.4    1.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LOPEZ-PERNAS S         2      2        3               0.4    1.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         TEDRE M         2      2        3               0.4    1.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           LEE A         1      2        2               0.4    1.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           KIM J         1      1        1               0.2    0.6667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          PARK S         1      1        1               0.2    0.6667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  betweenness eigenvector pagerank hub authority</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1   5.313e-16   0.2432   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   9.567e-17   0.1284   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.718e-16   0.1284   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> communities:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  community nodes links_within links_out                       top_nodes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1     3            2         0            LEE A; KIM J; PARK S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> degree_distribution:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  degree nodes proportion cumulative</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1     2     0.3333     1.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       2     4     0.6667     0.6667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            node community degree strength degree_centrality closeness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          SAQR M         2      2        4               0.4 1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LOPEZ-PERNAS S         2      2        3               0.4 1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         TEDRE M         2      2        3               0.4 1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           LEE A         1      2        2               0.4 1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           KIM J         1      1        1               0.2 0.6666667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          PARK S         1      1        1               0.2 0.6666667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  betweenness  eigenvector  pagerank hub authority</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1 5.312577e-16 0.2432432   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 9.566847e-17 0.1283784   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.717986e-16 0.1283784   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  community nodes links_within links_out                       top_nodes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1     3            2         0            LEE A; KIM J; PARK S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

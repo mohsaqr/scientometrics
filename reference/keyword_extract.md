@@ -195,31 +195,4 @@ keyword_extract(papers)
 #> 2            <NA>
 #> 3 online learning
 #> 4            <NA>
-# "analytics" is in two of the three texts: log(3 / 2) = 0.41.
-keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
-#> keyword_extract: tfidf: 3 of 4 papers have text in `abstract`; 14 keywords, 6 distinct, for 3 papers
-#>        id rank   keyword     score
-#> 1  P00001    1 analytics 0.4054651
-#> 2  P00001    2    online 0.4054651
-#> 3  P00001    3  learning 0.0000000
-#> 4  P00001    4  feedback 0.0000000
-#> 5  P00002    1 analytics 0.4054651
-#> 6  P00002    2    higher 0.4054651
-#> 7  P00002    3 education 0.4054651
-#> 8  P00002    4  feedback 0.0000000
-#> 9  P00002    5  learning 0.0000000
-#> 10 P00003    1    online 0.4054651
-#> 11 P00003    2    higher 0.4054651
-#> 12 P00003    3 education 0.4054651
-#> 13 P00003    4  learning 0.0000000
-#> 14 P00003    5  feedback 0.0000000
-keyword_extract(papers, method = "ngrams", ngrams = 2, scores = TRUE)
-#> keyword_extract: ngrams: 3 of 4 papers have text in `abstract`; 6 keywords, 3 distinct, for 3 papers
-#>       id rank            keyword score
-#> 1 P00001    1 learning analytics     1
-#> 2 P00001    2    online learning     1
-#> 3 P00002    1 learning analytics     1
-#> 4 P00002    2   higher education     1
-#> 5 P00003    1    online learning     1
-#> 6 P00003    2   higher education     1
 ```

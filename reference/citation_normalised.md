@@ -241,23 +241,4 @@ citation_normalised(papers)
 #>  year papers mean_citations
 #>  2020      2             20
 #>  2021      2              8
-by_author <- citation_normalised(papers, by = "authors")
-get_results(by_author, "normalized_citations")
-#>   name papers citations mean_citations mean_ncs_within_data   credit
-#>  KIM J      2        34             17                  1.0 1.666667
-#>  CHO M      1        12             12                  1.5 1.000000
-#>  LEE A      2        40             20                  1.0 1.333333
-#>  credited_citations total_ncs_within_data first_author last_author
-#>                  24                   1.5            2           0
-#>                  12                   1.5            1           0
-#>                  20                   1.0            1           1
-#>  ncs_flae_normalized ncs_full ncs_fractional
-#>                  1.5      2.0           1.25
-#>                  1.5      1.5           1.50
-#>                  1.0      2.0           1.25
-get_results(by_author, "credit")
-#>   name flae_normalized full fractional
-#>  KIM J        1.666667    2        1.5
-#>  CHO M        1.000000    1        1.0
-#>  LEE A        1.333333    2        1.5
 ```

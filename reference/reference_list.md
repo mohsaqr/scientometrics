@@ -112,19 +112,4 @@ cited
 #>  2019 <NA> 10.1371/JOURNAL.PONE.0001      1             50
 #> 
 #> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-get_results(cited, "frequencies")
-#>  rank                                                         name first_author
-#>     1          TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)     TEDRE M.
-#>     2 SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.p...      SAQR M.
-#>  year page                       doi papers percent_papers
-#>  2020    1                      <NA>      2            100
-#>  2019 <NA> 10.1371/JOURNAL.PONE.0001      1             50
-reference_list(papers, n = 1)
-#> Cited references: 1 of 2, cited by 2 papers
-#>  rank                                                name first_author year
-#>     1 TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)     TEDRE M. 2020
-#>  page doi papers percent_papers
-#>     1  NA      2            100
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 ```

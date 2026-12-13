@@ -219,19 +219,4 @@ papers <- data.frame(
 lasting <- reference_survival(papers)
 #> reference_survival: 5 references in 4 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 #> reference_survival: a last citation in 2018 or later is not an end (buffer = 3)
-get_results(lasting, "cohorts")
-#>  cohort works percent_once followed ended still_cited percent_ended
-#>    2010     1            0        1     1           0           100
-#>    2011     1            0        1     1           0           100
-#>    2020     1          100        1     0           1            NA
-#>  median_years median_lower median_upper
-#>             2           NA           NA
-#>             2           NA           NA
-#>            NA           NA           NA
-get_results(lasting, "survival")
-#>  cohort years at_risk exits survival lower upper
-#>    2010     1       1     0        1     1     1
-#>    2010     2       1     1        0    NA    NA
-#>    2011     1       1     0        1     1     1
-#>    2011     2       1     1        0    NA    NA
 ```

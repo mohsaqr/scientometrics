@@ -31,14 +31,7 @@ and
 print(x, n = NULL, ...)
 
 # S3 method for class 'scientometrics_comparison'
-as.data.frame(
-  x,
-  row.names = NULL,
-  optional = FALSE,
-  ...,
-  table = NULL,
-  analysis = NULL
-)
+as.data.frame(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
 # S3 method for class 'scientometrics_comparison'
 summary(object, ...)
@@ -75,13 +68,6 @@ knit_print(x, options = list(), n = NULL, ...)
 
   Name of another table of the analysis. Default `NULL`, the main table.
 
-- analysis:
-
-  For [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) of
-  a subject that ran several analyses: the analysis whose table is
-  handed over, such as `"descriptives"`. Default `NULL`: the only
-  analysis, when there is one.
-
 - options:
 
   Chunk options, supplied by knitr.
@@ -96,8 +82,9 @@ a list with the result of each group.
 
 - [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html): the
   main table of all groups as one data frame, with the first column
-  `group`; for a subject that ran several analyses, the table of
-  `analysis`.
+  `group`; for a subject that ran several analyses,
+  `scientometrics_bad_input`: take each table with
+  [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md).
 
 - [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
   the main table or another table of all groups, with the first column

@@ -17,7 +17,7 @@ other package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -244,33 +244,6 @@ written comes first.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2            &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 online learning</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4            &lt;NA&gt;</span>
-<span class="r-in"><span><span class="co"># "analytics" is in two of the three texts: log(3 / 2) = 0.41.</span></span></span>
-<span class="r-in"><span><span class="fu">keyword_extract</span><span class="op">(</span><span class="va">papers</span>, method <span class="op">=</span> <span class="st">"tfidf"</span>, ngrams <span class="op">=</span> <span class="fl">1</span>, scores <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_extract: tfidf: 3 of 4 papers have text in `abstract`; 14 keywords, 6 distinct, for 3 papers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        id rank   keyword     score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  P00001    1 analytics 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  P00001    2    online 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  P00001    3  learning 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  P00001    4  feedback 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  P00002    1 analytics 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  P00002    2    higher 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  P00002    3 education 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  P00002    4  feedback 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  P00002    5  learning 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 P00003    1    online 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 P00003    2    higher 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 P00003    3 education 0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 P00003    4  learning 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 P00003    5  feedback 0.0000000</span>
-<span class="r-in"><span><span class="fu">keyword_extract</span><span class="op">(</span><span class="va">papers</span>, method <span class="op">=</span> <span class="st">"ngrams"</span>, ngrams <span class="op">=</span> <span class="fl">2</span>, scores <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_extract: ngrams: 3 of 4 papers have text in `abstract`; 6 keywords, 3 distinct, for 3 papers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id rank            keyword score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001    1 learning analytics     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00001    2    online learning     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00002    1 learning analytics     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00002    2   higher education     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 P00003    1    online learning     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 P00003    2   higher education     1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

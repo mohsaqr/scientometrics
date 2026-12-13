@@ -201,21 +201,4 @@ papers <- data.frame(
 x <- paper_novelty(papers)
 #> paper_novelty: 7 of 7 references name a source that can be read; the others are left out
 #> paper_novelty: 3 of 3 papers with a year have pairs and a novelty
-# P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-get_results(x, "novelty")
-#>  paper year sources pairs commonness    novelty
-#>     P1 2020       3     3  0.6666667  0.4054651
-#>     P2 2020       2     1  0.8333333  0.1823216
-#>     P3 2020       2     1  1.2500000 -0.2231436
-get_results(x, "years")
-#>  year papers scored mean_novelty median_novelty
-#>  2020      3      3    0.1215477      0.1823216
-median_pair <- paper_novelty(papers, percentile = 0.5)
-#> paper_novelty: 7 of 7 references name a source that can be read; the others are left out
-#> paper_novelty: 3 of 3 papers with a year have pairs and a novelty
-get_results(median_pair, "novelty")
-#>  paper year sources pairs commonness    novelty
-#>     P1 2020       3     3  0.8333333  0.1823216
-#>     P2 2020       2     1  0.8333333  0.1823216
-#>     P3 2020       2     1  1.2500000 -0.2231436
 ```

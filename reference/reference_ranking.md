@@ -219,19 +219,4 @@ reference_ranking(papers)
 #>  year doi citations papers percent_papers
 #>  2020  NA         3      3         100.00
 #>  2019  NA         2      2          66.67
-reference_ranking(papers, field = "author")
-#> Most cited authors of references: 2 of 2, in the references of 3 papers
-#>  rank  author citations references papers percent_papers
-#>     1  SAQR M         5          2      3            100
-#>     2 TEDRE M         3          1      3            100
-reference_ranking(papers, field = "author", authors = "first")
-#> Most cited first authors of references: 2 of 2, in the references of 3 papers
-#>  rank  author citations references papers percent_papers
-#>     1 TEDRE M         3          1      3         100.00
-#>     2  SAQR M         2          1      2          66.67
-reference_ranking(papers, field = "source")
-#> Most cited sources of references: 2 of 2, in the references of 3 papers
-#>  rank                source citations references papers percent_papers
-#>     1 COMPUTERS & EDUCATION         3          1      3         100.00
-#>     2              PLOS ONE         2          1      2          66.67
 ```

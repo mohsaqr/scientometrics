@@ -174,9 +174,4 @@ core
 #>     r_squared  0.991
 #>    multiplier      2
 #>  max_distance 0.0295
-get_results(core, "zones")
-#>    zone sources percent_sources papers percent_papers
-#>  Zone 1       1              20      6             50
-#>  Zone 2       1              20      3             25
-#>  Zone 3       3              60      3             25
 ```

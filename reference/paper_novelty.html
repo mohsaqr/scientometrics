@@ -13,7 +13,7 @@ same year in the corpus, with a summary by year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -245,23 +245,6 @@ novelty.</p></li>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">paper_novelty</span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> paper_novelty: 7 of 7 references name a source that can be read; the others are left out</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> paper_novelty: 3 of 3 papers with a year have pairs and a novelty</span>
-<span class="r-in"><span><span class="co"># P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"novelty"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper year sources pairs commonness    novelty</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P1 2020       3     3  0.6666667  0.4054651</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P2 2020       2     1  0.8333333  0.1823216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P3 2020       2     1  1.2500000 -0.2231436</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"years"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  year papers scored mean_novelty median_novelty</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2020      3      3    0.1215477      0.1823216</span>
-<span class="r-in"><span><span class="va">median_pair</span> <span class="op">&lt;-</span> <span class="fu">paper_novelty</span><span class="op">(</span><span class="va">papers</span>, percentile <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> paper_novelty: 7 of 7 references name a source that can be read; the others are left out</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> paper_novelty: 3 of 3 papers with a year have pairs and a novelty</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">median_pair</span>, <span class="st">"novelty"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper year sources pairs commonness    novelty</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P1 2020       3     3  0.8333333  0.1823216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P2 2020       2     1  0.8333333  0.1823216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P3 2020       2     1  1.2500000 -0.2231436</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

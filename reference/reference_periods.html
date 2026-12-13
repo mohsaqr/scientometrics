@@ -13,7 +13,7 @@ years, and the cited years that are peaks in several periods, termed sticky."></
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -239,24 +239,6 @@ of the citing period.</p></li>
 <span class="r-in"><span><span class="va">roots</span> <span class="op">&lt;-</span> <span class="fu">reference_periods</span><span class="op">(</span><span class="va">papers</span>, width <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_periods: 16 references in 8 papers; 5 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_periods: 4 periods of 5 years; 5 cited years are peaks of a period, 1 sticky</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">roots</span>, <span class="st">"peaks"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cited_year periods first_period last_period years_spanned sticky</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1927       4    1990-1994        2005            16   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1985       1    1990-1994   1990-1994             5  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1990       1    1995-1999   1995-1999             5  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1995       1    2000-2004   2000-2004             5  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2000       1         2005        2005             1  FALSE</span>
-<span class="r-in"><span><span class="va">periods</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">roots</span>, <span class="st">"periods"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">periods</span>, <span class="va">peak</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     period cited_year references median deviation rank peak</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1990-1994       1927          2      0         2 67.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1990-1994       1985          2      0         2 67.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1995-1999       1927          2      0         2 72.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1995-1999       1990          2      0         2 72.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2000-2004       1927          2      0         2 73.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2000-2004       1995          2      0         2 73.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       2005       1927          2      0         2 73.5 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       2005       2000          2      0         2 73.5 TRUE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

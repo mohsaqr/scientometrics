@@ -260,17 +260,6 @@ spread
 #>      p90  2.70
 #>      p99  2.97
 #>      max     3
-get_results(spread, "summary")
-#>  measure     value
-#>        n 4.0000000
-#>     mean 1.7500000
-#>       sd 0.9574271
-#>   median 1.5000000
-#>      q25 1.0000000
-#>      q75 2.2500000
-#>      p90 2.7000000
-#>      p99 2.9700000
-#>      max 3.0000000
 citation_distribution(papers)
 #> Citations per paper: 4 papers, mean 3.75, median 2.5, maximum 10
 #>  value count percent cumulative_percent

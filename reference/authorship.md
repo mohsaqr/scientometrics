@@ -230,45 +230,7 @@ get_results(found, analysis = "trends")
 #>  Luukkonen, Persson & Sivertsen (1992); Lariviere et al. (...
 #>                                       Lariviere et al. (2015)
 #>                                   Leydesdorff & Wagner (2008)
-# One analysis, with its figure
-authorship(papers, analysis = "trends", plot = TRUE)
-
-#> Author status, 2018 to 2022: 12 indicators over 5 years; 0 rising, 0 falling, 9 with no trend shown
-#> Mann-Kendall test of each yearly series, p not adjusted for the number of tests; a trend is called when p is below 0.05.
-#> Change a year: Sen's slope. A value of another year than its column says its year.
-#> 
-#> Size
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Authors                                                                                    4               4                    0 (0 to 0)  1.000  no trend shown
-#>   First-time authors, percent of the year's authors                     0 of 4 (0.0%), in 2019   0 of 4 (0.0%)                    0 (0 to 0)  1.000  no trend shown
-#> 
-#> Productivity
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Papers per author                                                                       1.00            1.00                    0 (0 to 0)  1.000  no trend shown
-#> 
-#> Concentration
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Authors with one paper in 5 years, percent                            0 of 4 (0.0%), in 2022   0 of 4 (0.0%)                                       too few years
-#>   Lotka exponent of the papers per author in 5 years                             1.41, in 2022            1.41                                       too few years
-#> 
-#> Flows
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Continuants (papers before and later), percent of the year's authors                                                                               too few years
-#> 
-#> Teams
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Authors per paper                                                                       1.50            1.50                    0 (0 to 0)  1.000  no trend shown
-#>   Multi-authored papers, percent                                                2 of 4 (50.0%)  2 of 4 (50.0%)                    0 (0 to 0)  1.000  no trend shown
-#>   Collaborative coefficient                                                               0.25            0.25                    0 (0 to 0)  1.000  no trend shown
-#> 
-#> Geography
-#>                                                                                           2018            2022  change a year (95% interval)  p      trend
-#>   Papers with authors in several countries, percent                             1 of 4 (25.0%)  1 of 4 (25.0%)                    0 (0 to 0)  1.000  no trend shown
-#>   Countries per paper                                                                     1.25            1.25                    0 (0 to 0)  1.000  no trend shown
-#>   Countries with an author                                                                   3               3                    0 (0 to 0)  1.000  no trend shown
-#> 
-#> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "authors"), get_results(x, "cohorts").
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

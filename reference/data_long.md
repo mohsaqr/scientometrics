@@ -120,10 +120,4 @@ data_wide(papers, long, field = "authors")
 #>       id                authors year
 #> 1 P00001 SAQR M; LOPEZ-PERNAS S 2023
 #> 2 P00002                TEDRE M 2024
-# Edit in the long form, then return it: the second author of the first paper goes.
-first_authors <- subset(long, position == 1)
-data_wide(papers, first_authors, field = "authors")
-#>       id authors year
-#> 1 P00001  SAQR M 2023
-#> 2 P00002 TEDRE M 2024
 ```

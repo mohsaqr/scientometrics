@@ -172,44 +172,4 @@ keyword_merge(papers, decisions = checked)
 #> 1 2020 CHATBOT; NATURAL LANGUAGE PROCESSING
 #> 2 2021                       CHAT-BOTS; NLP
 #> 3 2022           INTERPERSONAL JUSTICE; NLP
-
-# The same merge, as OpenRefine writes it: `keyword` edited,
-# `keyword_backup` untouched.
-edited <- data.frame(keyword = "NATURAL LANGUAGE PROCESSING", keyword_backup = "NLP")
-keyword_merge(papers, decisions = edited, by = "edit")
-#> keywords: 4 keywords from 5 written forms, 2 papers changed
-#> keyword_merge: 1 edited keywords applied, 0 to a spelling not in the data (the decisions data frame)
-#>       id             title                                           keywords
-#> 1 P00001 Chatbots in class               CHATBOT; NATURAL LANGUAGE PROCESSING
-#> 2 P00002    Bots that talk             CHAT-BOTS; NATURAL LANGUAGE PROCESSING
-#> 3 P00003  Fairness at work INTERPERSONAL JUSTICE; NATURAL LANGUAGE PROCESSING
-#>   year                    keywords_original
-#> 1 2020 CHATBOT; NATURAL LANGUAGE PROCESSING
-#> 2 2021                       CHAT-BOTS; NLP
-#> 3 2022           INTERPERSONAL JUSTICE; NLP
-
-# The answers of two reviewers: the first column with an answer decides.
-reviewed <- transform(checked, merge_KB = merge, merge_LLM = "no", merge = NULL)
-keyword_merge(papers, decisions = reviewed, merge_column = "merge_KB")
-#> keywords: 4 keywords from 5 written forms, 2 papers changed
-#> keyword_merge: 1 merged, 1 kept apart (the decisions data frame)
-#>       id             title                                           keywords
-#> 1 P00001 Chatbots in class               CHATBOT; NATURAL LANGUAGE PROCESSING
-#> 2 P00002    Bots that talk             CHAT-BOTS; NATURAL LANGUAGE PROCESSING
-#> 3 P00003  Fairness at work INTERPERSONAL JUSTICE; NATURAL LANGUAGE PROCESSING
-#>   year                    keywords_original
-#> 1 2020 CHATBOT; NATURAL LANGUAGE PROCESSING
-#> 2 2021                       CHAT-BOTS; NLP
-#> 3 2022           INTERPERSONAL JUSTICE; NLP
-keyword_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
-#> keywords: 5 keywords from 5 written forms, 0 papers changed
-#> keyword_merge: 0 merged, 2 kept apart (the decisions data frame)
-#>       id             title                             keywords year
-#> 1 P00001 Chatbots in class CHATBOT; NATURAL LANGUAGE PROCESSING 2020
-#> 2 P00002    Bots that talk                       CHAT-BOTS; NLP 2021
-#> 3 P00003  Fairness at work           INTERPERSONAL JUSTICE; NLP 2022
-#>                      keywords_original
-#> 1 CHATBOT; NATURAL LANGUAGE PROCESSING
-#> 2                       CHAT-BOTS; NLP
-#> 3           INTERPERSONAL JUSTICE; NLP
 ```

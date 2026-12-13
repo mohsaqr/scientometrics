@@ -186,38 +186,4 @@ fields
 #>  keywords    3  TUTORING      2   TRUE
 #>   sources    1 JOURNAL A      2   TRUE
 #>   sources    2 JOURNAL B      2   TRUE
-get_results(fields, "entries")
-#>     field rank      name papers linked
-#>   authors    1     KIM J      3   TRUE
-#>   authors    2     LEE A      2   TRUE
-#>   authors    3     CHO M      1   TRUE
-#>   authors    4    PARK S      1   TRUE
-#>  keywords    1  CHATBOTS      2   TRUE
-#>  keywords    2  FEEDBACK      2   TRUE
-#>  keywords    3  TUTORING      2   TRUE
-#>   sources    1 JOURNAL A      2   TRUE
-#>   sources    2 JOURNAL B      2   TRUE
-three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
-#> Three fields: keywords, authors and sources
-#>  from_field     from to_field        to papers
-#>    keywords CHATBOTS  authors     KIM J      2
-#>    keywords FEEDBACK  authors     LEE A      2
-#>    keywords CHATBOTS  authors     LEE A      1
-#>    keywords FEEDBACK  authors     KIM J      1
-#>    keywords TUTORING  authors     KIM J      1
-#>    keywords TUTORING  authors     LEE A      1
-#>     authors    KIM J  sources JOURNAL A      2
-#>     authors    KIM J  sources JOURNAL B      1
-#>     authors    LEE A  sources JOURNAL A      1
-#>     authors    LEE A  sources JOURNAL B      1
-#> 
-#> entries:
-#>     field rank      name papers linked
-#>  keywords    1  CHATBOTS      2   TRUE
-#>  keywords    2  FEEDBACK      2   TRUE
-#>  keywords    3  TUTORING      2   TRUE
-#>   authors    1     KIM J      3   TRUE
-#>   authors    2     LEE A      2   TRUE
-#>   sources    1 JOURNAL A      2   TRUE
-#>   sources    2 JOURNAL B      2   TRUE
 ```

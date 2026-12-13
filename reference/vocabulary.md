@@ -300,52 +300,6 @@ get_results(found, analysis = "trends")
 #>                                     Uddin, Khan & Baur (2015)
 #>  Bettencourt, Kaiser & Kaur (2009), who follow it in co-au...
 #>                 Boudreau et al. (2016); Hofstra et al. (2020)
-# One analysis, with its figure
-vocabulary(papers, analysis = "trends", plot = TRUE)
-
-#> Keyword status, 2018 to 2022: 23 indicators over 5 years; 0 rising, 0 falling, 22 with no trend shown
-#> Mann-Kendall test of each yearly series, p not adjusted for the number of tests; a trend is called when p is below 0.05.
-#> Change a year: Sen's slope. A value of another year than its column says its year.
-#> 
-#> Size
-#>                                                                                                2018             2022  change a year (95% interval)  p      trend
-#>   Distinct keywords (size of the vocabulary)                                                      1                2                   0 (-1 to 2)  1.000  no trend shown
-#>   Keywords per paper                                                                           1.00             1.25                0 (0 to 0.125)  0.289  no trend shown
-#>   Papers with keywords, percent                                                     4 of 4 (100.0%)  4 of 4 (100.0%)                    0 (0 to 0)  1.000  no trend shown
-#>   Distinct keywords per use (type-token ratio)                                                 0.25             0.40              0 (-0.2 to 0.35)  1.000  no trend shown
-#>   Distinct keywords expected in 4 papers (rarefied)                                            1.00             2.00                   0 (-1 to 2)  1.000  no trend shown
-#> 
-#> Distribution
-#>                                                                                                2018             2022  change a year (95% interval)  p      trend
-#>   Keywords used in one paper only, percent of the year's keywords                     0 of 1 (0.0%)   1 of 2 (50.0%)         +10.4 (-33.3 to 66.7)  0.613  no trend shown
-#>   Zipf exponent of the keyword frequencies                                            1.06, in 2019    1.06, in 2021                                       too few years
-#> 
-#> Concentration
-#>                                                                                                2018             2022  change a year (95% interval)  p      trend
-#>   Gini coefficient of the keyword frequencies                                                  0.00             0.30     +0.0708 (-0.133 to 0.267)  0.130  no trend shown
-#>   Repeat rate (Simpson, Herfindahl)                                                            1.00             0.68         -0.04 (-0.56 to 0.24)  1.000  no trend shown
-#>   Consensus (1 - entropy over its largest value)                                      0.14, in 2019             0.28    +0.0715 (-0.0953 to 0.143)  0.470  no trend shown
-#>   Effective number of keywords (Hill 1, exp of Shannon's entropy)                              1.00             1.65      +0.0812 (-0.937 to 1.59)  1.000  no trend shown
-#>   Effective number of keywords (Hill 2, inverse of the repeat rate)                            1.00             1.47      +0.0588 (-0.802 to 1.27)  1.000  no trend shown
-#> 
-#> Continuity
-#>                                                                                                2018             2022  change a year (95% interval)  p      trend
-#>   Keywords new to the field, percent of the year's keywords                 2 of 3 (66.7%), in 2019    0 of 2 (0.0%)            -11.1 (-66.7 to 0)  0.371  no trend shown
-#>   Keywords not used the year before, percent of the year's keywords         2 of 3 (66.7%), in 2019    0 of 2 (0.0%)            -11.1 (-66.7 to 0)  0.371  no trend shown
-#>   Keywords shared with the year before (stability index)                              0.33, in 2019             0.67     +0.0556 (-0.333 to 0.667)  1.000  no trend shown
-#>   Rapid discovery (1 - cosine of the keywords present, year on year)                  0.42, in 2019             0.18     -0.0399 (-0.423 to 0.184)  1.000  no trend shown
-#>   Stability of the core (cosine of the keyword frequencies, year on year)             0.90, in 2019             0.95        +0.00769 (0 to 0.0461)  0.371  no trend shown
-#>   Divergence from the year before (Jensen-Shannon, 0 to 1)                            0.24, in 2019             0.11     -0.021 (-0.197 to 0.0713)  1.000  no trend shown
-#> 
-#> Network
-#>                                                                                                2018             2022  change a year (95% interval)  p      trend
-#>   Pairs of keywords used together (links)                                                         0                1                  0 (0 to 0.5)  0.289  no trend shown
-#>   Links per keyword (average degree)                                                           0.00             1.00           +0.194 (0 to 0.667)  0.096  no trend shown
-#>   Density of the keyword network                                                      0.33, in 2019             1.00           +0.111 (0 to 0.667)  0.371  no trend shown
-#>   Keywords in the largest component, percent                                         66.7%, in 2019           100.0%             +5.56 (0 to 33.3)  0.371  no trend shown
-#>   Pairs new to the field, percent of the year's pairs                      1 of 1 (100.0%), in 2019  1 of 1 (100.0%)               0 (-100 to 100)  1.000  no trend shown
-#> 
-#> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "keywords"), get_results(x, "survival").
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 ```

@@ -176,25 +176,7 @@ get_results(found, analysis = "descriptives")
 #>            41.66667
 #>            83.33333
 #>           100.00000
-# One analysis, with its figure
-keywords(papers, analysis = "descriptives", plot = TRUE)
-
-#> Keywords: 3 of 3
-#>  rank name papers percent_papers first_year last_year active_years authors
-#>     1   AI     10             50       2019      2022            4       4
-#>     1 MOOC     10             50       2018      2021            4       4
-#>     3  LMS      4             20       2019      2022            4       1
-#>  citations citations_per_paper uncited_percent h_index percent_total
-#>         28                2.80              30       3         41.67
-#>         50                5.00              20       5         41.67
-#>          3                0.75              50       1         16.67
-#>  cumulative_percent
-#>               41.67
-#>               83.33
-#>              100.00
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 ```

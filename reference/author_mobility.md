@@ -261,25 +261,4 @@ moved
 #>    0
 #>    0
 #>    1
-get_results(moved, analysis = "flows")
-#>     from     to migrants travellers authors
-#>  Finland Sweden        1          0       1
-#>   Norway  Spain        0          1       1
-get_results(moved, analysis = "places")
-#>    place authors not_mobile emigrants immigrants travellers_out travellers_in
-#>    Chile       1          1         0          0              0             0
-#>  Finland       1          0         1          0              0             0
-#>    Japan       1          0         0          0              0             0
-#>    Korea       1          0         0          0              0             0
-#>   Norway       1          0         0          0              1             0
-#>    Spain       1          0         0          0              0             1
-#>   Sweden       1          0         0          1              0             0
-#>  net
-#>    0
-#>   -1
-#>    0
-#>    0
-#>    0
-#>    0
-#>    1
 ```

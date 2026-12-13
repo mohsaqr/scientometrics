@@ -359,17 +359,4 @@ topics
 #>   0.5561
 #> 
 #> Figures: plot(x), plot_lines(x), plot_bands(x), plot_highlight(x), plot_panels(x), plot_bubble(x), plot_index(x), plot_distribution(x), plot_citations(x)
-get_results(topics, analysis = "tests")
-#>  name papers first_year last_year first_percent last_percent slope slope_low
-#>    AI     10       2018      2022             0          100    25        25
-#>   LMS      4       2018      2022             0           25     0         0
-#>  MOOC     10       2018      2022           100            0   -25       -25
-#>  slope_high        tau    p_value          trend   serial_p holds odds_ratio
-#>        25.0  1.0000000 0.01666667         rising 0.02748634  TRUE  4.8910204
-#>        12.5  0.6324555 0.28884437 no trend shown 0.28884437    NA  1.3817770
-#>       -25.0 -1.0000000 0.01666667        falling 0.02748634  TRUE  0.2044563
-#>      or_low    or_high
-#>  1.79809703 13.3041100
-#>  0.64205700  2.9737353
-#>  0.07516474  0.5561435
 ```

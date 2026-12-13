@@ -336,22 +336,25 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   map <- network_coupling(papers, minfreq = 0)
   map
-  get_results(map, "documents")
-  get_results(map, "stability")
-  network_coupling(papers, analysis = "sources", minfreq = 0)
 }
-#> Coupling map of sources by references: 1 clusters, 2 sources
-#>  cluster                       label size centrality impact rank_centrality
-#>        1 CHATBOTS; DROPOUT; FEEDBACK    2         50  1.148               1
-#>  rank_impact shown
-#>            1  TRUE
+#> Coupling map of documents by references: 2 clusters, 6 documents
+#>  cluster              label size centrality impact rank_centrality rank_impact
+#>        1 CHATBOTS; FEEDBACK    3      16.67  1.167             1.5           1
+#>        2     DROPOUT; MOOCS    3      16.67  1.389             1.5           2
+#>  shown
+#>   TRUE
+#>   TRUE
 #> 
-#> sources:
-#>  name cluster pagerank papers citations impact
-#>   J A       1      0.5      3     5.000 0.8519
-#>   J B       1      0.5      3     4.333 1.1481
+#> documents:
+#>               name cluster pagerank papers citations impact
+#>   KIM J, 2020, J A       1   0.1968      1        10 1.0000
+#>   LEE A, 2021, J A       1   0.1516      1         4 1.3333
+#>  PARK S, 2021, J B       1   0.1516      1         2 0.6667
+#>   CHO M, 2022, J B       2   0.1968      1         8 1.7778
+#>   HAN Y, 2022, J A       2   0.1516      1         1 0.2222
+#>   SEO D, 2023, J B       2   0.1516      1         3 1.0000
 #> 
 #> stability:
 #>  run       seed clusters modularity nmi adjusted_rand kept
-#>    1 1816283003        1          0   1           NaN TRUE
+#>    1 1378116557        2        0.5   1             1 TRUE
 ```

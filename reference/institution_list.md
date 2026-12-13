@@ -115,10 +115,4 @@ found
 #> 1 United Kingdom              TRUE
 #> 2  United States             FALSE
 #> 3         Canada              TRUE
-# The addresses that give no institution, and why.
-subset(found, !kept)
-#>                                              address            institution
-#> 2 Department of Medicine, Springfield, United States DEPARTMENT OF MEDICINE
-#>         rule  kept            reason papers       country several_countries
-#> 2 first part FALSE a unit or a title      1 United States             FALSE
 ```

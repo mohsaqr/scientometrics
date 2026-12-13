@@ -215,16 +215,4 @@ law
 #>             beta_mle   2.22
 #>         beta_mle_low   1.06
 #>        beta_mle_high   3.38
-get_results(law, "fit")
-#>              measure      value
-#>                 beta 0.79248125
-#>             constant 0.49960991
-#>            r_squared 0.75000000
-#>   ks_beta2_statistic 0.13454822
-#>     ks_beta2_p_value 0.94005994
-#>  ks_fitted_statistic 0.08862608
-#>    ks_fitted_p_value 0.68031968
-#>             beta_mle 2.21649067
-#>         beta_mle_low 1.05584685
-#>        beta_mle_high 3.37713450
 ```

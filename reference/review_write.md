@@ -69,12 +69,13 @@ file without writexl.
 
 The pairs to `check` come first, then `reject`, then `accept`; within
 each, in the order of the result. One in ten of the pairs the AI
-accepted or rejected (at least one when there are any), drawn at random
-with a fixed seed, is shown blind: its `decision` is `check` and the
-AI's answer is hidden. The person's `decision_2` on those pairs tells
+accepted or rejected (at least one when there are any) is shown blind:
+its `decision` is `check` and the AI's answer is hidden. These pairs are
+spaced evenly through the pre-filled ones (the middle pair of each
+tenth), so the same pairs are hidden every time and no random numbers
+are drawn. The person's `decision_2` on those pairs tells
 [`review_read()`](https://pak.dynasite.org/scientometrics/reference/review_read.md)
-how often the AI is right. The random state of the session is left as it
-was.
+how often the AI is right.
 
 ## See also
 
@@ -97,26 +98,5 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file3010876533e.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
-utils::read.csv(sheet)
-#>   decision decision_2                        name                     keyword
-#> 1    check         NA              SOCIAL NETWORK              SOCIAL NETWORK
-#> 2    check         NA             BEHAVIOR CHANGE             BEHAVIOR CHANGE
-#> 3    check         NA NATURAL LANGUAGE PROCESSING NATURAL LANGUAGE PROCESSING
-#>             variant keyword_papers variant_papers cosine ai_verdict
-#> 1 SOCIAL NETWORKING              2              1     NA         NA
-#> 2  BEHAVIOUR CHANGE              1              1     NA         NA
-#> 3               NLP              1              1     NA         NA
-#>   ai_confidence ai_reason audit note    found_by together shared_keywords
-#> 1            NA        NA FALSE   NA word ending        0             0.0
-#> 2            NA        NA FALSE   NA    spelling        0             0.0
-#> 3            NA        NA FALSE   NA     acronym        0             0.5
-#>                                     example_keyword
-#> 1 Coaching for behavior change | Networks at school
-#> 2                      Coaching for behavior change
-#> 3                                Networks at school
-#>                example_variant column pair
-#> 1     Behaviour change at work     DE    1
-#> 2     Behaviour change at work     DE    2
-#> 3 Coaching for behavior change     DE    3
+#> file168a6210eb847.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 ```

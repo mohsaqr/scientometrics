@@ -198,11 +198,5 @@ pairs
 #>     2                      MOOC       1      1             20
 #>     2                  Feedback       1      1             20
 #>     2 MOOC + Chatbot + Feedback       3      1             20
-# Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
-keyword_combinations(papers, entries = 2)
-#> Combinations of the 2 most frequent keywords: 2 of 2, in 4 papers
-#>  rank    combination entries papers percent_papers
-#>     1 MOOC + Chatbot       2      3             60
-#>     2           MOOC       1      1             20
 plot(pairs)
 ```

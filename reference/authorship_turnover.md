@@ -171,19 +171,4 @@ authorship_turnover(papers)
 #>                   0               33.33               33.33
 #>                   0              100.00                0.00
 #>                  NA                  NA                  NA
-authorship_turnover(papers, window = 1)
-#> authorship_turnover: 2020, 2024: too close to the ends of the data to tell the classes apart; they are NA
-#> Turnover of authors, 2020 to 2024, window of 1 years
-#>  year authors newcomers transients terminators continuants percent_newcomers
-#>  2020       2        NA         NA          NA          NA                NA
-#>  2021       2         0          1           0           1              0.00
-#>  2022       3         1          1           1           0             33.33
-#>  2023       1         0          0           1           0              0.00
-#>  2024       2        NA         NA          NA          NA                NA
-#>  percent_transients percent_terminators percent_continuants
-#>                  NA                  NA                  NA
-#>               50.00                0.00                  50
-#>               33.33               33.33                   0
-#>                0.00              100.00                   0
-#>                  NA                  NA                  NA
 ```

@@ -186,28 +186,7 @@ get_results(found, analysis = "descriptives")
 #>                7.5
 #>                2.5
 #>                5.0
-# One analysis, with its figure
-authors(papers, analysis = "descriptives", plot = TRUE)
-
-#> Authors: 4 of 4
-#>  rank   name papers percent_papers first_year last_year active_years citations
-#>     1  KIM J     10             50       2018      2022            5        50
-#>     1  LEE A     10             50       2018      2022            5        39
-#>     3  CHO M      5             25       2018      2022            5        17
-#>     3 PARK S      5             25       2018      2022            5        10
-#>  citations_per_paper uncited_percent h_index percent_total cumulative_percent
-#>                  5.0              10       5         33.33              33.33
-#>                  3.9              20       4         33.33              66.67
-#>                  3.4              20       3         16.67              83.33
-#>                  2.0              40       2         16.67             100.00
-#>  papers_fractional
-#>                5.0
-#>                7.5
-#>                2.5
-#>                5.0
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

@@ -140,13 +140,4 @@ data_replace(papers, "authors",
 #>       id                         authors year                authors_original
 #> 1 P00001 Gašević, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; Saqr, Mohammed
 #> 2 P00002                 Gašević, Dragan 2023                 Gašević, Dragan
-# A review sheet: only the rows answered yes are applied.
-sheet <- data.frame(from = c("Gasevic, Dragan", "Saqr, Mohammed"),
-                    to = c("Ga\u0161evi\u0107, Dragan", "Saqr, M."), merge = c("yes", "no"))
-data_replace(papers, "authors", sheet)
-#> data_replace: 1 rows answered yes, 1 no, 0 left open: the rows answered yes are applied
-#> data_replace: authors: 1 of 1 values found; 1 entries replaced in 1 papers
-#>       id                         authors year                authors_original
-#> 1 P00001 Gašević, Dragan; Saqr, Mohammed 2022 Gasevic, Dragan; Saqr, Mohammed
-#> 2 P00002                 Gašević, Dragan 2023                 Gašević, Dragan
 ```

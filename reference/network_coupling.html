@@ -11,7 +11,7 @@ impact of each cluster, with the method implemented in bibliometrix::couplingMap
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -360,24 +360,27 @@ first; <code><a href="get_results.html">get_results()</a></code>.</p></div>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"bibnets"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"igraph"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">map</span> <span class="op">&lt;-</span> <span class="fu">network_coupling</span><span class="op">(</span><span class="va">papers</span>, minfreq <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">map</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">map</span>, <span class="st">"documents"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">map</span>, <span class="st">"stability"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu">network_coupling</span><span class="op">(</span><span class="va">papers</span>, analysis <span class="op">=</span> <span class="st">"sources"</span>, minfreq <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Coupling map of sources by references: 1 clusters, 2 sources</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster                       label size centrality impact rank_centrality</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1 CHATBOTS; DROPOUT; FEEDBACK    2         50  1.148               1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  rank_impact shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            1  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Coupling map of documents by references: 2 clusters, 6 documents</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster              label size centrality impact rank_centrality rank_impact</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1 CHATBOTS; FEEDBACK    3      16.67  1.167             1.5           1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2     DROPOUT; MOOCS    3      16.67  1.389             1.5           2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  shown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sources:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  name cluster pagerank papers citations impact</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   J A       1      0.5      3     5.000 0.8519</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   J B       1      0.5      3     4.333 1.1481</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> documents:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               name cluster pagerank papers citations impact</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   KIM J, 2020, J A       1   0.1968      1        10 1.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LEE A, 2021, J A       1   0.1516      1         4 1.3333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  PARK S, 2021, J B       1   0.1516      1         2 0.6667</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   CHO M, 2022, J B       2   0.1968      1         8 1.7778</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   HAN Y, 2022, J A       2   0.1516      1         1 0.2222</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SEO D, 2023, J B       2   0.1516      1         3 1.0000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> stability:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  run       seed clusters modularity nmi adjusted_rand kept</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    1 1816283003        1          0   1           NaN TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1 1378116557        2        0.5   1             1 TRUE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

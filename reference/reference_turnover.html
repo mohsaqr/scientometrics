@@ -15,7 +15,7 @@ The classes are adapted from the demography of authors."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -242,22 +242,6 @@ same classes of authors.</p></div>
 <span class="r-in"><span><span class="va">turnover</span> <span class="op">&lt;-</span> <span class="fu">reference_turnover</span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_turnover: 5 references in 4 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_turnover: 2010, 2013: too close to the ends of the data to tell the classes apart; they are NA</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">turnover</span>, <span class="st">"turnover"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  year works newcomers transients terminators continuants percent_newcomers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2010     1        NA         NA          NA          NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2011     2         1          0           1           0                50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2012     1         0          0           1           0                 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2013     1        NA         NA          NA          NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_transients percent_terminators percent_continuants retention jaccard</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                  NA                  NA        NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   0                  50                   0       100     0.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   0                 100                   0        50     0.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                  NA                  NA         0     0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  top_rank_correlation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    NA</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

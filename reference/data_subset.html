@@ -67,7 +67,7 @@ does not find "article"; whole = FALSE finds it anywhere.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -283,96 +283,9 @@ for the keywords of the papers kept.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Predicting dropout in MOOCs We predict who leaves a course.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        keywords year</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 DROPOUT; MOOC 2019</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dropout"</span>, <span class="st">"retention"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 2 of 4 papers kept (50.0%): in title, abstract, keywords: "dropout" 1, "retention" 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                            title                        abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001      Predicting dropout in MOOCs We predict who leaves a course.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00003 Retention and learning analytics              Students who stay.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        keywords year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DROPOUT; MOOC 2019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     RETENTION 2021</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, <span class="st">"predict*"</span>, remove <span class="op">=</span> <span class="st">"MOOC*"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 4 papers kept (25.0%): in title, abstract, keywords: "predict*" 1; 1 left out by `remove`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                       title                      abstract   keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00004 Predictive models of grades Grades from clickstream data. PREDICTION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2022</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"predict*"</span>, <span class="st">"dropout"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 4 papers kept (25.0%): in title, abstract, keywords: "predict*" 1, "dropout" 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                       title                        abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Predicting dropout in MOOCs We predict who leaves a course.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        keywords year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DROPOUT; MOOC 2019</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, <span class="st">"dashboard"</span>, fields <span class="op">=</span> <span class="st">"title"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 4 papers kept (25.0%): in title: "dashboard" 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                   title           abstract  keywords year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00002 Dashboards for teachers A dashboard study. DASHBOARD 2020</span>
 <span class="r-in"><span><span class="co"># In the names of the sources too</span></span></span>
 <span class="r-in"><span><span class="va">papers</span><span class="op">$</span><span class="va">SO</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Computers and Education"</span>, <span class="st">"Journal of Learning Analytics"</span>,</span></span>
 <span class="r-in"><span>               <span class="st">"Internet and Higher Education"</span>, <span class="st">"Computers in Human Behavior"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, <span class="st">"computers"</span>, fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"abstract"</span>, <span class="st">"keywords"</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 2 of 4 papers kept (50.0%): in title, abstract, keywords, source: "computers" 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                       title                        abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Predicting dropout in MOOCs We predict who leaves a course.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00004 Predictive models of grades   Grades from clickstream data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        keywords year                     journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DROPOUT; MOOC 2019     Computers and Education</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    PREDICTION 2022 Computers in Human Behavior</span>
-<span class="r-in"><span><span class="co"># By years alone, and by years and words together</span></span></span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2022</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 3 of 4 papers kept (75.0%): of the years asked for</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                            title                      abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001          Dashboards for teachers            A dashboard study.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002 Retention and learning analytics            Students who stay.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003      Predictive models of grades Grades from clickstream data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     keywords year                       journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  DASHBOARD 2020 Journal of Learning Analytics</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  RETENTION 2021 Internet and Higher Education</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 PREDICTION 2022   Computers in Human Behavior</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, <span class="st">"predict*"</span>, drop <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 4 papers kept (25.0%): of the years asked for; in title, abstract, keywords: "predict*" 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                       title                        abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Predicting dropout in MOOCs We predict who leaves a course.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        keywords year                 journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DROPOUT; MOOC 2019 Computers and Education</span>
-<span class="r-in"><span><span class="co"># The papers about gender</span></span></span>
-<span class="r-in"><span><span class="va">studies</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Gender differences in help seeking"</span>, <span class="st">"Predicting dropout"</span>, <span class="st">"Fairness of models"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  abstract <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Women asked more often."</span>, <span class="st">"We had 40 male and 32 female students."</span>,</span></span>
-<span class="r-in"><span>               <span class="st">"Bias is measured."</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">studies</span>, gender_terms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 3 papers kept (33.3%): holding a term of gender: 1 of the subject; 1 name gender or sex in the title or keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                              title                abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gender differences in help seeking Women asked more often.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   gender_level   gender_terms   gender_fields gender_equality</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      subject gender*; woman title; abstract            &lt;NA&gt;</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">studies</span>, gender_terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"subject"</span>, <span class="st">"variable"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 2 of 3 papers kept (66.7%): holding a term of gender: 1 of the subject, 1 of the variable; 1 name gender or sex in the title or keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                              title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Gender differences in help seeking</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002                 Predicting dropout</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                 abstract gender_level   gender_terms</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                Women asked more often.      subject gender*; woman</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 We had 40 male and 32 female students.     variable   female; male</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     gender_fields gender_equality</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 title; abstract            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        abstract            &lt;NA&gt;</span>
-<span class="r-in"><span><span class="co"># The same kind of search, written as in Scopus</span></span></span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, query <span class="op">=</span> <span class="st">"TITLE-ABS-KEY(predict* AND (dropout OR grade)) AND NOT KEY(mooc)"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 4 papers kept (25.0%): by the query</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                       title                      abstract   keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00004 Predictive models of grades Grades from clickstream data. PREDICTION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year                     journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2022 Computers in Human Behavior</span>
-<span class="r-in"><span><span class="fu">data_subset</span><span class="op">(</span><span class="va">papers</span>, query <span class="op">=</span> <span class="st">"TITLE(dashboard) OR (retention AND PUBYEAR &gt; 2020)"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 2 of 4 papers kept (50.0%): by the query</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                            title           abstract  keywords year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00002          Dashboards for teachers A dashboard study. DASHBOARD 2020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00003 Retention and learning analytics Students who stay. RETENTION 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Journal of Learning Analytics</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Internet and Higher Education</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

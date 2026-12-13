@@ -354,32 +354,4 @@ source_concentration(papers)
 #>      top_10_percent_share    50
 #>          entries_for_half     1
 #>  percent_entries_for_half 33.33
-source_concentration(papers, share = c(0.5, 1))
-#> Concentration of sources: 3 entries, 6 appearances
-#>                   measure value
-#>                   entries     3
-#>                    papers     6
-#>                      gini 0.222
-#>                       hhi 0.389
-#>         effective_entries  2.57
-#>      top_50_percent_share 83.33
-#>     top_100_percent_share   100
-#>          entries_for_half     1
-#>  percent_entries_for_half 33.33
-source_concentration(papers, boot = 50, seed = 1)
-#> Concentration of sources: 3 entries, 6 appearances; 95% intervals from 50 draws
-#>                   measure value conf_low conf_high
-#>                   entries     3                   
-#>                    papers     6                   
-#>                      gini 0.222                   
-#>                       hhi 0.389   0.0778     0.878
-#>         effective_entries  2.57     1.14     12.86
-#>       top_1_percent_share    50                   
-#>       top_5_percent_share    50                   
-#>      top_10_percent_share    50                   
-#>          entries_for_half     1                   
-#>  percent_entries_for_half 33.33                   
-#>   hhi                interval for the literature the papers are a sample of; 0.267 without the bias of a sample
-#>   effective_entries  1 / the limits of hhi
-#>   entries_for_half   no interval: a sample misses the entries with few papers, and no bootstrap interval covers the number
 ```

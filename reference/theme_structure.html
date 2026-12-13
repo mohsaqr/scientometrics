@@ -17,7 +17,7 @@ Papers are placed on the same plane by the first two methods."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -426,100 +426,8 @@ number of clusters.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     4         ENGAGEMENT  step 1 1.8599        3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     5 LEARNING ANALYTICS  step 3 2.3381        2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     6             step 4  step 5 2.4058        1</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">map</span>, <span class="st">"dimensions"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension  eigenvalue    percent cumulative_percent benzecri_eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1 0.680181893 47.8252894           47.82529          0.37972496</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2 0.290892665 20.4533905           68.27868          0.02222222</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          3 0.270451177 19.0160984           87.29478          0.01551056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          4 0.133282659  9.3714370           96.66622          0.00000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5 0.042440668  2.9841095           99.65032          0.00000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          6 0.004973159  0.3496753          100.00000          0.00000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  benzecri_percent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         90.961292</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5.323227</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          3.715481</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.000000</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">map</span>, <span class="st">"contributing"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster rank paper row       dim1          dim2 contribution cited</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    1     8   8 -0.8276002  1.665481e+00    0.4511411     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    2     1   1  1.0597675 -1.029324e+00    0.2846889    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    1     6   6 -0.8276002 -1.665481e+00    0.4511411     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    2     4   4 -1.4322086  8.765869e-16    0.2675506    12</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">map</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="theme_structure-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">map</span>, type <span class="op">=</span> <span class="st">"dendrogram"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="theme_structure-2.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">theme_structure</span><span class="op">(</span><span class="va">papers</span>, method <span class="op">=</span> <span class="st">"MCA"</span>, clusters <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> conceptual_structure: 7 author keywords of 7 kept, at least 2 papers each; 8 of 8 papers have a kept term, the others are left out</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> conceptual_structure: MCA, principal coordinates; 2 clusters (as given), average linkage</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Conceptual structure of the author keywords (MCA): 7 terms in 2 clusters</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                term papers occurrences    dim1       dim2 contribution cluster</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               MOOCS      5           5 -0.6746 -3.203e-16      0.08385       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          ASSESSMENT      3           3  0.9697  5.671e-01      0.19034       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             DROPOUT      3           3 -1.0341 -3.540e-16      0.11821       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          ENGAGEMENT      3           3 -0.2959  9.176e-01      0.23581       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            FEEDBACK      3           3  0.9697 -5.671e-01      0.19034       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEARNING ANALYTICS      3           3 -0.2959 -9.176e-01      0.23581       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             WRITING      3           3  1.1243  4.106e-16      0.13975       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> dimensions:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension eigenvalue percent cumulative_percent benzecri_eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1    0.48456  48.456              48.46            0.158929</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2    0.19947  19.947              68.40            0.004362</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          3    0.18128  18.128              86.53            0.002009</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          4    0.09773   9.773              96.30            0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5    0.02910   2.910              99.21            0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          6    0.00785   0.785             100.00            0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          7    0.00000   0.000             100.00            0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  benzecri_percent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            96.145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             2.639</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             1.216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> clusters:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster terms    dim1       dim2                     top_terms</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1     4 -0.5751  5.551e-17    MOOCS; DROPOUT; ENGAGEMENT</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2     3  1.0213 -1.913e-16 ASSESSMENT; FEEDBACK; WRITING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> documents:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper row    dim1       dim2 contribution cited cluster</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1   1 -0.7522 -4.696e-01      0.28415    10       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2   2 -0.6550 -3.258e-16      0.11069     4       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3   3 -0.7522  4.696e-01      0.28415     7       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      4   4  1.0597 -1.157e-16      0.28968    12       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5   5  0.3213 -5.986e-16      0.02664     1       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      6   6  0.6441 -7.598e-01      0.46883     3       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      7   7 -0.5098  3.497e-16      0.06705     9       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      8   8  0.6441  7.598e-01      0.46883     2       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> contributing:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster rank paper row    dim1    dim2 contribution cited</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    1     1   1 -0.7522 -0.4696       0.2842    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    2     3   3 -0.7522  0.4696       0.2842     7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    1     8   8  0.6441  0.7598       0.4688     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    2     6   6  0.6441 -0.7598       0.4688     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cited:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cluster rank paper row    dim1       dim2 contribution cited</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    1     1   1 -0.7522 -4.696e-01      0.28415    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1    2     7   7 -0.5098  3.497e-16      0.06705     9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    1     4   4  1.0597 -1.157e-16      0.28968    12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2    2     6   6  0.6441 -7.598e-01      0.46883     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> dendrogram:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  step               left   right height clusters</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1              MOOCS DROPOUT 0.3595        6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2         ASSESSMENT WRITING 0.5878        5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3           FEEDBACK  step 2 0.8610        4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     4 LEARNING ANALYTICS  step 1 1.0852        3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     5         ENGAGEMENT  step 4 1.3352        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     6             step 3  step 5 1.7926        1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

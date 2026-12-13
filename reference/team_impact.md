@@ -209,15 +209,4 @@ team_impact(papers, bootstrap = 200, seed = 1)
 #>  rti_infinite rti_note
 #>             0       NA
 #>            52       NA
-team_impact(papers, min_solo = 3, bootstrap = 0)
-#> Team papers and their relative impact, by year
-#>  year papers team_papers solo_papers percent_teams mean_team_size
-#>  2020      4           2           2            50           1.75
-#>  2021      4           2           2            50           1.50
-#>  mean_citations_team mean_citations_solo rti rti_low rti_high rti_resamples
-#>                    6                 2.5  NA      NA       NA            NA
-#>                    7                 2.0  NA      NA       NA            NA
-#>  rti_infinite                 rti_note
-#>            NA fewer than 3 solo papers
-#>            NA fewer than 3 solo papers
 ```

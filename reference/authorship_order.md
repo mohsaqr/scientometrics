@@ -141,14 +141,4 @@ authorship_order(papers)
 #>      all      3            2                66.67             38.89
 #>        2      2            1                50.00             50.00
 #>        3      1            1               100.00             16.67
-authorship_order(papers, intentional = TRUE)
-#> Alphabetical bylines: 66.7% of 3 papers with two authors or more, 38.9% expected by chance
-#>  authors papers alphabetical percent_alphabetical percent_by_chance
-#>      all      3            2                66.67             38.89
-#>        2      2            1                50.00             50.00
-#>        3      1            1               100.00             16.67
-#>  percent_intentional
-#>                45.45
-#>                 0.00
-#>               100.00
 ```

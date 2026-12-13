@@ -176,25 +176,7 @@ get_results(found, analysis = "descriptives")
 #>                  40
 #>                  80
 #>                 100
-# One analysis, with its figure
-institutions(papers, analysis = "descriptives", plot = TRUE)
-
-#> Institutions: 3 of 3
-#>  rank       name papers percent_papers first_year last_year active_years
-#>     1  UNIV OSLO     10             50       2018      2022            5
-#>     1 UNIV SEOUL     10             50       2018      2022            5
-#>     3 UNIV TURKU      5             25       2018      2022            5
-#>  authors citations citations_per_paper uncited_percent h_index percent_total
-#>        2        39                 3.9              20       4            40
-#>        3        50                 5.0              10       5            40
-#>        1        10                 2.0              40       2            20
-#>  cumulative_percent
-#>                  40
-#>                  80
-#>                 100
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 ```

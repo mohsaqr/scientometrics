@@ -198,37 +198,4 @@ grown
 #>  2022     13     13
 #>  2023     18     17
 #>  2024     22     23
-get_results(grown, "fitted")
-#>  year papers    fitted
-#>  2015      2  2.131125
-#>  2016      3  2.771278
-#>  2017      3  3.603721
-#>  2018      5  4.686216
-#>  2019      6  6.093874
-#>  2020      8  7.924367
-#>  2021     11 10.304709
-#>  2022     13 13.400063
-#>  2023     18 17.425209
-#>  2024     22 22.659437
-# Without the last year, which may be incomplete.
-field_growth(papers, drop_last = TRUE)
-#> Growth of the production, 2015 to 2023
-#>   Papers                                69  in 9 years, 2015 to 2023
-#>   Growth per year                    30.9%  95% CI 28.0% to 33.8%; fitted to every year: the rate to report
-#>   Doubling time                  2.6 years  95% CI 2.4 years to 2.8 years
-#>   Compound annual growth (CAGR)      31.6%  from the first and last year only: 2015 (2 papers) to 2023 (18 papers)
-#>   Mean of yearly changes             33.0%  95% CI 15.9% to 50.2%; unstable when a year has few papers
-#>   Overdispersion                       0.0  1 is Poisson scatter; above 1 the intervals widen
-#> 
-#> Papers per year, observed and fitted:
-#>  year papers fitted
-#>  2015      2      2
-#>  2016      3      3
-#>  2017      3      4
-#>  2018      5      5
-#>  2019      6      6
-#>  2020      8      8
-#>  2021     11     10
-#>  2022     13     14
-#>  2023     18     18
 ```

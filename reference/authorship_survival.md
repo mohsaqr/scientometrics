@@ -233,38 +233,4 @@ stay
 #>    2015     7       1     0      0.5 0.125     1
 #>    2016     1       1     1      0.0    NA    NA
 #>    2018     1       1     1      0.0    NA    NA
-get_results(stay, "survival")
-#>  cohort years at_risk exits survival     lower upper
-#>    2015     1       2     0      1.0 1.0000000     1
-#>    2015     2       2     0      1.0 1.0000000     1
-#>    2015     3       2     0      1.0 1.0000000     1
-#>    2015     4       2     0      1.0 1.0000000     1
-#>    2015     5       2     1      0.5 0.1250488     1
-#>    2015     6       1     0      0.5 0.1250488     1
-#>    2015     7       1     0      0.5 0.1250488     1
-#>    2016     1       1     1      0.0        NA    NA
-#>    2018     1       1     1      0.0        NA    NA
-authorship_survival(papers, buffer = 1, transients = FALSE)
-#> authorship_survival: a last paper in 2024 or later is not an exit (buffer = 1); 1 of 2 authors are still active
-#> Cohorts of authors, 2015 to 2018: 2 authors followed
-#>  cohort authors percent_transients percent_lead followed exited active
-#>    2015       2                  0          100        2      1      1
-#>    2016       1                100            0        0      0      0
-#>    2018       1                100            0        0      0      0
-#>  percent_exited median_years median_lower median_upper
-#>              50            5            5           NA
-#>              NA           NA           NA           NA
-#>              NA           NA           NA           NA
-#> 
-#> survival:
-#>  cohort years at_risk exits survival lower upper
-#>    2015     1       2     0      1.0 1.000     1
-#>    2015     2       2     0      1.0 1.000     1
-#>    2015     3       2     0      1.0 1.000     1
-#>    2015     4       2     0      1.0 1.000     1
-#>    2015     5       2     1      0.5 0.125     1
-#>    2015     6       1     0      0.5 0.125     1
-#>    2015     7       1     0      0.5 0.125     1
-#>    2015     8       1     0      0.5 0.125     1
-#>    2015     9       1     0      0.5 0.125     1
 ```

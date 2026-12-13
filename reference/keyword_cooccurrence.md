@@ -246,10 +246,4 @@ keyword_cooccurrence(papers, by = "countries")
 #>  LEARNING ANALYTICS   SPAIN      1           50     100.00      0.5   0.7071
 #> 
 #> Figures: plot(x), plot_matrix(x), plot_heatmap(x), plot_stacked(x), plot_contrast(x), plot_rose(x), plot_marimekko(x)
-keyword_cooccurrence(papers, by = "countries", n = 1)
-#> Keywords by countries
-#>                name      by papers percent_name percent_by expected residual
-#>  LEARNING ANALYTICS FINLAND      1          100        100        1        0
-#> 
-#> Figures: plot(x), plot_matrix(x), plot_heatmap(x), plot_stacked(x), plot_contrast(x), plot_rose(x), plot_marimekko(x)
 ```

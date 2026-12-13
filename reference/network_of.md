@@ -192,19 +192,5 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE)) {
   # SAQR M shares two papers with each of the others: a weight of 2.
   links <- network_of(papers, network = "authors")
-  print(links)
-  jaccard <- network_of(papers, network = "authors", counting = "fractional",
-                        similarity = "jaccard")
-  print(jaccard)
 }
-#> # bibnets network: author_collaboration | 3 nodes · 3 edges | counting: full 
-#>    from            to       weight  count
-#> 1  LOPEZ-PERNAS S  SAQR M        2      2
-#> 2  SAQR M          TEDRE M       2      2
-#> 3  LOPEZ-PERNAS S  TEDRE M       1      1
-#> # bibnets network: author_collaboration | 3 nodes · 3 edges | counting: fractional | similarity: jaccard 
-#>    from            to       weight  count
-#> 1  LOPEZ-PERNAS S  SAQR M      0.6      2
-#> 2  SAQR M          TEDRE M     0.6      2
-#> 3  LOPEZ-PERNAS S  TEDRE M     0.2      1
 ```

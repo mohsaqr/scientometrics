@@ -173,12 +173,4 @@ production
 #>   KIM J 2020    NA    NA     NA  NA        10              1.667
 #>   LEE A 2021    NA    NA     NA  NA         6              1.200
 #>   LEE A 2020    NA    NA     NA  NA        10              1.667
-get_results(production, "papers")
-#>  author year paper title source doi citations citations_per_year
-#>   KIM J 2022    NA    NA     NA  NA         0           0.000000
-#>   KIM J 2021    NA    NA     NA  NA         4           0.800000
-#>   KIM J 2021    NA    NA     NA  NA         6           1.200000
-#>   KIM J 2020    NA    NA     NA  NA        10           1.666667
-#>   LEE A 2021    NA    NA     NA  NA         6           1.200000
-#>   LEE A 2020    NA    NA     NA  NA        10           1.666667
 ```

@@ -181,35 +181,4 @@ merges
 #>  1    SOCIAL NETWORK              SOCIAL NETWORKING word ending
 #>  2    BEHAVIOR CHANGE             BEHAVIOUR CHANGE  spelling   
 #>  3    NATURAL LANGUAGE PROCESSING NLP               acronym    
-as.data.frame(merges)
-#>   pair                     keyword           variant decision    found_by
-#> 1    1              SOCIAL NETWORK SOCIAL NETWORKING    check word ending
-#> 2    2             BEHAVIOR CHANGE  BEHAVIOUR CHANGE    check    spelling
-#> 3    3 NATURAL LANGUAGE PROCESSING               NLP    check     acronym
-#>   keyword_papers variant_papers cosine ai_verdict ai_name ai_confidence
-#> 1              2              1     NA       <NA>    <NA>            NA
-#> 2              1              1     NA       <NA>    <NA>            NA
-#> 3              1              1     NA       <NA>    <NA>            NA
-#>   ai_reason
-#> 1      <NA>
-#> 2      <NA>
-#> 3      <NA>
-as.data.frame(merges, table = "evidence")
-#>   pair column together shared_keywords similarity
-#> 1    1     DE        0             0.0       0.82
-#> 2    2     DE        0             0.0       0.94
-#> 3    3     DE        0             0.5       0.11
-#>                                     example_keyword
-#> 1 Coaching for behavior change | Networks at school
-#> 2                      Coaching for behavior change
-#> 3                                Networks at school
-#>                example_variant ai_model
-#> 1     Behaviour change at work     <NA>
-#> 2     Behaviour change at work     <NA>
-#> 3 Coaching for behavior change     <NA>
-summary(merges)
-#>      found_by pairs same different unsure failed not_asked
-#> 1     acronym     1    0         0      0      0         1
-#> 2    spelling     1    0         0      0      0         1
-#> 3 word ending     1    0         0      0      0         1
 ```

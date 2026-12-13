@@ -208,20 +208,4 @@ papers <- data.frame(
 turnover <- reference_turnover(papers)
 #> reference_turnover: 5 references in 4 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 #> reference_turnover: 2010, 2013: too close to the ends of the data to tell the classes apart; they are NA
-get_results(turnover, "turnover")
-#>  year works newcomers transients terminators continuants percent_newcomers
-#>  2010     1        NA         NA          NA          NA                NA
-#>  2011     2         1          0           1           0                50
-#>  2012     1         0          0           1           0                 0
-#>  2013     1        NA         NA          NA          NA                NA
-#>  percent_transients percent_terminators percent_continuants retention jaccard
-#>                  NA                  NA                  NA        NA      NA
-#>                   0                  50                   0       100     0.5
-#>                   0                 100                   0        50     0.5
-#>                  NA                  NA                  NA         0     0.0
-#>  top_rank_correlation
-#>                    NA
-#>                    NA
-#>                    NA
-#>                    NA
 ```

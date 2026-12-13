@@ -173,32 +173,4 @@ data_clean(papers)
 #>      doi        authors_original        keywords_original
 #> 1 10.1/a Maria Silva; John Smith Learning analytics; MOOC
 #> 2 10.1/b             MARIA SILVA      learning  analytics
-data_clean(papers, output = "report")
-#> data_clean: countries: left out: the data has no `addresses`
-#> data_clean: institutions: left out: the data has no `addresses`
-#> data_clean: 2 papers
-#>   duplicates removed: 1 (33.3%)
-#>   author names unified in 1 (50.0%)
-#>   keywords unified in 2 (100.0%)
-#>           step   run papers_before papers_after changed
-#> 1   duplicates  TRUE             3            2       1
-#> 2    countries FALSE             2            2      NA
-#> 3      authors  TRUE             2            2       1
-#> 4     keywords  TRUE             2            2       2
-#> 5 institutions FALSE             2            2      NA
-#> 6   references FALSE             2            2      NA
-#>                                unit seconds
-#> 1                   records removed   0.046
-#> 2            papers given a country      NA
-#> 3      papers with a name rewritten   0.001
-#> 4   papers with a keyword rewritten   0.013
-#> 5       papers given an institution      NA
-#> 6 papers with a reference rewritten      NA
-#>                                                                                                                                    said
-#> 1                                                             data_deduplicate: 1 of 3 records removed (33.3%; doi: 1); 2 papers remain
-#> 2                                                                                                 left out: the data has no `addresses`
-#> 3 author_clean: 3 written forms are 2 names; 1 papers changed; forms treated as one when they differ only by capitals, spacing, accents
-#> 4                                                                           keywords: 2 keywords from 3 written forms, 2 papers changed
-#> 5                                                                                                 left out: the data has no `addresses`
-#> 6                                                                                                                          switched off
 ```

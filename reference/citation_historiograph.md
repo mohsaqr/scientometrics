@@ -255,33 +255,7 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) &&
     "outside" %in% names(formals(bibnets::historiograph))) {
   history <- citation_historiograph(papers, n = 5)
-  print(history)
-  edges <- get_results(history, "edges")
-  print(edges)
 }
 #> citation_historiograph: 3 of 4 references (75.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers
 #> citation_historiograph: 1 of the 3 works kept are outside the data; 2 citations join two of the works kept; what a work outside the data cites is not known without `fetch = TRUE`
-#> Historiograph: 3 works cited by 1 paper of the data or more, 4 citations of them
-#>                        id lcs in_data year             title
-#>          KIM J, 2018, J A   2    TRUE 2018 LEARNING NETWORKS
-#>  work:SMITH|2001|TOLDWORK   1   FALSE 2001              <NA>
-#>          LEE A, 2020, J B   1    TRUE 2020   MAPS OF SCIENCE
-#> 
-#> edges:
-#>              from                       to year_from year_to
-#>  KIM J, 2018, J A work:SMITH|2001|TOLDWORK      2018    2001
-#>  LEE A, 2020, J B         KIM J, 2018, J A      2020    2018
-#>  CHO M, 2021, J C         KIM J, 2018, J A      2021    2018
-#>  CHO M, 2021, J C         LEE A, 2020, J B      2021    2020
-#> 
-#> matching:
-#>   rule references percent_references own_paper several_papers
-#>    doi          0                  0         0              0
-#>  title          3                 75         0              0
-#>   none          1                 25         0              0
-#>              from                       to year_from year_to
-#>  KIM J, 2018, J A work:SMITH|2001|TOLDWORK      2018    2001
-#>  LEE A, 2020, J B         KIM J, 2018, J A      2020    2018
-#>  CHO M, 2021, J C         KIM J, 2018, J A      2021    2018
-#>  CHO M, 2021, J C         LEE A, 2020, J B      2021    2020
 ```

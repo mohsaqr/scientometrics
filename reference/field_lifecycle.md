@@ -233,15 +233,5 @@ cycle
 #>  2018     11        266 10.958           265.163
 #>  2019      7        273  6.824           273.915
 #>  2020      4        277  4.140           279.295
-get_results(cycle, "fit")
-#>       measure       value
-#>     converged   1.0000000
-#>    iterations   1.0000000
-#>         years  16.0000000
-#>  peak_in_data   1.0000000
-#>     r_squared   0.9985930
-#>          rmse   0.4782922
-#>           aic -17.6010683
-#>           bic -15.2833021
 plot(cycle)
 ```

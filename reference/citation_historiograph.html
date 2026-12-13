@@ -19,7 +19,7 @@ restricts the historiograph to the papers of the corpus."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,35 +289,9 @@ works without a year.</p></li>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"bibnets"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="st">"outside"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/formals.html" class="external-link">formals</a></span><span class="op">(</span><span class="fu">bibnets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/bibnets/man/historiograph.html" class="external-link">historiograph</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">history</span> <span class="op">&lt;-</span> <span class="fu">citation_historiograph</span><span class="op">(</span><span class="va">papers</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">history</span>, <span class="st">"edges"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">edges</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> citation_historiograph: 3 of 4 references (75.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> citation_historiograph: 1 of the 3 works kept are outside the data; 2 citations join two of the works kept; what a work outside the data cites is not known without `fetch = TRUE`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Historiograph: 3 works cited by 1 paper of the data or more, 4 citations of them</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                        id lcs in_data year             title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          KIM J, 2018, J A   2    TRUE 2018 LEARNING NETWORKS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  work:SMITH|2001|TOLDWORK   1   FALSE 2001              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          LEE A, 2020, J B   1    TRUE 2020   MAPS OF SCIENCE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> edges:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              from                       to year_from year_to</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM J, 2018, J A work:SMITH|2001|TOLDWORK      2018    2001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE A, 2020, J B         KIM J, 2018, J A      2020    2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  CHO M, 2021, J C         KIM J, 2018, J A      2021    2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  CHO M, 2021, J C         LEE A, 2020, J B      2021    2020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> matching:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rule references percent_references own_paper several_papers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    doi          0                  0         0              0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  title          3                 75         0              0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   none          1                 25         0              0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              from                       to year_from year_to</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM J, 2018, J A work:SMITH|2001|TOLDWORK      2018    2001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE A, 2020, J B         KIM J, 2018, J A      2020    2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  CHO M, 2021, J C         KIM J, 2018, J A      2021    2018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  CHO M, 2021, J C         LEE A, 2020, J B      2021    2020</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

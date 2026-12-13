@@ -155,13 +155,4 @@ terms
 #> 54 equality                     inclusion          inclusive
 #> 55 equality                     inclusion           fairness
 #> 56 equality                     inclusion           empower*
-subject <- gender_terms(group = "subject")
-mine <- gender_terms(group = "subject", include = "gender pay gap", remove = "queer")
-papers <- data.frame(
-  title = c("Gender differences in help seeking", "Fairness of models"),
-  abstract = c("Women asked more often; a matter of equity.", "Bias is measured.")
-)
-counted <- gender_terms(data = papers)
-about_gender <- data_subset(papers, gender_terms = mine)
-#> data_subset: 1 of 2 papers kept (50.0%): holding a term of gender: 1 of the subject; 1 name gender or sex in the title or keywords
 ```

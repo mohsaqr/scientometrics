@@ -292,69 +292,6 @@ papers <- data.frame(
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   measured <- network_measures(papers, network = "authors")
-  print(measured)
-  nodes <- get_results(measured, "nodes")
-  print(nodes)
-  get_results(measured, "communities")
 }
 #> network_measures: the network has 2 components; closeness is computed within each, and its centralisation is NA
-#> Network of authors: 6 nodes, 5 links, unweighted, 2 communities (walktrap)
-#>                     measure value
-#>                       nodes     6
-#>                       links     5
-#>                     density 0.333
-#>                transitivity  0.75
-#>                    diameter     2
-#>            mean_path_length  1.17
-#>                  components     2
-#>           largest_component     3
-#>       degree_centralization   0.1
-#>    closeness_centralization      
-#>  betweenness_centralization   0.1
-#>  eigenvector_centralization  0.75
-#>                 communities     2
-#>                  modularity 0.408
-#> 
-#> nodes:
-#>            node community degree strength degree_centrality closeness
-#>          SAQR M         2      2        4               0.4    1.0000
-#>  LOPEZ-PERNAS S         2      2        3               0.4    1.0000
-#>         TEDRE M         2      2        3               0.4    1.0000
-#>           LEE A         1      2        2               0.4    1.0000
-#>           KIM J         1      1        1               0.2    0.6667
-#>          PARK S         1      1        1               0.2    0.6667
-#>  betweenness eigenvector pagerank hub authority
-#>          0.0   1.000e+00   0.1667   1         1
-#>          0.0   1.000e+00   0.1667   1         1
-#>          0.0   1.000e+00   0.1667   1         1
-#>          0.1   5.313e-16   0.2432   0         0
-#>          0.0   9.567e-17   0.1284   0         0
-#>          0.0   1.718e-16   0.1284   0         0
-#> 
-#> communities:
-#>  community nodes links_within links_out                       top_nodes
-#>          1     3            2         0            LEE A; KIM J; PARK S
-#>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M
-#> 
-#> degree_distribution:
-#>  degree nodes proportion cumulative
-#>       1     2     0.3333     1.0000
-#>       2     4     0.6667     0.6667
-#>            node community degree strength degree_centrality closeness
-#>          SAQR M         2      2        4               0.4 1.0000000
-#>  LOPEZ-PERNAS S         2      2        3               0.4 1.0000000
-#>         TEDRE M         2      2        3               0.4 1.0000000
-#>           LEE A         1      2        2               0.4 1.0000000
-#>           KIM J         1      1        1               0.2 0.6666667
-#>          PARK S         1      1        1               0.2 0.6666667
-#>  betweenness  eigenvector  pagerank hub authority
-#>          0.0 1.000000e+00 0.1666667   1         1
-#>          0.0 1.000000e+00 0.1666667   1         1
-#>          0.0 1.000000e+00 0.1666667   1         1
-#>          0.1 5.312577e-16 0.2432432   0         0
-#>          0.0 9.566847e-17 0.1283784   0         0
-#>          0.0 1.717986e-16 0.1283784   0         0
-#>  community nodes links_within links_out                       top_nodes
-#>          1     3            2         0            LEE A; KIM J; PARK S
-#>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M
 ```

@@ -13,7 +13,7 @@ types."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -243,26 +243,6 @@ corpus.</p></li>
 <span class="r-in"><span><span class="co"># 2009. Kim is cited from 2006 to 2009: beauty 3.</span></span></span>
 <span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu">reference_trajectories</span><span class="op">(</span><span class="va">papers</span>, min_citations <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_trajectories: 12 references in 12 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">paths</span>, <span class="st">"trajectories"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                          reference cited_year citations first_cited last_cited</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Kim J., T2, J, 2, pp. 3-4, (2002)       2002         6        2006       2009</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Lee A., T1, J, 1, pp. 1-9, (2002)       2002         6        2002       2012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  peak_year peak_citations years_to_peak beauty awakening_year sequence type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       2006              2             4      3           2005 00000000 none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       2011              2             9     11           2009 00000000 none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         work</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM|2002|P3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE|2002|P1</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">paths</span>, <span class="st">"counts"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         work citing_year citations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM|2002|P3        2006         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM|2002|P3        2007         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM|2002|P3        2008         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  KIM|2002|P3        2009         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE|2002|P1        2002         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE|2002|P1        2010         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE|2002|P1        2011         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LEE|2002|P1        2012         2</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

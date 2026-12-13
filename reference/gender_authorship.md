@@ -183,15 +183,4 @@ women
 #>  Maria Silva      2     female
 #>    Anna Berg      1     female
 #>       J. Doe      1 unassigned
-get_results(women, "years")
-#>  year authorships assigned percent_assigned women men percent_women
-#>  2020           2        2        100.00000     1   1            50
-#>  2021           1        1        100.00000     0   1             0
-#>  2022           3        2         66.66667     2   0           100
-get_results(women, "authors")
-#>       author papers     gender
-#>   John Smith      2       male
-#>  Maria Silva      2     female
-#>    Anna Berg      1     female
-#>       J. Doe      1 unassigned
 ```

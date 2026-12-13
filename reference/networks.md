@@ -460,23 +460,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
   authors <- networks(papers, network = "authors")
   authors
-  get_results(authors, "measures")
-  get_results(authors, "edges")
-  get_results(authors, "properties")
-  get_results(authors, "construction")
   plot_network(authors, communities = TRUE)
-  # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
-  shared <- networks(papers, network = "authors", counting = "paper")
-  get_results(shared, "edges")
-  keywords <- networks(papers, network = "keywords", similarity = "association")
-  get_results(keywords, "edges")
-  networks(papers, network = "authors", by = "keywords")
-  networks(papers, network = "authors", window = 3)
 }
-
-#> Networks of 2 periods
-#>   2018-2020  Network of authors (collaboration): 3 nodes, 3 links
-#>   2021-2023  Network of authors (collaboration): 3 nodes, 3 links
-#> 
-#> One period: x[["2018-2020"]]
 ```

@@ -202,11 +202,6 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
 #> plot_network: keywords network of bibnets: counting = "full", similarity = "jaccard", threshold = 0, min_occur = 1, n = 20: 3 entries, 3 links
 
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-  keywords <- networks(papers, network = "keywords")
-  plot_network(keywords, communities = TRUE)
-  plot_network(keywords, layout = "circle")
-  plot_network(data.frame(from = c("MOOC", "MOOC"), to = c("CHATBOT", "FEEDBACK")))
 }
-
-
+#> NULL
 ```

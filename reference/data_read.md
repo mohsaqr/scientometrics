@@ -375,6 +375,7 @@ for the steps that follow.
 ## Examples
 
 ``` r
+# Four invented records, written in the format of a Web of Science export
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- data_read(records)
 #> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
@@ -384,141 +385,136 @@ papers
 #> 2 P00002
 #> 3 P00003
 #> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                                         journal
-#> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR
-#> 2                                                                 INTERNET AND HIGHER EDUCATION
-#> 3                                                                         COMPUTERS & EDUCATION
-#> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
+#>                                                                                        title
+#> 1 Measuring the effect of guided prompts on the planning processes of adult learners at work
+#> 2                        Learning analytics to describe study strategies in a blended course
+#> 3                          The trajectories of online participation over four years of study
+#> 4                                      Shared planning in group learning: a conference paper
+#>   year                                                              journal
+#> 1 2016                                JOURNAL OF WORKPLACE LEARNING STUDIES
+#> 2 2017                                  JOURNAL OF DIGITAL HIGHER EDUCATION
+#> 3 2021                            JOURNAL OF EDUCATIONAL COMPUTING EXAMPLES
+#> 4 2022 PROCEEDINGS OF THE 15TH EXAMPLE CONFERENCE ON COLLABORATIVE LEARNING
 #>                type
 #> 1           Article
 #> 2           Article
 #> 3           Article
 #> 4 Proceedings Paper
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-#>                                           authors_short
-#> 1                        Siadaty M; Gasevic D; Hatala M
-#> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N
-#> 3                                Saqr M; Lopez-Pernas S
-#> 4                                    Jarvela S; Zhang W
-#>                                                                   orcids
-#> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
-#> 2                                                                   <NA>
-#> 3                                     Saqr, Mohammed/0000-0001-5881-3109
-#> 4                                                                   <NA>
-#>                                                                                                       keywords
-#> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning
-#> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis
-#> 3                                                            Engagement; Learning analytics; Sequence analysis
-#> 4                                                                                                         <NA>
-#>                                                    keywords_plus
-#> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-#> 2                              SELF-REGULATED LEARNING; STUDENTS
-#> 3                                                           <NA>
-#> 4                                                           <NA>
-#>                                                                                                                                                                                                                          addresses
-#> 1 Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                  Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses
-#> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada
-#> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                  correspondence
-#> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
-#> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                          <NA>
-#>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references
-#> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
-#> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
-#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <NA>
-#>   cited_by_count     open_access                           doi
-#> 1             54 Green Published     10.1016/j.chb.2016.02.025
-#> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
-#> 3             25          hybrid 10.1016/j.compedu.2021.104325
-#> 4              0            <NA>                          <NA>
-#>                                                                                              abstract
-#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
-#> 2                    This study examined learning strategies in a flipped classroom using trace data.
-#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+#>                                                              authors
+#> 1                        Aino Lindqvist; Chidi Okafor; Claire Moreau
+#> 2 Mira Petrovic; Chidi Okafor; Samuel Hughes; Ana Ruiz; Ken Nakamura
+#> 3                                         Rami Haddad; Beatriz Silva
+#> 4                                           Ilona Hakkinen; Lei Chen
+#>                                        authors_short
+#> 1                    Lindqvist A; Okafor C; Moreau C
+#> 2 Petrovic M; Okafor C; Hughes S; Ruiz A; Nakamura K
+#> 3                                  Haddad R; Silva B
+#> 4                                 Hakkinen I; Chen L
+#>                                                                  orcids
+#> 1 Okafor, Chidi/0000-0002-1825-0097; Moreau, Claire/0000-0001-5109-3700
+#> 2                                                                  <NA>
+#> 3                                      Haddad, Rami/0000-0002-1825-0097
+#> 4                                                                  <NA>
+#>                                                                                              keywords
+#> 1 Self-regulated learning; Planning processes; Guided prompts; Learning analytics; Workplace learning
+#> 2                             Learning analytics; Blended course; Study strategies; Sequence analysis
+#> 3                                                   Engagement; Learning analytics; Sequence analysis
 #> 4                                                                                                <NA>
+#>                                  keywords_plus
+#> 1 KNOWLEDGE SHARING; ADULT LEARNERS; FRAMEWORK
+#> 2            SELF-REGULATED LEARNING; STUDENTS
+#> 3                                         <NA>
+#> 4                                         <NA>
+#>                                                                                                                                                                                                     addresses
+#> 1 Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada; Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland; Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland
+#> 2 Riverside Univ, Fac Org Sci, Belgrade, Serbia; Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland; Southgate Univ, Adelaide, SA, Australia; Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA
+#> 3                                                                                                                                    Eastlake Univ, Sch Comp, Joensuu, Finland; Westbrook Univ, Madrid, Spain
+#> 4                                                                                                Northern Univ, Learning & Educ Technol Res Lab, Oulu, Finland; Central Univ, Beijing 100875, Peoples R China
+#>                                                                                                                                                                                                                                                                                                        authors_with_addresses
+#> 1 Lindqvist A, Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada; Okafor C, Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland; Okafor C, Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland; Moreau C, Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada
+#> 2                    Petrovic M, Riverside Univ, Fac Org Sci, Belgrade, Serbia; Okafor C, Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland; Hughes S, Southgate Univ, Adelaide, SA, Australia; Ruiz A, Southgate Univ, Adelaide, SA, Australia; Nakamura K, Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA
+#> 3                                                                                                                                                                                                                                 Haddad R, Eastlake Univ, Sch Comp, Joensuu, Finland; Silva B, Westbrook Univ, Madrid, Spain
+#> 4                                                                                                                                                                                            Hakkinen I, Northern Univ, Learning & Educ Technol Res Lab, Oulu, Finland; Chen L, Central Univ, Beijing 100875, Peoples R China
+#>                                                                                                                                correspondence
+#> 1                                      Okafor, C (corresponding author), Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland
+#> 2                                                           Petrovic, M (corresponding author), Riverside Univ, Fac Org Sci, Belgrade, Serbia
+#> 3 Haddad, R (corresponding author), Eastlake Univ, Sch Comp, Joensuu, Finland; Silva, B (corresponding author), Westbrook Univ, Madrid, Spain
+#> 4                                                                                                                                        <NA>
+#>                                                                                                                                                                                                                                                                                                                                                                                                                                                         references
+#> 1                                                                                                                                                                                                                                                                     Norberg PH, 1998, METACOGNITION ED THEO, P277; Varga BJ, 2000, HDB SELF REGULATION, P13, DOI 10.5555/hdb.2000.013; Albers I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.5555/obhd.1991.179
+#> 2                                                                                                                                                                                                                                                                  Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469, DOI 10.5555/jwls.2016.02.025; Norberg PH, 1998, METACOGNITION ED THEO, P277; Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v040.i04
+#> 3 Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469; Petrovic M, 2017, J DIGIT HIGH EDUC, V33, P74; Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v040.i04; Petrovic M, 2017, J DIGIT HIGH EDUC, V34, P74; Ortega M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.5555/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kowalski V, 2015, P 5 INT C LEARN AN, P184, DOI [10.5555/lak.2015.184, 10.5555/lak.2015]
+#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                             <NA>
+#>   cited_by_count     open_access                      doi
+#> 1             54 Green Published 10.5555/jwls.2016.02.025
+#> 2            120            <NA> 10.5555/jdhe.2017.02.001
+#> 3             25          hybrid 10.5555/jece.2021.104325
+#> 4              0            <NA>                     <NA>
+#>                                                                                         abstract
+#> 1 This invented study examined how guided prompts affect the planning of adult learners at work.
+#> 2            This invented study described study strategies in a blended course from trace data.
+#> 3        This invented study followed students' online participation over "four years of study".
+#> 4                                                                                           <NA>
 #>   volume page_start page_end publication_type
 #> 1     59        469      482                J
 #> 2     33         74       85                J
 #> 3    175       <NA>     <NA>                J
 #> 4   <NA>         11       18                C
-#>                                                                           authors_raw
-#> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek
-#> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin
-#> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles
-#> 4                                                          Järvelä, Sanna; Zhang, Wei
+#>                                                               authors_raw
+#> 1                          Lindqvist, Aino; Okafor, Chidi; Moreau, Claire
+#> 2 Petrovic, Mira; Okafor, Chidi; Hughes, Samuel; Ruiz, Ana; Nakamura, Ken
+#> 3                                            Haddad, Rami; Silva, Beatriz
+#> 4                                              Häkkinen, Ilona; Chen, Lei
 #>   language
 #> 1  English
 #> 2  English
 #> 3  English
 #> 4  English
-#>                                                                                                                                                                                                                                                                                                   addresses_raw
-#> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-#> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
-#> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
-#> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
-#>                                                                                          affiliations
-#> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh
-#> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
-#> 3                                                                                                <NA>
-#> 4                                                                                                <NA>
-#>                                        emails              researcher_ids
-#> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010
-#> 2                               jeljov@fon.rs                        <NA>
-#> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        <NA>
-#> 4                                        <NA>                        <NA>
-#>                                                                               funding_details
-#> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
-#> 2                                                                                        <NA>
-#> 3                                                                 Academy of Finland [350560]
-#> 4                                                                                        <NA>
-#>                                                                                           funding_texts
-#> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.
-#> 2                                                                                                  <NA>
-#> 3                                                                                                  <NA>
-#> 4                                                                                                  <NA>
+#>                                                                                                                                                                                                                                                                                  addresses_raw
+#> 1             [Lindqvist, Aino; Moreau, Claire] Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada.; [Okafor, Chidi] Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland.; [Okafor, Chidi] Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland.
+#> 2 [Petrovic, Mira] Riverside Univ, Fac Org Sci, Belgrade, Serbia.; [Okafor, Chidi] Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland.; [Hughes, Samuel; Ruiz, Ana] Southgate Univ, Adelaide, SA, Australia.; [Nakamura, Ken] Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA.
+#> 3                                                                                                                                                                                   [Haddad, Rami] Eastlake Univ, Sch Comp, Joensuu, Finland.; [Silva, Beatriz] Westbrook Univ, Madrid, Spain.
+#> 4                                                                                                                                                 [Häkkinen, Ilona] Northern Univ, Learning & Educ Technol Res Lab, Oulu, Finland.; [Chen, Lei] Central Univ, Beijing 100875, Peoples R China.
+#>                                                                            affiliations
+#> 1                       Northfield University; Lakeside University; Lakeside University
+#> 2 Riverside University; Lakeside University; Southgate University; Hillcrest University
+#> 3                                                                                  <NA>
+#> 4                                                                                  <NA>
+#>                                      emails            researcher_ids
+#> 1                      c.okafor@example.org Okafor, Chidi/X-0000-2010
+#> 2                    m.petrovic@example.org                      <NA>
+#> 3 r.haddad@example.org; b.silva@example.org                      <NA>
+#> 4                                      <NA>                      <NA>
+#>                                    funding_details
+#> 1 Example Research Council; Example Chairs program
+#> 2                                             <NA>
+#> 3                      Example Foundation [000001]
+#> 4                                             <NA>
+#>                                                       funding_texts
+#> 1 This invented work was supported by the Example Research Council.
+#> 2                                                              <NA>
+#> 3                                                              <NA>
+#> 4                                                              <NA>
 #>   reference_count cited_by_count_all usage_180_days usage_since_2013
 #> 1               3                 62              1               55
 #> 2               3                131           <NA>             <NA>
 #> 3               7                 27           <NA>             <NA>
 #> 4               0                  0           <NA>             <NA>
-#>                       publisher publisher_city
-#> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD
-#> 2                          <NA>           <NA>
-#> 3                          <NA>           <NA>
-#> 4                          <NA>           <NA>
-#>                                                   publisher_address      issn
-#> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632
-#> 2                                                              <NA> 1096-7516
-#> 3                                                              <NA> 0360-1315
-#> 4                                                              <NA>      <NA>
-#>       eissn         journal_j9        journal_short publication_date page_count
-#> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14
-#> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12
-#> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16
-#> 4      <NA>               <NA>                 <NA>             <NA>          8
+#>                    publisher publisher_city
+#> 1 EXAMPLE SCIENCE PUBLISHERS         OXFORD
+#> 2                       <NA>           <NA>
+#> 3                       <NA>           <NA>
+#> 4                       <NA>           <NA>
+#>                         publisher_address      issn     eissn
+#> 1 1 EXAMPLE LANE, OXFORD OX1 1AA, ENGLAND 0000-0001 0000-0002
+#> 2                                    <NA> 0000-0003 0000-0004
+#> 3                                    <NA> 0000-0005 0000-0006
+#> 4                                    <NA>      <NA>      <NA>
+#>            journal_j9           journal_short publication_date page_count
+#> 1 J WORKPL LEARN STUD J. Workpl. Learn. Stud.              JUN         14
+#> 2   J DIGIT HIGH EDUC   J. Digit. High. Educ.              APR         12
+#> 3    J EDUC COMPUT EX    J. Educ. Comput. Ex.              DEC         16
+#> 4                <NA>                    <NA>             <NA>          8
 #>                                                                           categories
 #> 1                            Psychology, Multidisciplinary; Psychology, Experimental
 #> 2                                                   Education & Educational Research
@@ -530,699 +526,23 @@ papers
 #> 3                                 <NA>
 #> 4                                 <NA>
 #>                                       research_areas document_delivery
-#> 1                                         Psychology             DI8KB
+#> 1                                         Psychology             AA1BB
 #> 2                   Education & Educational Research              <NA>
 #> 3 Computer Science; Education & Educational Research              <NA>
 #> 4                   Education & Educational Research              <NA>
 #>   export_date           source_id article_number
-#> 1  2026-04-15 WOS:000373748800051           <NA>
-#> 2  2026-04-15 WOS:000398004000008           <NA>
-#> 3  2026-04-15 WOS:000701234500001         104325
-#> 4  2026-04-15 WOS:000812345600002           <NA>
-#>                                                                   conference
-#> 1                                                                       <NA>
-#> 2                                                                       <NA>
-#> 3                                                                       <NA>
-#> 4 15th International Conference on Computer-Supported Collaborative Learning
-#>   conference_date conference_location            file       database
-#> 1            <NA>                <NA> wos_records.txt Web of Science
-#> 2            <NA>                <NA> wos_records.txt Web of Science
-#> 3            <NA>                <NA> wos_records.txt Web of Science
-#> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
-data_read(records, drop = "references")
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
-#>       id
-#> 1 P00001
-#> 2 P00002
-#> 3 P00003
-#> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                                         journal
-#> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR
-#> 2                                                                 INTERNET AND HIGHER EDUCATION
-#> 3                                                                         COMPUTERS & EDUCATION
-#> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
-#>                type
-#> 1           Article
-#> 2           Article
-#> 3           Article
-#> 4 Proceedings Paper
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-#>                                           authors_short
-#> 1                        Siadaty M; Gasevic D; Hatala M
-#> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N
-#> 3                                Saqr M; Lopez-Pernas S
-#> 4                                    Jarvela S; Zhang W
-#>                                                                   orcids
-#> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
-#> 2                                                                   <NA>
-#> 3                                     Saqr, Mohammed/0000-0001-5881-3109
-#> 4                                                                   <NA>
-#>                                                                                                       keywords
-#> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning
-#> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis
-#> 3                                                            Engagement; Learning analytics; Sequence analysis
-#> 4                                                                                                         <NA>
-#>                                                    keywords_plus
-#> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-#> 2                              SELF-REGULATED LEARNING; STUDENTS
-#> 3                                                           <NA>
-#> 4                                                           <NA>
-#>                                                                                                                                                                                                                          addresses
-#> 1 Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                  Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses
-#> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada
-#> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                  correspondence
-#> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
-#> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                          <NA>
-#>   cited_by_count     open_access                           doi
-#> 1             54 Green Published     10.1016/j.chb.2016.02.025
-#> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
-#> 3             25          hybrid 10.1016/j.compedu.2021.104325
-#> 4              0            <NA>                          <NA>
-#>                                                                                              abstract
-#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
-#> 2                    This study examined learning strategies in a flipped classroom using trace data.
-#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                <NA>
-#>   volume page_start page_end publication_type
-#> 1     59        469      482                J
-#> 2     33         74       85                J
-#> 3    175       <NA>     <NA>                J
-#> 4   <NA>         11       18                C
-#>                                                                           authors_raw
-#> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek
-#> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin
-#> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles
-#> 4                                                          Järvelä, Sanna; Zhang, Wei
-#>   language
-#> 1  English
-#> 2  English
-#> 3  English
-#> 4  English
-#>                                                                                                                                                                                                                                                                                                   addresses_raw
-#> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-#> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
-#> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
-#> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
-#>                                                                                          affiliations
-#> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh
-#> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
-#> 3                                                                                                <NA>
-#> 4                                                                                                <NA>
-#>                                        emails              researcher_ids
-#> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010
-#> 2                               jeljov@fon.rs                        <NA>
-#> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        <NA>
-#> 4                                        <NA>                        <NA>
-#>                                                                               funding_details
-#> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
-#> 2                                                                                        <NA>
-#> 3                                                                 Academy of Finland [350560]
-#> 4                                                                                        <NA>
-#>                                                                                           funding_texts
-#> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.
-#> 2                                                                                                  <NA>
-#> 3                                                                                                  <NA>
-#> 4                                                                                                  <NA>
-#>   reference_count cited_by_count_all usage_180_days usage_since_2013
-#> 1               3                 62              1               55
-#> 2               3                131           <NA>             <NA>
-#> 3               7                 27           <NA>             <NA>
-#> 4               0                  0           <NA>             <NA>
-#>                       publisher publisher_city
-#> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD
-#> 2                          <NA>           <NA>
-#> 3                          <NA>           <NA>
-#> 4                          <NA>           <NA>
-#>                                                   publisher_address      issn
-#> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632
-#> 2                                                              <NA> 1096-7516
-#> 3                                                              <NA> 0360-1315
-#> 4                                                              <NA>      <NA>
-#>       eissn         journal_j9        journal_short publication_date page_count
-#> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14
-#> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12
-#> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16
-#> 4      <NA>               <NA>                 <NA>             <NA>          8
-#>                                                                           categories
-#> 1                            Psychology, Multidisciplinary; Psychology, Experimental
-#> 2                                                   Education & Educational Research
-#> 3 Computer Science, Interdisciplinary Applications; Education & Educational Research
-#> 4                                                   Education & Educational Research
-#>                                  index
-#> 1 Social Science Citation Index (SSCI)
-#> 2                                 <NA>
-#> 3                                 <NA>
-#> 4                                 <NA>
-#>                                       research_areas document_delivery
-#> 1                                         Psychology             DI8KB
-#> 2                   Education & Educational Research              <NA>
-#> 3 Computer Science; Education & Educational Research              <NA>
-#> 4                   Education & Educational Research              <NA>
-#>   export_date           source_id article_number
-#> 1  2026-04-15 WOS:000373748800051           <NA>
-#> 2  2026-04-15 WOS:000398004000008           <NA>
-#> 3  2026-04-15 WOS:000701234500001         104325
-#> 4  2026-04-15 WOS:000812345600002           <NA>
-#>                                                                   conference
-#> 1                                                                       <NA>
-#> 2                                                                       <NA>
-#> 3                                                                       <NA>
-#> 4 15th International Conference on Computer-Supported Collaborative Learning
-#>   conference_date conference_location            file       database
-#> 1            <NA>                <NA> wos_records.txt Web of Science
-#> 2            <NA>                <NA> wos_records.txt Web of Science
-#> 3            <NA>                <NA> wos_records.txt Web of Science
-#> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
-data_read(records, keep = c("title", "year", "authors"))
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
-#>       id
-#> 1 P00001
-#> 2 P00002
-#> 3 P00003
-#> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-# The columns three quarters empty or more left out (13 of 55 here); title,
-# authors, abstract, year and doi stay however empty they are.
-data_read(records, drop_empty = 0.75)
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
-#> data_read: 13 columns at least 75% empty left out: researcher_ids (75% empty), funding_texts (75% empty), usage_180_days (75% empty), usage_since_2013 (75% empty), publisher (75% empty), publisher_city (75% empty), publisher_address (75% empty), index (75% empty), document_delivery (75% empty), article_number (75% empty), conference (75% empty), conference_date (75% empty), conference_location (75% empty)
-#>       id
-#> 1 P00001
-#> 2 P00002
-#> 3 P00003
-#> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                                         journal
-#> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR
-#> 2                                                                 INTERNET AND HIGHER EDUCATION
-#> 3                                                                         COMPUTERS & EDUCATION
-#> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
-#>                type
-#> 1           Article
-#> 2           Article
-#> 3           Article
-#> 4 Proceedings Paper
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-#>                                           authors_short
-#> 1                        Siadaty M; Gasevic D; Hatala M
-#> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N
-#> 3                                Saqr M; Lopez-Pernas S
-#> 4                                    Jarvela S; Zhang W
-#>                                                                   orcids
-#> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
-#> 2                                                                   <NA>
-#> 3                                     Saqr, Mohammed/0000-0001-5881-3109
-#> 4                                                                   <NA>
-#>                                                                                                       keywords
-#> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning
-#> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis
-#> 3                                                            Engagement; Learning analytics; Sequence analysis
-#> 4                                                                                                         <NA>
-#>                                                    keywords_plus
-#> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-#> 2                              SELF-REGULATED LEARNING; STUDENTS
-#> 3                                                           <NA>
-#> 4                                                           <NA>
-#>                                                                                                                                                                                                                          addresses
-#> 1 Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                  Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses
-#> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada
-#> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                  correspondence
-#> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
-#> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                          <NA>
-#>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references
-#> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
-#> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
-#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <NA>
-#>   cited_by_count     open_access                           doi
-#> 1             54 Green Published     10.1016/j.chb.2016.02.025
-#> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
-#> 3             25          hybrid 10.1016/j.compedu.2021.104325
-#> 4              0            <NA>                          <NA>
-#>                                                                                              abstract
-#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
-#> 2                    This study examined learning strategies in a flipped classroom using trace data.
-#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                <NA>
-#>   volume page_start page_end publication_type
-#> 1     59        469      482                J
-#> 2     33         74       85                J
-#> 3    175       <NA>     <NA>                J
-#> 4   <NA>         11       18                C
-#>                                                                           authors_raw
-#> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek
-#> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin
-#> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles
-#> 4                                                          Järvelä, Sanna; Zhang, Wei
-#>   language
-#> 1  English
-#> 2  English
-#> 3  English
-#> 4  English
-#>                                                                                                                                                                                                                                                                                                   addresses_raw
-#> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-#> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
-#> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
-#> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
-#>                                                                                          affiliations
-#> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh
-#> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
-#> 3                                                                                                <NA>
-#> 4                                                                                                <NA>
-#>                                        emails
-#> 1                            dgasevic@acm.org
-#> 2                               jeljov@fon.rs
-#> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es
-#> 4                                        <NA>
-#>                                                                               funding_details
-#> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
-#> 2                                                                                        <NA>
-#> 3                                                                 Academy of Finland [350560]
-#> 4                                                                                        <NA>
-#>   reference_count cited_by_count_all      issn     eissn         journal_j9
-#> 1               3                 62 0747-5632 1873-7692   COMPUT HUM BEHAV
-#> 2               3                131 1096-7516 1873-5525 INTERNET HIGH EDUC
-#> 3               7                 27 0360-1315 1873-782X        COMPUT EDUC
-#> 4               0                  0      <NA>      <NA>               <NA>
-#>          journal_short publication_date page_count
-#> 1  Comput. Hum. Behav.              JUN         14
-#> 2 Internet High. Educ.              APR         12
-#> 3        Comput. Educ.              DEC         16
-#> 4                 <NA>             <NA>          8
-#>                                                                           categories
-#> 1                            Psychology, Multidisciplinary; Psychology, Experimental
-#> 2                                                   Education & Educational Research
-#> 3 Computer Science, Interdisciplinary Applications; Education & Educational Research
-#> 4                                                   Education & Educational Research
-#>                                       research_areas export_date
-#> 1                                         Psychology  2026-04-15
-#> 2                   Education & Educational Research  2026-04-15
-#> 3 Computer Science; Education & Educational Research  2026-04-15
-#> 4                   Education & Educational Research  2026-04-15
-#>             source_id            file       database
-#> 1 WOS:000373748800051 wos_records.txt Web of Science
-#> 2 WOS:000398004000008 wos_records.txt Web of Science
-#> 3 WOS:000701234500001 wos_records.txt Web of Science
-#> 4 WOS:000812345600002 wos_records.txt Web of Science
-# Each file is kept in the folder once read; the second call reads no export.
-folder <- tempfile("read")
-data_read(records, cache = folder)
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
-#>       id
-#> 1 P00001
-#> 2 P00002
-#> 3 P00003
-#> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                                         journal
-#> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR
-#> 2                                                                 INTERNET AND HIGHER EDUCATION
-#> 3                                                                         COMPUTERS & EDUCATION
-#> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
-#>                type
-#> 1           Article
-#> 2           Article
-#> 3           Article
-#> 4 Proceedings Paper
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-#>                                           authors_short
-#> 1                        Siadaty M; Gasevic D; Hatala M
-#> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N
-#> 3                                Saqr M; Lopez-Pernas S
-#> 4                                    Jarvela S; Zhang W
-#>                                                                   orcids
-#> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
-#> 2                                                                   <NA>
-#> 3                                     Saqr, Mohammed/0000-0001-5881-3109
-#> 4                                                                   <NA>
-#>                                                                                                       keywords
-#> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning
-#> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis
-#> 3                                                            Engagement; Learning analytics; Sequence analysis
-#> 4                                                                                                         <NA>
-#>                                                    keywords_plus
-#> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-#> 2                              SELF-REGULATED LEARNING; STUDENTS
-#> 3                                                           <NA>
-#> 4                                                           <NA>
-#>                                                                                                                                                                                                                          addresses
-#> 1 Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                  Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses
-#> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada
-#> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                  correspondence
-#> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
-#> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                          <NA>
-#>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references
-#> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
-#> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
-#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <NA>
-#>   cited_by_count     open_access                           doi
-#> 1             54 Green Published     10.1016/j.chb.2016.02.025
-#> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
-#> 3             25          hybrid 10.1016/j.compedu.2021.104325
-#> 4              0            <NA>                          <NA>
-#>                                                                                              abstract
-#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
-#> 2                    This study examined learning strategies in a flipped classroom using trace data.
-#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                <NA>
-#>   volume page_start page_end publication_type
-#> 1     59        469      482                J
-#> 2     33         74       85                J
-#> 3    175       <NA>     <NA>                J
-#> 4   <NA>         11       18                C
-#>                                                                           authors_raw
-#> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek
-#> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin
-#> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles
-#> 4                                                          Järvelä, Sanna; Zhang, Wei
-#>   language
-#> 1  English
-#> 2  English
-#> 3  English
-#> 4  English
-#>                                                                                                                                                                                                                                                                                                   addresses_raw
-#> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-#> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
-#> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
-#> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
-#>                                                                                          affiliations
-#> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh
-#> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
-#> 3                                                                                                <NA>
-#> 4                                                                                                <NA>
-#>                                        emails              researcher_ids
-#> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010
-#> 2                               jeljov@fon.rs                        <NA>
-#> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        <NA>
-#> 4                                        <NA>                        <NA>
-#>                                                                               funding_details
-#> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
-#> 2                                                                                        <NA>
-#> 3                                                                 Academy of Finland [350560]
-#> 4                                                                                        <NA>
-#>                                                                                           funding_texts
-#> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.
-#> 2                                                                                                  <NA>
-#> 3                                                                                                  <NA>
-#> 4                                                                                                  <NA>
-#>   reference_count cited_by_count_all usage_180_days usage_since_2013
-#> 1               3                 62              1               55
-#> 2               3                131           <NA>             <NA>
-#> 3               7                 27           <NA>             <NA>
-#> 4               0                  0           <NA>             <NA>
-#>                       publisher publisher_city
-#> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD
-#> 2                          <NA>           <NA>
-#> 3                          <NA>           <NA>
-#> 4                          <NA>           <NA>
-#>                                                   publisher_address      issn
-#> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632
-#> 2                                                              <NA> 1096-7516
-#> 3                                                              <NA> 0360-1315
-#> 4                                                              <NA>      <NA>
-#>       eissn         journal_j9        journal_short publication_date page_count
-#> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14
-#> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12
-#> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16
-#> 4      <NA>               <NA>                 <NA>             <NA>          8
-#>                                                                           categories
-#> 1                            Psychology, Multidisciplinary; Psychology, Experimental
-#> 2                                                   Education & Educational Research
-#> 3 Computer Science, Interdisciplinary Applications; Education & Educational Research
-#> 4                                                   Education & Educational Research
-#>                                  index
-#> 1 Social Science Citation Index (SSCI)
-#> 2                                 <NA>
-#> 3                                 <NA>
-#> 4                                 <NA>
-#>                                       research_areas document_delivery
-#> 1                                         Psychology             DI8KB
-#> 2                   Education & Educational Research              <NA>
-#> 3 Computer Science; Education & Educational Research              <NA>
-#> 4                   Education & Educational Research              <NA>
-#>   export_date           source_id article_number
-#> 1  2026-04-15 WOS:000373748800051           <NA>
-#> 2  2026-04-15 WOS:000398004000008           <NA>
-#> 3  2026-04-15 WOS:000701234500001         104325
-#> 4  2026-04-15 WOS:000812345600002           <NA>
-#>                                                                   conference
-#> 1                                                                       <NA>
-#> 2                                                                       <NA>
-#> 3                                                                       <NA>
-#> 4 15th International Conference on Computer-Supported Collaborative Learning
-#>   conference_date conference_location            file       database
-#> 1            <NA>                <NA> wos_records.txt Web of Science
-#> 2            <NA>                <NA> wos_records.txt Web of Science
-#> 3            <NA>                <NA> wos_records.txt Web of Science
-#> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
-data_read(records, cache = folder, drop = "references")
-#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/read30102f104dfb and are not read again
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
-#>       id
-#> 1 P00001
-#> 2 P00002
-#> 3 P00003
-#> 4 P00004
-#>                                                                                                                           title
-#> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning
-#> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom
-#> 3                                                        The longitudinal trajectories of online engagement over a full program
-#> 4                                                               Shared regulation in collaborative learning: a conference paper
-#>   year
-#> 1 2016
-#> 2 2017
-#> 3 2021
-#> 4 2022
-#>                                                                                         journal
-#> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR
-#> 2                                                                 INTERNET AND HIGHER EDUCATION
-#> 3                                                                         COMPUTERS & EDUCATION
-#> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
-#>                type
-#> 1           Article
-#> 2           Article
-#> 3           Article
-#> 4 Proceedings Paper
-#>                                                                          authors
-#> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala
-#> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi
-#> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas
-#> 4                                                       Sanna Jarvela; Wei Zhang
-#>                                           authors_short
-#> 1                        Siadaty M; Gasevic D; Hatala M
-#> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N
-#> 3                                Saqr M; Lopez-Pernas S
-#> 4                                    Jarvela S; Zhang W
-#>                                                                   orcids
-#> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
-#> 2                                                                   <NA>
-#> 3                                     Saqr, Mohammed/0000-0001-5881-3109
-#> 4                                                                   <NA>
-#>                                                                                                       keywords
-#> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning
-#> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis
-#> 3                                                            Engagement; Learning analytics; Sequence analysis
-#> 4                                                                                                         <NA>
-#>                                                    keywords_plus
-#> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-#> 2                              SELF-REGULATED LEARNING; STUDENTS
-#> 3                                                           <NA>
-#> 4                                                           <NA>
-#>                                                                                                                                                                                                                          addresses
-#> 1 Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                  Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses
-#> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada
-#> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA
-#> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China
-#>                                                                                                                                                  correspondence
-#> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland
-#> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
-#> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
-#> 4                                                                                                                                                          <NA>
-#>   cited_by_count     open_access                           doi
-#> 1             54 Green Published     10.1016/j.chb.2016.02.025
-#> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
-#> 3             25          hybrid 10.1016/j.compedu.2021.104325
-#> 4              0            <NA>                          <NA>
-#>                                                                                              abstract
-#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
-#> 2                    This study examined learning strategies in a flipped classroom using trace data.
-#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                <NA>
-#>   volume page_start page_end publication_type
-#> 1     59        469      482                J
-#> 2     33         74       85                J
-#> 3    175       <NA>     <NA>                J
-#> 4   <NA>         11       18                C
-#>                                                                           authors_raw
-#> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek
-#> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin
-#> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles
-#> 4                                                          Järvelä, Sanna; Zhang, Wei
-#>   language
-#> 1  English
-#> 2  English
-#> 3  English
-#> 4  English
-#>                                                                                                                                                                                                                                                                                                   addresses_raw
-#> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-#> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
-#> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
-#> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
-#>                                                                                          affiliations
-#> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh
-#> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
-#> 3                                                                                                <NA>
-#> 4                                                                                                <NA>
-#>                                        emails              researcher_ids
-#> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010
-#> 2                               jeljov@fon.rs                        <NA>
-#> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        <NA>
-#> 4                                        <NA>                        <NA>
-#>                                                                               funding_details
-#> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
-#> 2                                                                                        <NA>
-#> 3                                                                 Academy of Finland [350560]
-#> 4                                                                                        <NA>
-#>                                                                                           funding_texts
-#> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.
-#> 2                                                                                                  <NA>
-#> 3                                                                                                  <NA>
-#> 4                                                                                                  <NA>
-#>   reference_count cited_by_count_all usage_180_days usage_since_2013
-#> 1               3                 62              1               55
-#> 2               3                131           <NA>             <NA>
-#> 3               7                 27           <NA>             <NA>
-#> 4               0                  0           <NA>             <NA>
-#>                       publisher publisher_city
-#> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD
-#> 2                          <NA>           <NA>
-#> 3                          <NA>           <NA>
-#> 4                          <NA>           <NA>
-#>                                                   publisher_address      issn
-#> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632
-#> 2                                                              <NA> 1096-7516
-#> 3                                                              <NA> 0360-1315
-#> 4                                                              <NA>      <NA>
-#>       eissn         journal_j9        journal_short publication_date page_count
-#> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14
-#> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12
-#> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16
-#> 4      <NA>               <NA>                 <NA>             <NA>          8
-#>                                                                           categories
-#> 1                            Psychology, Multidisciplinary; Psychology, Experimental
-#> 2                                                   Education & Educational Research
-#> 3 Computer Science, Interdisciplinary Applications; Education & Educational Research
-#> 4                                                   Education & Educational Research
-#>                                  index
-#> 1 Social Science Citation Index (SSCI)
-#> 2                                 <NA>
-#> 3                                 <NA>
-#> 4                                 <NA>
-#>                                       research_areas document_delivery
-#> 1                                         Psychology             DI8KB
-#> 2                   Education & Educational Research              <NA>
-#> 3 Computer Science; Education & Educational Research              <NA>
-#> 4                   Education & Educational Research              <NA>
-#>   export_date           source_id article_number
-#> 1  2026-04-15 WOS:000373748800051           <NA>
-#> 2  2026-04-15 WOS:000398004000008           <NA>
-#> 3  2026-04-15 WOS:000701234500001         104325
-#> 4  2026-04-15 WOS:000812345600002           <NA>
-#>                                                                   conference
-#> 1                                                                       <NA>
-#> 2                                                                       <NA>
-#> 3                                                                       <NA>
-#> 4 15th International Conference on Computer-Supported Collaborative Learning
-#>   conference_date conference_location            file       database
-#> 1            <NA>                <NA> wos_records.txt Web of Science
-#> 2            <NA>                <NA> wos_records.txt Web of Science
-#> 3            <NA>                <NA> wos_records.txt Web of Science
-#> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
+#> 1  2026-04-15 WOS:000000000000001           <NA>
+#> 2  2026-04-15 WOS:000000000000002           <NA>
+#> 3  2026-04-15 WOS:000000000000003         104325
+#> 4  2026-04-15 WOS:000000000000004           <NA>
+#>                                          conference conference_date
+#> 1                                              <NA>            <NA>
+#> 2                                              <NA>            <NA>
+#> 3                                              <NA>            <NA>
+#> 4 15th Example Conference on Collaborative Learning JUN 06-10, 2022
+#>   conference_location            file       database
+#> 1                <NA> wos_records.txt Web of Science
+#> 2                <NA> wos_records.txt Web of Science
+#> 3                <NA> wos_records.txt Web of Science
+#> 4    Hiroshima, JAPAN wos_records.txt Web of Science
 ```

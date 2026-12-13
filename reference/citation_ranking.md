@@ -155,9 +155,4 @@ citation_ranking(papers, current_year = 2026)
 #>  PARK S, 2021, J B 10.1/d        12             2.0000                  1.5
 #>   LEE A, 2020, J A   <NA>        10             1.4286                  0.5
 #>   CHO M, 2021, J B 10.1/c         4             0.6667                  0.5
-citation_ranking(papers, n = 2, current_year = 2026)
-#> Most cited papers: 2 of 4
-#>              paper    doi citations citations_per_year normalized_citations
-#>   KIM J, 2020, J A 10.1/a        30              4.286                  1.5
-#>  PARK S, 2021, J B 10.1/d        12              2.000                  1.5
 ```

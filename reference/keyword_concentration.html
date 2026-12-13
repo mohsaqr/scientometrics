@@ -15,7 +15,7 @@ measures to authors, sources, countries, institutions and document types."></hea
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -391,34 +391,6 @@ fewer processes than <code>cores</code>, for lack of memory.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      top_10_percent_share    50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          entries_for_half     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  percent_entries_for_half 33.33</span>
-<span class="r-in"><span><span class="fu">source_concentration</span><span class="op">(</span><span class="va">papers</span>, share <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Concentration of sources: 3 entries, 6 appearances</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   measure value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   entries     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    papers     6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      gini 0.222</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       hhi 0.389</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         effective_entries  2.57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      top_50_percent_share 83.33</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     top_100_percent_share   100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          entries_for_half     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_entries_for_half 33.33</span>
-<span class="r-in"><span><span class="fu">source_concentration</span><span class="op">(</span><span class="va">papers</span>, boot <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Concentration of sources: 3 entries, 6 appearances; 95% intervals from 50 draws</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   measure value conf_low conf_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   entries     3                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    papers     6                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      gini 0.222                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       hhi 0.389   0.0778     0.878</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         effective_entries  2.57     1.14     12.86</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       top_1_percent_share    50                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       top_5_percent_share    50                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      top_10_percent_share    50                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          entries_for_half     1                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_entries_for_half 33.33                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   hhi                interval for the literature the papers are a sample of; 0.267 without the bias of a sample</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   effective_entries  1 / the limits of hhi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   entries_for_half   no interval: a sample misses the entries with few papers, and no bootstrap interval covers the number</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

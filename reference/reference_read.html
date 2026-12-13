@@ -15,7 +15,7 @@ available memory."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -215,59 +215,41 @@ table.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wos_records.txt"</span>, package <span class="op">=</span> <span class="st">"scientometrics"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Four invented records, written in the format of a Web of Science export</span></span></span>
+<span class="r-in"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wos_records.txt"</span>, package <span class="op">=</span> <span class="st">"scientometrics"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cited</span> <span class="op">&lt;-</span> <span class="fu">reference_read</span><span class="op">(</span><span class="va">records</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_read: wos_records.txt: 4 records, 13 references</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_read: 13 references in 3 papers; 10 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
 <span class="r-in"><span><span class="va">cited</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13 references to 10 cited works, identity "work"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  paper                                                    reference citing_year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1                  Winne PH, 1998, METACOGNITION ED THEO, P277        2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1 Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016...        2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1 Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.101...        2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016...        2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2                  Winne PH, 1998, METACOGNITION ED THEO, P277        2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2 Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/js...        2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3                 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469        2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3              Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74        2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/js...        2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3              Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74        2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.10...        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1                Norberg PH, 1998, METACOGNITION ED THEO, P277        2016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1 Varga BJ, 2000, HDB SELF REGULATION, P13, DOI 10.5555/hdb...        2016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1 Albers I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.55...        2016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      2 Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469, DOI 10...        2017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      2                Norberg PH, 1998, METACOGNITION ED THEO, P277        2017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      2 Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v0...        2017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3            Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3                Petrovic M, 2017, J DIGIT HIGH EDUC, V33, P74        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v0...        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3                Petrovic M, 2017, J DIGIT HIGH EDUC, V34, P74        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Ortega M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.55...        2021</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      3                             [Anonymous], 2019, WORLD DEV REP        2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145...        2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3 Kowalski V, 2015, P 5 INT C LEARN AN, P184, DOI [10.5555/...        2021</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cited_year                        work</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1998             WINNE|1998|P277</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2000          ZIMMERMAN|2000|P13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1991             AJZEN|1991|P179</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2016           SIADATY|2016|P469</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1998             WINNE|1998|P277</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2011           GABADINHO|2011|P1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2016           SIADATY|2016|P469</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2017      JOVANOVIC|2017|P74|V33</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2011           GABADINHO|2011|P1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2017      JOVANOVIC|2017|P74|V34</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1997            AINLEY|1997|P693</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1998           NORBERG|1998|P277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2000              VARGA|2000|P13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1991            ALBERS|1991|P179</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2016         LINDQVIST|2016|P469</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1998           NORBERG|1998|P277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2011              BRANDT|2011|P1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2016         LINDQVIST|2016|P469</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2017       PETROVIC|2017|P74|V33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2011              BRANDT|2011|P1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2017       PETROVIC|2017|P74|V34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1997            ORTEGA|1997|P693</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        2019 ANONYMOUS|2019|TWORLDDEVREP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2015         KOVANOVIC|2015|P184</span>
-<span class="r-in"><span><span class="va">aged</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference_age.html">reference_age</a></span><span class="op">(</span><span class="va">cited</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">aged</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Age of the references, 2016 to 2021; recent: 5 years or less</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  year papers references dated mean_age median_age price_index percent_old</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2016      1          3     3   19.667         18        0.00      100.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2017      1          3     3    8.667          6       33.33       33.33</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2021      1          7     7    7.857          5       57.14       28.57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> papers:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper year references mean_age sd_age cov_age</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1 2016          3   19.667  4.726  0.2403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2 2017          3    8.667  9.292  1.0721</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3 2021          7    7.857  7.537  0.9593</span>
-<span class="r-in"><span><span class="co"># The papers without their references, and the references, of one folder.</span></span></span>
-<span class="r-in"><span><span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu"><a href="data_read.html">data_read</a></span><span class="op">(</span><span class="va">records</span>, drop <span class="op">=</span> <span class="st">"references"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-in"><span><span class="va">cited</span> <span class="op">&lt;-</span> <span class="fu">reference_read</span><span class="op">(</span><span class="va">records</span>, id <span class="op">=</span> <span class="st">"id"</span>, spellings <span class="op">=</span> <span class="st">"one"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_read: wos_records.txt: 4 records, 13 references</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_read: 13 references in 3 papers; 10 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2015          KOWALSKI|2015|P184</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

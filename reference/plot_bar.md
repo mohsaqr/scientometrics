@@ -122,9 +122,4 @@ plot_marimekko(sources)
 plot_waffle(sources)
 
 if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
-
-by_period <- source_descriptives(papers, every = 2)
-plot_bar(by_period)
-
-if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvial(by_period)
 ```

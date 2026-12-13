@@ -165,11 +165,4 @@ papers <- data.frame(
 # citations.
 concentrated <- reference_concentration(papers, share = 0.5)
 #> reference_concentration: 4 references in 3 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
-get_results(concentrated, "concentration")
-#>  year works citations      gini       hhi effective_entries
-#>  2010     2         3 0.1666667 0.5555556               1.8
-#>  2011     1         1 0.0000000 1.0000000               1.0
-#>  top_50_percent_share entries_for_half percent_entries_for_half
-#>              66.66667                1                       50
-#>             100.00000                1                      100
 ```

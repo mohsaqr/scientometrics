@@ -109,9 +109,4 @@ formats
 #> 20                as written
 #> 21                as written
 #> 22                as written
-subset(formats, database == "Scopus")
-#>          format database export references
-#> 1    scopus_csv   Scopus    CSV       text
-#> 2 scopus_bibtex   Scopus BibTeX       text
-#> 3    scopus_ris   Scopus    RIS       text
 ```

@@ -193,16 +193,4 @@ institution_merge(papers, decisions = checked)
 #> 1 P00001 UNIVERSITY OF TURKU, FINLAND 2020 UNIVERSITY OF TURKU              NA
 #> 2 P00002    TURKU UNIVERSITY, FINLAND 2021 UNIVERSITY OF TURKU              NA
 #> 3 P00003  UNIVERSITY OF OULU, FINLAND 2022  UNIVERSITY OF OULU              NA
-
-# The same merge, as OpenRefine writes it: `institution` edited,
-# `institution_backup` untouched.
-edited <- data.frame(institution = "UNIVERSITY OF TURKU",
-                     institution_backup = "TURKU UNIVERSITY")
-institution_merge(papers, decisions = edited, by = "edit")
-#> institution_merge: 1 merged, 0 unmerged (the decisions data frame)
-#> institutions: 2 institutions in 3 of 3 papers (100.0%)
-#>       id                    addresses year        institutions institutions_id
-#> 1 P00001 UNIVERSITY OF TURKU, FINLAND 2020 UNIVERSITY OF TURKU              NA
-#> 2 P00002    TURKU UNIVERSITY, FINLAND 2021 UNIVERSITY OF TURKU              NA
-#> 3 P00003  UNIVERSITY OF OULU, FINLAND 2022  UNIVERSITY OF OULU              NA
 ```

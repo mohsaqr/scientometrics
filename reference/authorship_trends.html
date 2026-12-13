@@ -21,7 +21,7 @@ of authors by year of first paper."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -370,82 +370,6 @@ and <code><a href="authorship_order.html">authorship_order()</a></code> for one 
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Collaborative coefficient                                                                  0.57                       0.67  +0.00167 (-0.0167 to 0.0167)  1.000  no trend shown</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "authors"), get_results(x, "cohorts").</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"authors"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         author papers papers_fractional first_year last_year active_years sole</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Author 01, A.     14          4.416667       2010      2021            9    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Author 11, A.     14          5.166667       2010      2021           10    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Author 26, A.     13          5.500000       2011      2021            9    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Author 04, A.     11          3.666667       2011      2021            9    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Author 05, A.     11          3.666667       2010      2019            8    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  first last middle share_change_per_year share_change_low share_change_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5    3      6              0.000000        -2.500000          1.111111</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      9    1      3              0.000000        -1.666667          0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5    5      2              0.000000         0.000000          2.500000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      4    1      6              0.000000         0.000000          1.250000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      6    3      2             -1.339286        -2.500000          0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         tau    p_value          trend   serial_p holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.1740777 0.51231857 no trend shown 0.51231857    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.2064840 0.43811962 no trend shown 0.43811962    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.3052306 0.23260498 no trend shown 0.23260498    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.1872563 0.50449137 no trend shown 0.50449137    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.5206874 0.03882285        falling 0.03882285  TRUE</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"cohorts"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  entered authors one_paper_only percent_one_paper_only led_a_paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2010      26              0                      0          25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2011       7              0                      0           7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2012       5              0                      0           5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2013       1              0                      0           0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2015       1              0                      0           0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_led_a_paper still_publishing percent_still_publishing</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             96.15385               26                      100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            100.00000                7                      100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            100.00000                4                       80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              0.00000                1                      100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              0.00000                1                      100</span>
-<span class="r-in"><span><span class="va">detailed</span> <span class="op">&lt;-</span> <span class="fu">authorship_trends</span><span class="op">(</span><span class="va">papers</span>, n <span class="op">=</span> <span class="fl">5</span>, period <span class="op">=</span> <span class="fl">3</span>, window <span class="op">=</span> <span class="fl">2</span>, detailed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Two sections the detailed indicators fill.</span></span></span>
-<span class="r-in"><span><span class="va">added</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">detailed</span>, <span class="st">"status"</span>, measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"freshness"</span>, <span class="st">"network"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">added</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    section      set                indicator</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Freshness detailed               incumbents</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Freshness detailed           node_freshness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Freshness detailed           link_freshness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Network detailed collaborators_per_author</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Network detailed        largest_component</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Network detailed            mean_distance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Network detailed               clustering</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                         label  kind years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Incumbents among the team members, percent of the authors... share    11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Team freshness: members with no earlier paper with anothe...  mean    11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Link freshness: pairs of members with no earlier paper to...  mean    11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Collaborators per author in 3 years index    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          Authors in the largest component in 3 years, percent index    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean distance between authors of the largest component in... index    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Clustering coefficient of the co-authorship network of 3 ... index    10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  first_year last_year      first        last        slope    slope_low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2011      2021 64.0000000 100.0000000  0.689655172  0.000000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2011      2021  0.8888889   0.2833333 -0.045855379 -0.079629630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2011      2021  0.9629630   0.5166667 -0.035714286 -0.054012346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  4.3157895   4.5128205  0.021892338 -0.134878194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021 86.8421053  97.4358974  0.089285714 -0.029708853</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  2.5890152   2.8207681  0.033651026 -0.008914141</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2012      2021  0.4137931   0.4004684  0.002705628 -0.006369732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    slope_high    intercept         tau     p_value exact serial_ratio</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   4.232804233 -1292.623688  0.69374594 0.008290541 FALSE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.008680556    93.104056 -0.52727273 0.026384480  TRUE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.005952381    72.784392 -0.52727273 0.026384480  TRUE    0.3444583</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.120915033   -39.833954  0.08989331 0.787615767 FALSE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1.470588235   -83.109703  0.38646346 0.149113055 FALSE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.059774487   -65.249389  0.46666667 0.072550154  TRUE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.010101010    -5.071429  0.15555556 0.600653660  TRUE    1.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      serial_p          trend holds                                 source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0082905413         rising  TRUE                  Guimera et al. (2005)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0292725092        falling  TRUE                     Zeng et al. (2021)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0002039685        falling  TRUE                     Zeng et al. (2021)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.7876157667 no trend shown    NA                          Newman (2001)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1491130551 no trend shown    NA   Newman (2001); Guimera et al. (2005)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0736382701 no trend shown    NA                          Newman (2001)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5915050370 no trend shown    NA Watts &amp; Strogatz (1998); Newman (2001)</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

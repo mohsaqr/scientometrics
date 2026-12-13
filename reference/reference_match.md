@@ -203,24 +203,4 @@ links
 #>    doi          1                 25         0              0
 #>  title          2                 50         0              0
 #>   none          1                 25         0              0
-get_results(links, "matching")
-#>   rule references percent_references own_paper several_papers
-#>    doi          1                 25         0              0
-#>  title          2                 50         0              0
-#>   none          1                 25         0              0
-# Without the DOI rule, paper 3's citation of paper 2 is lost.
-reference_match(papers, by = "title")
-#> reference_match: 2 of 4 references (50.0%) point to a paper of the data: 2 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 2 citations between papers
-#> References that point to a paper of the data: 2 of 4
-#>            citing            cited                                  reference
-#>  LEE A, 2020, J B KIM J, 2018, J A KIM J., LEARNING NETWORKS, J. A, 3, (2018)
-#>  CHO M, 2021, J C KIM J, 2018, J A     KIM J., LEARNING NETWORKS, J A, (2018)
-#>   rule candidates
-#>  title          1
-#>  title          1
-#> 
-#> matching:
-#>   rule references percent_references own_paper several_papers
-#>  title          2                 50         0              0
-#>   none          2                 50         0              0
 ```

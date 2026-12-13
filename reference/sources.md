@@ -179,25 +179,7 @@ get_results(found, analysis = "descriptives")
 #>                  50
 #>                  75
 #>                 100
-# One analysis, with its figure
-sources(papers, analysis = "descriptives", plot = TRUE)
-
-#> Sources: 3 of 3
-#>  rank      name papers percent_papers first_year last_year active_years authors
-#>     1 JOURNAL A     10             50       2018      2022            5       2
-#>     2 JOURNAL B      5             25       2018      2022            5       2
-#>     2 JOURNAL C      5             25       2018      2022            5       1
-#>  citations citations_per_paper uncited_percent h_index percent_total
-#>         39                 3.9              20       4            50
-#>         17                 3.4              20       3            25
-#>         10                 2.0              40       2            25
-#>  cumulative_percent
-#>                  50
-#>                  75
-#>                 100
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

@@ -267,30 +267,4 @@ papers <- data.frame(
 result <- citation_disruption(papers, shared = 1)
 #> disruption_index: 3 of 6 references (50.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers
 #> citation_disruption: 5 papers with a year, 5 with references, 1 with a disruption (at least 1 references and 1 citations in 5 years); 0 of them with a complete window (up to 1999)
-get_results(result, "disruption")
-#>  paper year references citations n_i n_j n_k disruption disruption_nok
-#>      F 2000          1         3   2   1   1       0.25      0.3333333
-#>     P1 2001          1         0   0   0   2         NA             NA
-#>     P2 2002          1         0   0   0   1         NA             NA
-#>     P3 2003          2         0   0   0   1         NA             NA
-#>     P4 2004          1         0   0   0   0         NA             NA
-#>  disruption_shared window_complete
-#>               0.25           FALSE
-#>                 NA           FALSE
-#>                 NA           FALSE
-#>                 NA           FALSE
-#>                 NA           FALSE
-get_results(result, "years")
-#>  year papers with_references scored mean_disruption median_disruption
-#>  2000      1               1      1            0.25              0.25
-#>  2001      1               1      0              NA                NA
-#>  2002      1               1      0              NA                NA
-#>  2003      1               1      0              NA                NA
-#>  2004      1               1      0              NA                NA
-#>  percent_disruptive percent_consolidating mean_disruption_nok window_complete
-#>                 100                     0           0.3333333           FALSE
-#>                  NA                    NA                  NA           FALSE
-#>                  NA                    NA                  NA           FALSE
-#>                  NA                    NA                  NA           FALSE
-#>                  NA                    NA                  NA           FALSE
 ```

@@ -13,7 +13,7 @@ of each cohort with the product-limit estimator."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -259,21 +259,6 @@ authors.</p></div>
 <span class="r-in"><span><span class="va">lasting</span> <span class="op">&lt;-</span> <span class="fu">reference_survival</span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_survival: 5 references in 4 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_survival: a last citation in 2018 or later is not an end (buffer = 3)</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">lasting</span>, <span class="st">"cohorts"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cohort works percent_once followed ended still_cited percent_ended</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2010     1            0        1     1           0           100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2011     1            0        1     1           0           100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2020     1          100        1     0           1            NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  median_years median_lower median_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             2           NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             2           NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            NA           NA           NA</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">lasting</span>, <span class="st">"survival"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cohort years at_risk exits survival lower upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2010     1       1     0        1     1     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2010     2       1     1        0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2011     1       1     0        1     1     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2011     2       1     1        0    NA    NA</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

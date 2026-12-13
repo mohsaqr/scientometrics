@@ -103,6 +103,7 @@ for the references of other databases.
 ## Examples
 
 ``` r
+# 40 works from OpenAlex, whose data is in the public domain (CC0)
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
 }

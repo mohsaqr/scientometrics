@@ -175,19 +175,7 @@ get_results(found, analysis = "ranking")
 #>         10     10             50
 #>         10     10             50
 #>         10     10             50
-# One analysis, with its figure
-references(papers, analysis = "ranking", plot = TRUE)
-
-#> Most cited references: 3 of 3, in the references of 20 papers
-#>  rank                                       reference first_author year doi
-#>     1 FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304   FERGUSON R 2012  NA
-#>     1           GASEVIC D, 2015, TECHTRENDS, V59, P64    GASEVIC D 2015  NA
-#>     1       SIEMENS G, 2013, AM BEHAV SCI, V57, P1380    SIEMENS G 2013  NA
-#>  citations papers percent_papers
-#>         10     10             50
-#>         10     10             50
-#>         10     10             50
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 
 

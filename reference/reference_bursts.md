@@ -190,9 +190,4 @@ papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 bursts <- reference_bursts(papers, min_citations = 5)
 #> reference_bursts: 113 references in 90 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 #> reference_bursts: 1 bursts in 1 of 2 works cited 5 times or more (s = 2, gamma = 1); 1 works are cited so often that s times their rate is above 1: they have no burst state
-get_results(bursts, "bursts")
-#>                          reference cited_year start  end years citations
-#>  Lee A., T1, J, 1, pp. 1-9, (2001)       2001  2010 2011     2        16
-#>    weight        work
-#>  9.408343 LEE|2001|P1
 ```

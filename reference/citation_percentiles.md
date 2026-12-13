@@ -214,33 +214,4 @@ papers <- data.frame(
 shares <- citation_percentiles(papers)
 #> citation_percentiles: no document type in the data; the reference sets are the years
 #> citation_percentiles: 105 papers in 1 reference sets (by year)
-get_results(shares, "units")
-#>  journal papers mean_percentile pp_top_10 pp_top_1 percent_outstandingly
-#>      J A     35        42.85714         0        0               0.00000
-#>      J B     35        42.85714         0        0               0.00000
-#>      J C     35        64.28571        30        3              14.28571
-get_results(shares, "sets")
-#>  year papers mean_citations       b1       b2 b3 percent_poorly percent_fairly
-#>  2020    105       1.904762 1.904762 13.33333 20       85.71429        9.52381
-#>  percent_remarkably percent_outstandingly
-#>                   0              4.761905
-# Each paper cited 10 times holds 0.55 of a place in the top 10%.
-each_paper <- get_results(shares, "papers")
-subset(each_paper, citations > 0)
-#>  paper year journal citations set_size percentile top_10 top_1         class
-#>   P091 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P092 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P093 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P094 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P095 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P096 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P097 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P098 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P099 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P100 2020     J C        10      105   90.47619   0.55  0.00        fairly
-#>   P101 2020     J C        20      105   97.61905   1.00  0.21 outstandingly
-#>   P102 2020     J C        20      105   97.61905   1.00  0.21 outstandingly
-#>   P103 2020     J C        20      105   97.61905   1.00  0.21 outstandingly
-#>   P104 2020     J C        20      105   97.61905   1.00  0.21 outstandingly
-#>   P105 2020     J C        20      105   97.61905   1.00  0.21 outstandingly
 ```

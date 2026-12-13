@@ -47,7 +47,7 @@ set to learn on and to test with, not a census of the field.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,15 +190,72 @@ public domain (CC0). The script that builds the data is
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">whole</span> <span class="op">&lt;-</span> <span class="fu"><a href="field.html">field</a></span><span class="op">(</span><span class="va">computational_thinking</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> field_status: 17,873 references in 745 papers; 10,088 distinct cited works (identity "work"); 396 references without a year; 0 that name no work (no letter but a year or a page); 69 keys held references with different DOIs (as parsed) and were split by DOI</span>
-<span class="r-in"><span><span class="va">whole</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> field(): 4 analyses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   descriptives   47 rows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   production     19 rows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   growth         7 rows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   trends         21 rows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Take a table with get_results(x, analysis = "descriptives")</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="field.html">field</a></span><span class="op">(</span><span class="va">computational_thinking</span>, analysis <span class="op">=</span> <span class="st">"descriptives"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">overview</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 760 papers, 2007 to 2026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Corpus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers                                                   760</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   First year                                              2007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Last year                                               2026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Years with papers                                         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Median year                                             2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Peak year                                               2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers in the peak year                                   72  9.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sources                                                   11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Type: Conference-paper                                   559  73.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Type: Article                                            191  25.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Type: Review                                              10  1.3%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Growth</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers per year, median                                   33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers per year, mean                                     38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Growth per year, % (95% CI 8.3 to 15.9)                12.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Doubling time, years (95% CI 4.7 to 8.7)                6.09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Authors</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors                                                1,756</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors per paper, mean                                 3.56</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors per paper, median                                  3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Largest team                                              17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Single-authored papers                                   123  16.2%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Authors with one paper                                 1,361  77.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Collaboration</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Countries (of all authors)                                56</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a country                                    751  98.8%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with authors in several countries                  76  10.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Institutions                                             516</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Content</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Author keywords                                        2,286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Author keywords per paper that has them, mean           8.03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers without author keywords                             0  0.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Citations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations                                             22,091</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper, mean                              29.07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper, median                                9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations per paper per year since publication, mean    3.61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Uncited papers                                           108  14.2%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   h-index of the corpus                                     72</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Citations of the most cited 10% of papers             13,112  59.4%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> References</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cited references, distinct as written                 10,090</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers without references                                 15  2.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Completeness</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with authors                                      760  100.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a year                                       760  100.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a source                                     760  100.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a title                                      760  100.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with an abstract                                  753  99.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with author keywords                              760  100.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with addresses                                    759  99.9%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a DOI                                        757  99.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with references                                   745  98.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a citation count                             760  100.0%</span>
 <span class="r-in"><span><span class="va">cited</span> <span class="op">&lt;-</span> <span class="fu"><a href="references.html">references</a></span><span class="op">(</span><span class="va">computational_thinking</span>, analysis <span class="op">=</span> <span class="st">"ranking"</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_ranking: 15 of 760 papers have no references</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> reference_ranking: 1 pieces name no work (no comma or no word), such as "Kieran C" (1 appearances), left out</span>

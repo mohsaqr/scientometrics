@@ -120,22 +120,6 @@ papers
 #>                                   journal cited_by_count
 #> 1                 COMPUTERS AND EDUCATION             41
 #> 2 ACM TRANSACTIONS ON COMPUTING EDUCATION              3
-author_descriptives(papers)
-#> Authors: 3 of 3
-#>  rank           name papers percent_papers first_year last_year active_years
-#>     1 LOPEZ-PERNAS S      1             50       2023      2023            1
-#>     1         SAQR M      1             50       2023      2023            1
-#>     1        TEDRE M      1             50       2024      2024            1
-#>  citations citations_per_paper uncited_percent h_index percent_total
-#>         41                  41               0       1         33.33
-#>         41                  41               0       1         33.33
-#>          3                   3               0       1         33.33
-#>  cumulative_percent papers_fractional
-#>               33.33               0.5
-#>               66.67               0.5
-#>              100.00               1.0
-#> 
-#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 data_bibliometrix(papers)
 #>            id                    AU                       DE   PY
 #> P00001 P00001 SAQR M;LOPEZ-PERNAS S LEARNING ANALYTICS;MOOCS 2023

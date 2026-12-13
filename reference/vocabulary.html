@@ -27,7 +27,7 @@ analysisRun byIts functionWhat it gives
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -350,55 +350,9 @@ analysis.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                     Uddin, Khan &amp; Baur (2015)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Bettencourt, Kaiser &amp; Kaur (2009), who follow it in co-au...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 Boudreau et al. (2016); Hofstra et al. (2020)</span>
-<span class="r-in"><span><span class="co"># One analysis, with its figure</span></span></span>
-<span class="r-in"><span><span class="fu">vocabulary</span><span class="op">(</span><span class="va">papers</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="vocabulary-1.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Keyword status, 2018 to 2022: 23 indicators over 5 years; 0 rising, 0 falling, 22 with no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mann-Kendall test of each yearly series, p not adjusted for the number of tests; a trend is called when p is below 0.05.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Change a year: Sen's slope. A value of another year than its column says its year.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                2018             2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Distinct keywords (size of the vocabulary)                                                      1                2                   0 (-1 to 2)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords per paper                                                                           1.00             1.25                0 (0 to 0.125)  0.289  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with keywords, percent                                                     4 of 4 (100.0%)  4 of 4 (100.0%)                    0 (0 to 0)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Distinct keywords per use (type-token ratio)                                                 0.25             0.40              0 (-0.2 to 0.35)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Distinct keywords expected in 4 papers (rarefied)                                            1.00             2.00                   0 (-1 to 2)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Distribution</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                2018             2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords used in one paper only, percent of the year's keywords                     0 of 1 (0.0%)   1 of 2 (50.0%)         +10.4 (-33.3 to 66.7)  0.613  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Zipf exponent of the keyword frequencies                                            1.06, in 2019    1.06, in 2021                                       too few years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Concentration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                2018             2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Gini coefficient of the keyword frequencies                                                  0.00             0.30     +0.0708 (-0.133 to 0.267)  0.130  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Repeat rate (Simpson, Herfindahl)                                                            1.00             0.68         -0.04 (-0.56 to 0.24)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Consensus (1 - entropy over its largest value)                                      0.14, in 2019             0.28    +0.0715 (-0.0953 to 0.143)  0.470  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Effective number of keywords (Hill 1, exp of Shannon's entropy)                              1.00             1.65      +0.0812 (-0.937 to 1.59)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Effective number of keywords (Hill 2, inverse of the repeat rate)                            1.00             1.47      +0.0588 (-0.802 to 1.27)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Continuity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                2018             2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords new to the field, percent of the year's keywords                 2 of 3 (66.7%), in 2019    0 of 2 (0.0%)            -11.1 (-66.7 to 0)  0.371  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords not used the year before, percent of the year's keywords         2 of 3 (66.7%), in 2019    0 of 2 (0.0%)            -11.1 (-66.7 to 0)  0.371  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords shared with the year before (stability index)                              0.33, in 2019             0.67     +0.0556 (-0.333 to 0.667)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Rapid discovery (1 - cosine of the keywords present, year on year)                  0.42, in 2019             0.18     -0.0399 (-0.423 to 0.184)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Stability of the core (cosine of the keyword frequencies, year on year)             0.90, in 2019             0.95        +0.00769 (0 to 0.0461)  0.371  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Divergence from the year before (Jensen-Shannon, 0 to 1)                            0.24, in 2019             0.11     -0.021 (-0.197 to 0.0713)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Network</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                2018             2022  change a year (95% interval)  p      trend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Pairs of keywords used together (links)                                                         0                1                  0 (0 to 0.5)  0.289  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Links per keyword (average degree)                                                           0.00             1.00           +0.194 (0 to 0.667)  0.096  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Density of the keyword network                                                      0.33, in 2019             1.00           +0.111 (0 to 0.667)  0.371  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Keywords in the largest component, percent                                         66.7%, in 2019           100.0%             +5.56 (0 to 33.3)  0.371  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Pairs new to the field, percent of the year's pairs                      1 of 1 (100.0%), in 2019  1 of 1 (100.0%)               0 (-100 to 100)  1.000  no trend shown</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "keywords"), get_results(x, "survival").</span>
-<span class="r-in"><span><span class="co"># The figure of every core analysis, drawn from the result already made</span></span></span>
+<span class="r-in"><span><span class="co"># The figure of every core analysis, each drawn once, from the result already made</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">found</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="vocabulary-2.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="vocabulary-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

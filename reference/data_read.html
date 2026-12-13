@@ -19,7 +19,7 @@ kept of each format"). data_formats() lists every format read.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -382,7 +382,8 @@ shape of the result; <code><a href="country_extract.html">country_extract()</a><
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wos_records.txt"</span>, package <span class="op">=</span> <span class="st">"scientometrics"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Four invented records, written in the format of a Web of Science export</span></span></span>
+<span class="r-in"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wos_records.txt"</span>, package <span class="op">=</span> <span class="st">"scientometrics"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu">data_read</span><span class="op">(</span><span class="va">records</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
 <span class="r-in"><span><span class="va">papers</span></span></span>
@@ -391,141 +392,136 @@ shape of the result; <code><a href="country_extract.html">country_extract()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                 INTERNET AND HIGHER EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                         COMPUTERS &amp; EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                        title</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the effect of guided prompts on the planning processes of adult learners at work</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        Learning analytics to describe study strategies in a blended course</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          The trajectories of online participation over four years of study</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                      Shared planning in group learning: a conference paper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   year                                                              journal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016                                JOURNAL OF WORKPLACE LEARNING STUDIES</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017                                  JOURNAL OF DIGITAL HIGHER EDUCATION</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021                            JOURNAL OF EDUCATIONAL COMPUTING EXAMPLES</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022 PROCEEDINGS OF THE 15TH EXAMPLE CONFERENCE ON COLLABORATIVE LEARNING</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                type</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1           Article</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2           Article</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3           Article</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 Proceedings Paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                           authors_short</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Siadaty M; Gasevic D; Hatala M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Saqr M; Lopez-Pernas S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    Jarvela S; Zhang W</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   orcids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                     Saqr, Mohammed/0000-0001-5881-3109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                       keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                            Engagement; Learning analytics; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                              SELF-REGULATED LEARNING; STUDENTS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                          addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                  Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                  correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8&lt;693::AID-ASI4&gt;3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                           doi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published     10.1016/j.chb.2016.02.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt;  10.1016/j.iheduc.2017.02.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.1016/j.compedu.2021.104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        This study examined how technological scaffolding affects self-regulated workplace learning.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    This study examined learning strategies in a flipped classroom using trace data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                              authors</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Aino Lindqvist; Chidi Okafor; Claire Moreau</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Mira Petrovic; Chidi Okafor; Samuel Hughes; Ana Ruiz; Ken Nakamura</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                         Rami Haddad; Beatriz Silva</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                           Ilona Hakkinen; Lei Chen</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                        authors_short</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                    Lindqvist A; Okafor C; Moreau C</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Petrovic M; Okafor C; Hughes S; Ruiz A; Nakamura K</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                  Haddad R; Silva B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 Hakkinen I; Chen L</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                  orcids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Okafor, Chidi/0000-0002-1825-0097; Moreau, Claire/0000-0001-5109-3700</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                      Haddad, Rami/0000-0002-1825-0097</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              keywords</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Planning processes; Guided prompts; Learning analytics; Workplace learning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                             Learning analytics; Blended course; Study strategies; Sequence analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                   Engagement; Learning analytics; Sequence analysis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  keywords_plus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING; ADULT LEARNERS; FRAMEWORK</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            SELF-REGULATED LEARNING; STUDENTS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                         &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                         &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                     addresses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada; Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland; Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Riverside Univ, Fac Org Sci, Belgrade, Serbia; Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland; Southgate Univ, Adelaide, SA, Australia; Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                    Eastlake Univ, Sch Comp, Joensuu, Finland; Westbrook Univ, Madrid, Spain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                Northern Univ, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Central Univ, Beijing 100875, Peoples R China</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                        authors_with_addresses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Lindqvist A, Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada; Okafor C, Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland; Okafor C, Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland; Moreau C, Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    Petrovic M, Riverside Univ, Fac Org Sci, Belgrade, Serbia; Okafor C, Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland; Hughes S, Southgate Univ, Adelaide, SA, Australia; Ruiz A, Southgate Univ, Adelaide, SA, Australia; Nakamura K, Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                 Haddad R, Eastlake Univ, Sch Comp, Joensuu, Finland; Silva B, Westbrook Univ, Madrid, Spain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                            Hakkinen I, Northern Univ, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Chen L, Central Univ, Beijing 100875, Peoples R China</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                correspondence</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                      Okafor, C (corresponding author), Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                           Petrovic, M (corresponding author), Riverside Univ, Fac Org Sci, Belgrade, Serbia</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Haddad, R (corresponding author), Eastlake Univ, Sch Comp, Joensuu, Finland; Silva, B (corresponding author), Westbrook Univ, Madrid, Spain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                                                                                                                                         references</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                                                                     Norberg PH, 1998, METACOGNITION ED THEO, P277; Varga BJ, 2000, HDB SELF REGULATION, P13, DOI 10.5555/hdb.2000.013; Albers I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.5555/obhd.1991.179</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                  Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469, DOI 10.5555/jwls.2016.02.025; Norberg PH, 1998, METACOGNITION ED THEO, P277; Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v040.i04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Lindqvist A, 2016, J WORKPL LEARN STUD, V59, P469; Petrovic M, 2017, J DIGIT HIGH EDUC, V33, P74; Brandt A, 2011, J STAT SOFTW, V40, P1, DOI 10.5555/jss.v040.i04; Petrovic M, 2017, J DIGIT HIGH EDUC, V34, P74; Ortega M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.5555/(SICI)1097-4571(199708)48:8&lt;693::AID-ASI4&gt;3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kowalski V, 2015, P 5 INT C LEARN AN, P184, DOI [10.5555/lak.2015.184, 10.5555/lak.2015]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                             &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                      doi</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published 10.5555/jwls.2016.02.025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt; 10.5555/jdhe.2017.02.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.5555/jece.2021.104325</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                     &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         abstract</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This invented study examined how guided prompts affect the planning of adult learners at work.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            This invented study described study strategies in a blended course from trace data.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        This invented study followed students' online participation over "four years of study".</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                           &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   volume page_start page_end publication_type</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     59        469      482                J</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     33         74       85                J</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3    175       &lt;NA&gt;     &lt;NA&gt;                J</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4   &lt;NA&gt;         11       18                C</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                          Järvelä, Sanna; Zhang, Wei</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               authors_raw</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                          Lindqvist, Aino; Okafor, Chidi; Moreau, Claire</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Petrovic, Mira; Okafor, Chidi; Hughes, Samuel; Ruiz, Ana; Nakamura, Ken</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                            Haddad, Rami; Silva, Beatriz</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                              Häkkinen, Ilona; Chen, Lei</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   language</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  English</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  English</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  English</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                   addresses_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                          affiliations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                        emails              researcher_ids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                               jeljov@fon.rs                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                        &lt;NA&gt;                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               funding_details</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                 Academy of Finland [350560]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           funding_texts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                  addresses_raw</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             [Lindqvist, Aino; Moreau, Claire] Northfield Univ, Sch Interact Design, Vancouver, BC V5K 0A1, Canada.; [Okafor, Chidi] Lakeside Univ, Sch Educ, Edinburgh EH1 1AA, Midlothian, Scotland.; [Okafor, Chidi] Lakeside Univ, Sch Informat, Edinburgh EH1 1AB, Midlothian, Scotland.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Petrovic, Mira] Riverside Univ, Fac Org Sci, Belgrade, Serbia.; [Okafor, Chidi] Lakeside Univ, Sch Informat, Edinburgh, Midlothian, Scotland.; [Hughes, Samuel; Ruiz, Ana] Southgate Univ, Adelaide, SA, Australia.; [Nakamura, Ken] Hillcrest Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                   [Haddad, Rami] Eastlake Univ, Sch Comp, Joensuu, Finland.; [Silva, Beatriz] Westbrook Univ, Madrid, Spain.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                 [Häkkinen, Ilona] Northern Univ, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Chen, Lei] Central Univ, Beijing 100875, Peoples R China.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                            affiliations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                       Northfield University; Lakeside University; Lakeside University</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Riverside University; Lakeside University; Southgate University; Hillcrest University</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      emails            researcher_ids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                      c.okafor@example.org Okafor, Chidi/X-0000-2010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    m.petrovic@example.org                      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 r.haddad@example.org; b.silva@example.org                      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                      &lt;NA&gt;                      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                    funding_details</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Example Research Council; Example Chairs program</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                             &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                      Example Foundation [000001]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                             &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                       funding_texts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This invented work was supported by the Example Research Council.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                              &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                              &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   reference_count cited_by_count_all usage_180_days usage_since_2013</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1               3                 62              1               55</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2               3                131           &lt;NA&gt;             &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3               7                 27           &lt;NA&gt;             &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4               0                  0           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       publisher publisher_city</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                   publisher_address      issn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              &lt;NA&gt; 1096-7516</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                              &lt;NA&gt; 0360-1315</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                              &lt;NA&gt;      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       eissn         journal_j9        journal_short publication_date page_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      &lt;NA&gt;               &lt;NA&gt;                 &lt;NA&gt;             &lt;NA&gt;          8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    publisher publisher_city</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 EXAMPLE SCIENCE PUBLISHERS         OXFORD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                       &lt;NA&gt;           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                       &lt;NA&gt;           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                       &lt;NA&gt;           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                         publisher_address      issn     eissn</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1 EXAMPLE LANE, OXFORD OX1 1AA, ENGLAND 0000-0001 0000-0002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                    &lt;NA&gt; 0000-0003 0000-0004</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                    &lt;NA&gt; 0000-0005 0000-0006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    &lt;NA&gt;      &lt;NA&gt;      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            journal_j9           journal_short publication_date page_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 J WORKPL LEARN STUD J. Workpl. Learn. Stud.              JUN         14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   J DIGIT HIGH EDUC   J. Digit. High. Educ.              APR         12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    J EDUC COMPUT EX    J. Educ. Comput. Ex.              DEC         16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                &lt;NA&gt;                    &lt;NA&gt;             &lt;NA&gt;          8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           categories</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                            Psychology, Multidisciplinary; Psychology, Experimental</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                   Education &amp; Educational Research</span>
@@ -537,701 +533,25 @@ shape of the result; <code><a href="country_extract.html">country_extract()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                                 &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                       research_areas document_delivery</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology             DI8KB</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology             AA1BB</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Education &amp; Educational Research              &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science; Education &amp; Educational Research              &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Education &amp; Educational Research              &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   export_date           source_id article_number</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-04-15 WOS:000373748800051           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-04-15 WOS:000398004000008           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2026-04-15 WOS:000701234500001         104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  2026-04-15 WOS:000812345600002           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   conference</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 15th International Conference on Computer-Supported Collaborative Learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   conference_date conference_location            file       database</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
-<span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, drop <span class="op">=</span> <span class="st">"references"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                 INTERNET AND HIGHER EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                         COMPUTERS &amp; EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Proceedings Paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                           authors_short</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Siadaty M; Gasevic D; Hatala M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Saqr M; Lopez-Pernas S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    Jarvela S; Zhang W</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   orcids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                     Saqr, Mohammed/0000-0001-5881-3109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                       keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                            Engagement; Learning analytics; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                              SELF-REGULATED LEARNING; STUDENTS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                          addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                  Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                  correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                           doi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published     10.1016/j.chb.2016.02.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt;  10.1016/j.iheduc.2017.02.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.1016/j.compedu.2021.104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        This study examined how technological scaffolding affects self-regulated workplace learning.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    This study examined learning strategies in a flipped classroom using trace data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   volume page_start page_end publication_type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     59        469      482                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     33         74       85                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    175       &lt;NA&gt;     &lt;NA&gt;                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   &lt;NA&gt;         11       18                C</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                          Järvelä, Sanna; Zhang, Wei</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   language</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                   addresses_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                          affiliations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                        emails              researcher_ids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                               jeljov@fon.rs                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                        &lt;NA&gt;                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               funding_details</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                 Academy of Finland [350560]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           funding_texts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reference_count cited_by_count_all usage_180_days usage_since_2013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               3                 62              1               55</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               3                131           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3               7                 27           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4               0                  0           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       publisher publisher_city</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                   publisher_address      issn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              &lt;NA&gt; 1096-7516</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                              &lt;NA&gt; 0360-1315</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                              &lt;NA&gt;      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       eissn         journal_j9        journal_short publication_date page_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      &lt;NA&gt;               &lt;NA&gt;                 &lt;NA&gt;             &lt;NA&gt;          8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            Psychology, Multidisciplinary; Psychology, Experimental</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science, Interdisciplinary Applications; Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Social Science Citation Index (SSCI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                       research_areas document_delivery</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology             DI8KB</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science; Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   export_date           source_id article_number</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-04-15 WOS:000373748800051           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-04-15 WOS:000398004000008           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2026-04-15 WOS:000701234500001         104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  2026-04-15 WOS:000812345600002           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   conference</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 15th International Conference on Computer-Supported Collaborative Learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   conference_date conference_location            file       database</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
-<span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"year"</span>, <span class="st">"authors"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-in"><span><span class="co"># The columns three quarters empty or more left out (13 of 55 here); title,</span></span></span>
-<span class="r-in"><span><span class="co"># authors, abstract, year and doi stay however empty they are.</span></span></span>
-<span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, drop_empty <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 13 columns at least 75% empty left out: researcher_ids (75% empty), funding_texts (75% empty), usage_180_days (75% empty), usage_since_2013 (75% empty), publisher (75% empty), publisher_city (75% empty), publisher_address (75% empty), index (75% empty), document_delivery (75% empty), article_number (75% empty), conference (75% empty), conference_date (75% empty), conference_location (75% empty)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                 INTERNET AND HIGHER EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                         COMPUTERS &amp; EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Proceedings Paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                           authors_short</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Siadaty M; Gasevic D; Hatala M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Saqr M; Lopez-Pernas S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    Jarvela S; Zhang W</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   orcids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                     Saqr, Mohammed/0000-0001-5881-3109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                       keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                            Engagement; Learning analytics; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                              SELF-REGULATED LEARNING; STUDENTS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                          addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                  Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                  correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8&lt;693::AID-ASI4&gt;3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                           doi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published     10.1016/j.chb.2016.02.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt;  10.1016/j.iheduc.2017.02.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.1016/j.compedu.2021.104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        This study examined how technological scaffolding affects self-regulated workplace learning.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    This study examined learning strategies in a flipped classroom using trace data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   volume page_start page_end publication_type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     59        469      482                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     33         74       85                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    175       &lt;NA&gt;     &lt;NA&gt;                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   &lt;NA&gt;         11       18                C</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                          Järvelä, Sanna; Zhang, Wei</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   language</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                   addresses_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                          affiliations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                        emails</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            dgasevic@acm.org</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                               jeljov@fon.rs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               funding_details</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                 Academy of Finland [350560]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reference_count cited_by_count_all      issn     eissn         journal_j9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               3                 62 0747-5632 1873-7692   COMPUT HUM BEHAV</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               3                131 1096-7516 1873-5525 INTERNET HIGH EDUC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3               7                 27 0360-1315 1873-782X        COMPUT EDUC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4               0                  0      &lt;NA&gt;      &lt;NA&gt;               &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          journal_short publication_date page_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Comput. Hum. Behav.              JUN         14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Internet High. Educ.              APR         12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        Comput. Educ.              DEC         16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 &lt;NA&gt;             &lt;NA&gt;          8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            Psychology, Multidisciplinary; Psychology, Experimental</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science, Interdisciplinary Applications; Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                       research_areas export_date</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology  2026-04-15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Education &amp; Educational Research  2026-04-15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science; Education &amp; Educational Research  2026-04-15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Education &amp; Educational Research  2026-04-15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             source_id            file       database</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 WOS:000373748800051 wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 WOS:000398004000008 wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 WOS:000701234500001 wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 WOS:000812345600002 wos_records.txt Web of Science</span>
-<span class="r-in"><span><span class="co"># Each file is kept in the folder once read; the second call reads no export.</span></span></span>
-<span class="r-in"><span><span class="va">folder</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"read"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, cache <span class="op">=</span> <span class="va">folder</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                 INTERNET AND HIGHER EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                         COMPUTERS &amp; EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Proceedings Paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                           authors_short</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Siadaty M; Gasevic D; Hatala M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Saqr M; Lopez-Pernas S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    Jarvela S; Zhang W</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   orcids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                     Saqr, Mohammed/0000-0001-5881-3109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                       keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                            Engagement; Learning analytics; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                              SELF-REGULATED LEARNING; STUDENTS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                          addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                  Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                  correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8&lt;693::AID-ASI4&gt;3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                           doi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published     10.1016/j.chb.2016.02.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt;  10.1016/j.iheduc.2017.02.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.1016/j.compedu.2021.104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        This study examined how technological scaffolding affects self-regulated workplace learning.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    This study examined learning strategies in a flipped classroom using trace data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   volume page_start page_end publication_type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     59        469      482                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     33         74       85                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    175       &lt;NA&gt;     &lt;NA&gt;                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   &lt;NA&gt;         11       18                C</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                          Järvelä, Sanna; Zhang, Wei</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   language</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                   addresses_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                          affiliations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                        emails              researcher_ids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                               jeljov@fon.rs                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                        &lt;NA&gt;                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               funding_details</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                 Academy of Finland [350560]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           funding_texts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reference_count cited_by_count_all usage_180_days usage_since_2013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               3                 62              1               55</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               3                131           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3               7                 27           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4               0                  0           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       publisher publisher_city</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                   publisher_address      issn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              &lt;NA&gt; 1096-7516</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                              &lt;NA&gt; 0360-1315</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                              &lt;NA&gt;      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       eissn         journal_j9        journal_short publication_date page_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      &lt;NA&gt;               &lt;NA&gt;                 &lt;NA&gt;             &lt;NA&gt;          8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            Psychology, Multidisciplinary; Psychology, Experimental</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science, Interdisciplinary Applications; Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Social Science Citation Index (SSCI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                       research_areas document_delivery</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology             DI8KB</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science; Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   export_date           source_id article_number</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-04-15 WOS:000373748800051           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-04-15 WOS:000398004000008           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2026-04-15 WOS:000701234500001         104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  2026-04-15 WOS:000812345600002           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   conference</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 15th International Conference on Computer-Supported Collaborative Learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   conference_date conference_location            file       database</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
-<span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, cache <span class="op">=</span> <span class="va">folder</span>, drop <span class="op">=</span> <span class="st">"references"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp4fu5yr/read30102f104dfb and are not read again</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P00004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                           title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Learning analytics to unveil learning strategies in a flipped classroom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        The longitudinal trajectories of online engagement over a full program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                               Shared regulation in collaborative learning: a conference paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         journal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                   COMPUTERS IN HUMAN BEHAVIOR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                 INTERNET AND HIGHER EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                         COMPUTERS &amp; EDUCATION</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           Article</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Proceedings Paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                   Melody Siadaty; Dragan Gasevic; Marek Hatala</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jelena Jovanovic; Dragan Gasevic; Shane Dawson; Abelardo Pardo; Negin Mirriahi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                           Mohammed Saqr; Sonsoles Lopez-Pernas</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                       Sanna Jarvela; Wei Zhang</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                           authors_short</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Siadaty M; Gasevic D; Hatala M</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic J; Gasevic D; Dawson S; Pardo A; Mirriahi N</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Saqr M; Lopez-Pernas S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    Jarvela S; Zhang W</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   orcids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                     Saqr, Mohammed/0000-0001-5881-3109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                       keywords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Self-regulated learning; Micro-level processes; Learning scaffolding; Learning analytics; Workplace learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Learning analytics; Flipped classroom; Learning strategies; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                            Engagement; Learning analytics; Sequence analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    keywords_plus</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                              SELF-REGULATED LEARNING; STUDENTS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                          addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Univ South Australia, Adelaide, SA, Australia; Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                            Univ Eastern Finland, Sch Comp, Joensuu, Finland; Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                  Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                    authors_with_addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Siadaty M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada; Gasevic D, Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland; Hatala M, Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                  Jovanovic J, Univ Belgrade, Fac Org Sci, Belgrade, Serbia; Gasevic D, Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland; Dawson S, Univ South Australia, Adelaide, SA, Australia; Pardo A, Univ South Australia, Adelaide, SA, Australia; Mirriahi N, Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                           Saqr M, Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas S, Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                     Jarvela S, Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland; Zhang W, Beijing Normal Univ, Beijing 100875, Peoples R China</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                  correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                      Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cited_by_count     open_access                           doi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             54 Green Published     10.1016/j.chb.2016.02.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            120            &lt;NA&gt;  10.1016/j.iheduc.2017.02.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             25          hybrid 10.1016/j.compedu.2021.104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0            &lt;NA&gt;                          &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                              abstract</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        This study examined how technological scaffolding affects self-regulated workplace learning.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    This study examined learning strategies in a flipped classroom using trace data.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   volume page_start page_end publication_type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     59        469      482                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     33         74       85                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    175       &lt;NA&gt;     &lt;NA&gt;                J</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   &lt;NA&gt;         11       18                C</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           authors_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Siadaty, Melody; Gasevic, Dragan; Hatala, Marek</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Jovanovic, Jelena; Gasevic, Dragan; Dawson, Shane; Pardo, Abelardo; Mirriahi, Negin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              Saqr, Mohammed; Lopez-Pernas, Sonsoles</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                          Järvelä, Sanna; Zhang, Wei</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   language</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  English</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                   addresses_raw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts &amp; Technol, Surrey, BC V3T 0A3, Canada.; [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.; [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.; [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.; [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                             [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.; [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                               [Järvelä, Sanna] Univ Oulu, Learning &amp; Educ Technol Res Lab, Oulu, Finland.; [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                          affiliations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Simon Fraser University; University of Edinburgh; University of Edinburgh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                        emails              researcher_ids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            dgasevic@acm.org Gasevic, Dragan/A-1234-2010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                               jeljov@fon.rs                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mohammed.saqr@uef.fi; sonsoles.lopez@upm.es                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                        &lt;NA&gt;                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               funding_details</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                 Academy of Finland [350560]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                           funding_texts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                  &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reference_count cited_by_count_all usage_180_days usage_since_2013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               3                 62              1               55</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               3                131           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3               7                 27           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4               0                  0           &lt;NA&gt;             &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       publisher publisher_city</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 PERGAMON-ELSEVIER SCIENCE LTD         OXFORD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                          &lt;NA&gt;           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                   publisher_address      issn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND 0747-5632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              &lt;NA&gt; 1096-7516</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                              &lt;NA&gt; 0360-1315</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                              &lt;NA&gt;      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       eissn         journal_j9        journal_short publication_date page_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1873-7692   COMPUT HUM BEHAV  Comput. Hum. Behav.              JUN         14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1873-5525 INTERNET HIGH EDUC Internet High. Educ.              APR         12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1873-782X        COMPUT EDUC        Comput. Educ.              DEC         16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      &lt;NA&gt;               &lt;NA&gt;                 &lt;NA&gt;             &lt;NA&gt;          8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                            Psychology, Multidisciplinary; Psychology, Experimental</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science, Interdisciplinary Applications; Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                   Education &amp; Educational Research</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                  index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Social Science Citation Index (SSCI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                       research_areas document_delivery</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                         Psychology             DI8KB</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Computer Science; Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Education &amp; Educational Research              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   export_date           source_id article_number</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-04-15 WOS:000373748800051           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-04-15 WOS:000398004000008           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2026-04-15 WOS:000701234500001         104325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  2026-04-15 WOS:000812345600002           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   conference</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 15th International Conference on Computer-Supported Collaborative Learning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   conference_date conference_location            file       database</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-04-15 WOS:000000000000001           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-04-15 WOS:000000000000002           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2026-04-15 WOS:000000000000003         104325</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  2026-04-15 WOS:000000000000004           &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          conference conference_date</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                              &lt;NA&gt;            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                              &lt;NA&gt;            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                              &lt;NA&gt;            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 15th Example Conference on Collaborative Learning JUN 06-10, 2022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   conference_location            file       database</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                &lt;NA&gt; wos_records.txt Web of Science</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                &lt;NA&gt; wos_records.txt Web of Science</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                &lt;NA&gt; wos_records.txt Web of Science</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    Hiroshima, JAPAN wos_records.txt Web of Science</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

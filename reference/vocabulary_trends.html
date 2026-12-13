@@ -21,7 +21,7 @@ survival analysis."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -419,78 +419,6 @@ spellings first.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Pairs new to the field, percent of the year's pairs                      5 of 19 (26.3%), in 2013     0 of 22 (0.0%)                   0 (-1.59 to 0)  0.043  falling</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "keywords").</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"keywords"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     keyword papers first_used year_q1 year_median year_q3 year_mean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  dashboards     49       2012 2014.00      2017.0 2019.00  2017.041</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       games     47       2012 2014.50      2017.0 2019.00  2016.851</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    feedback     38       2012 2015.00      2016.0 2019.00  2016.526</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    networks     50       2012 2014.25      2017.0 2019.00  2016.740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     writing     42       2012 2015.00      2017.5 2019.00  2016.881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    learning     44       2012 2013.00      2016.0 2018.25  2016.205</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      ethics     47       2012 2013.50      2016.0 2018.50  2015.936</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    tutoring     43       2012 2013.00      2015.0 2018.00  2015.744</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  first_percent last_percent     slope slope_low slope_high        tau</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       16.66667     50.00000  3.333333  0.000000   7.142857  0.4836508</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       25.00000     41.66667  1.666667  0.000000   4.166667  0.3676073</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       33.33333     50.00000  0.000000 -6.250000   5.555556  0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       50.00000     41.66667  0.000000  0.000000   3.333333  0.3265986</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       41.66667     41.66667  0.000000 -1.666667   5.555556  0.1987616</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       50.00000     33.33333 -1.388889 -4.166667   0.000000 -0.3975232</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       33.33333     16.66667 -2.083333 -6.666667   0.000000 -0.4242641</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       50.00000     25.00000 -3.333333 -5.555556   0.000000 -0.5656854</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_value          trend   serial_p holds odds_ratio    or_low   or_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.07686102 no trend shown 0.07686102    NA  1.1190922 0.9813170 1.2762109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.19300561 no trend shown 0.19300561    NA  1.0729157 0.9757133 1.1798015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.00000000 no trend shown 1.00000000    NA  1.0046790 0.8273742 1.2199800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.26322343 no trend shown 0.26322343    NA  1.0512962 0.9611530 1.1498936</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.50958886 no trend shown 0.57540769    NA  1.0741153 0.8978304 1.2850128</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.15883379 no trend shown 0.15883379    NA  0.9448071 0.8291023 1.0766591</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.11965831 no trend shown 0.11965831    NA  0.8921226 0.7724653 1.0303152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.03525130        falling 0.03525130  TRUE  0.8636463 0.7726482 0.9653615</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     z_score burst_start burst_end burst_weight emergence_score emergent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.7122763          NA        NA           NA      -0.5773503    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.2721655          NA        NA           NA       1.1547005    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1.3501761          NA        NA           NA       9.4300544    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.0000000          NA        NA           NA       3.2716515    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.4523674        2018      2018     2.452418      -6.8319782    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.2944841          NA        NA           NA       1.3471506    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -1.8973666          NA        NA           NA      -2.7905263    FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.8666667          NA        NA           NA      -5.0037023    FALSE</span>
-<span class="r-in"><span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">status</span>, <span class="st">"years"</span>, measure <span class="op">=</span> <span class="st">"keyword_stability"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">stability</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     section         indicator</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuity keyword_stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                   label year value conf_low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2012    NA       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2013     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2014     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2015     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2016     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2017     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2018     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2019     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2020     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Keywords shared with the year before (stability index) 2021     1       NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_high n    basis count out_of counted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         NA 8 keywords    NA     NA      NA</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

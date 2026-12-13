@@ -17,7 +17,7 @@ decision; capitals and spaces around a decision do not matter."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,40 +138,15 @@ unbiased measure of the AI: on the others the person saw its answer.</p>
 <span class="r-in"><span><span class="va">merges</span> <span class="op">&lt;-</span> <span class="fu"><a href="review_suggest.html">review_suggest</a></span><span class="op">(</span><span class="va">papers</span>, meaning <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="review_write.html">review_write</a></span><span class="op">(</span><span class="va">merges</span>, <span class="va">sheet</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> file30104cb65d5c.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> file168a66a3d01fe.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.</span>
 <span class="r-in"><span><span class="co"># The person's decisions in decision_2, written back to the sheet.</span></span></span>
 <span class="r-in"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8-BOM"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">answered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">pairs</span>, decision_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"accept"</span>, <span class="st">"reject"</span>, <span class="st">"accept"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">answered</span>, <span class="va">sheet</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, na <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu">review_read</span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">report</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> file30104cb65d5c.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> file168a66a3d01fe.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> You decided 3 pair(s) in decision_2, overruling the AI on 0</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   pairs total accept reject check ai_agreed ai_disagreed agreement ci_low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 blind     0      0      0     0         0            0        NA     NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   all     3      2      1     0         0            0        NA     NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ci_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">report</span>, table <span class="op">=</span> <span class="st">"replace"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 OLD                         NEW</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 SOCIAL NETWORKING              SOCIAL NETWORK</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               NLP NATURAL LANGUAGE PROCESSING</span>
-<span class="r-in"><span><span class="fu"><a href="keyword_clean.html">keyword_clean</a></span><span class="op">(</span><span class="va">papers</span>, replace <span class="op">=</span> <span class="va">report</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> keywords: 4 keywords from 6 written forms, 2 papers changed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                        title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Coaching for behavior change</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002     Behaviour change at work</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P00003           Networks at school</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                       keywords year</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 BEHAVIOR CHANGE; SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING 2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                             BEHAVIOUR CHANGE; SOCIAL NETWORK 2022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                  SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING 2023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             keywords_original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        BEHAVIOR CHANGE; SOCIAL NETWORK; NLP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         BEHAVIOUR CHANGE; SOCIAL NETWORKING</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -13,7 +13,7 @@ papers are the papers of the corpus."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -301,32 +301,6 @@ added from variants.</p></li>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">citation_disruption</span><span class="op">(</span><span class="va">papers</span>, shared <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> disruption_index: 3 of 6 references (50.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> citation_disruption: 5 papers with a year, 5 with references, 1 with a disruption (at least 1 references and 1 citations in 5 years); 0 of them with a complete window (up to 1999)</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"disruption"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  paper year references citations n_i n_j n_k disruption disruption_nok</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      F 2000          1         3   2   1   1       0.25      0.3333333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P1 2001          1         0   0   0   2         NA             NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P2 2002          1         0   0   0   1         NA             NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P3 2003          2         0   0   0   1         NA             NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     P4 2004          1         0   0   0   0         NA             NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  disruption_shared window_complete</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               0.25           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 NA           FALSE</span>
-<span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"years"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  year papers with_references scored mean_disruption median_disruption</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2000      1               1      1            0.25              0.25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2001      1               1      0              NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2002      1               1      0              NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2003      1               1      0              NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2004      1               1      0              NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  percent_disruptive percent_consolidating mean_disruption_nok window_complete</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 100                     0           0.3333333           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                    NA                  NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                    NA                  NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                    NA                  NA           FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  NA                    NA                  NA           FALSE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

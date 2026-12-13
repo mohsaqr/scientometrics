@@ -135,7 +135,5 @@ papers <- data_tidy(data.frame(
 if (requireNamespace("maps", quietly = TRUE)) {
   plot_map(papers)
   plot_map(papers, measure = "percent")
-  if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
 }
-#> plot_map: countries network of bibnets: counting = "full", similarity = "none", threshold = 0, min_occur = 1, n = 20: 3 entries, 2 links
 ```

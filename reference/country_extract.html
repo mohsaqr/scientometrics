@@ -19,7 +19,7 @@ a country is left out and reported."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -240,45 +240,6 @@ the countries; <code><a href="data_clean.html">data_clean()</a></code>, which ru
 <span class="r-out co"><span class="r-pr">#&gt;</span>   corresponding_country_inferred</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                          FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                           TRUE</span>
-<span class="r-in"><span><span class="fu">country_extract</span><span class="op">(</span><span class="va">papers</span>, corresponding <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 2 of 2 papers have a country</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                                                           addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002                             Stockholm University, Stockholm, Sweden</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   correspondence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 M. Saqr; University of Eastern Finland, Joensuu, Finland; email: m@example.org</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          country country_source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Finland; Spain      addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         Sweden      addresses</span>
-<span class="r-in"><span><span class="co"># A name the list does not hold is accepted when it is given.</span></span></span>
-<span class="r-in"><span><span class="va">address</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>addresses <span class="op">=</span> <span class="st">"Station, Ross Island, Antarctica"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">station</span> <span class="op">&lt;-</span> <span class="fu"><a href="data_tidy.html">data_tidy</a></span><span class="op">(</span><span class="va">address</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">country_extract</span><span class="op">(</span><span class="va">station</span>, known <span class="op">=</span> <span class="st">"Antarctica"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                        addresses    country country_source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Station, Ross Island, Antarctica Antarctica      addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   corresponding_country corresponding_country_inferred</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            Antarctica                           TRUE</span>
-<span class="r-in"><span><span class="co"># Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.</span></span></span>
-<span class="r-in"><span><span class="va">stated</span> <span class="op">&lt;-</span> <span class="fu"><a href="data_tidy.html">data_tidy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>addresses <span class="op">=</span> <span class="st">"Aalto University, Espoo, Finland"</span>,</span></span>
-<span class="r-in"><span>                               country <span class="op">=</span> <span class="st">"Finland; Sweden"</span>, country_source <span class="op">=</span> <span class="st">"authors"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">country_extract</span><span class="op">(</span><span class="va">stated</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: the countries the data states are kept in 1 of 1 papers (1 of them stated author by author), and the addresses are read for the others (`country_source`); `replace = TRUE` reads every paper's addresses</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                        addresses         country country_source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Aalto University, Espoo, Finland Finland; Sweden        authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   corresponding_country corresponding_country_inferred</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               Finland                           TRUE</span>
-<span class="r-in"><span><span class="fu">country_extract</span><span class="op">(</span><span class="va">stated</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: the data does not state which author is at which address: `country` has one entry per address, not per author; 1 of 1 papers have a country</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> country_extract: `corresponding_country`: from the correspondence address in 0 papers, inferred from the first address in 1, missing in 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                        addresses country country_source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001 Aalto University, Espoo, Finland Finland      addresses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   corresponding_country corresponding_country_inferred</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               Finland                           TRUE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

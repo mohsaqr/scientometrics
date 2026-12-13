@@ -13,7 +13,7 @@ has already cleaned, so that the forms it merges are not proposed again."></head
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -212,37 +212,6 @@ Without <code>meaning</code>, the pairs touching most papers come first.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1    SOCIAL NETWORK              SOCIAL NETWORKING word ending</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2    BEHAVIOR CHANGE             BEHAVIOUR CHANGE  spelling   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  3    NATURAL LANGUAGE PROCESSING NLP               acronym    </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">merges</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   pair                     keyword           variant decision    found_by</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1              SOCIAL NETWORK SOCIAL NETWORKING    check word ending</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2             BEHAVIOR CHANGE  BEHAVIOUR CHANGE    check    spelling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3 NATURAL LANGUAGE PROCESSING               NLP    check     acronym</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   keyword_papers variant_papers cosine ai_verdict ai_name ai_confidence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1              2              1     NA       &lt;NA&gt;    &lt;NA&gt;            NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2              1              1     NA       &lt;NA&gt;    &lt;NA&gt;            NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3              1              1     NA       &lt;NA&gt;    &lt;NA&gt;            NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ai_reason</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      &lt;NA&gt;</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">merges</span>, table <span class="op">=</span> <span class="st">"evidence"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   pair column together shared_keywords similarity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1     DE        0             0.0       0.82</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2     DE        0             0.0       0.94</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3     DE        0             0.5       0.11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                     example_keyword</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Coaching for behavior change | Networks at school</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                      Coaching for behavior change</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                Networks at school</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                example_variant ai_model</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     Behaviour change at work     &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     Behaviour change at work     &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Coaching for behavior change     &lt;NA&gt;</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">merges</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      found_by pairs same different unsure failed not_asked</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     acronym     1    0         0      0      0         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    spelling     1    0         0      0      0         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 word ending     1    0         0      0      0         1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

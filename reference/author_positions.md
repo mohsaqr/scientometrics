@@ -218,24 +218,4 @@ author_positions(papers)
 #>         50.00              0  TRUE
 #>          0.00              0  TRUE
 #>          0.00            100 FALSE
-author_positions(papers, counting = "fractional")
-#> Byline positions, fractional counting: 4 of 4 authors
-#>  author papers credit sole first last middle multi_authored percent_first
-#>   KIM J      4 2.3333    1     1    2      0              3         33.33
-#>   LEE A      2 0.8333    0     1    1      0              2         50.00
-#>   CHO M      1 0.5000    0     1    0      0              1        100.00
-#>  PARK S      1 0.3333    0     0    0      1              1          0.00
-#>  percent_last percent_middle  lead
-#>         66.67              0  TRUE
-#>         50.00              0  TRUE
-#>          0.00              0  TRUE
-#>          0.00            100 FALSE
-author_positions(papers, counting = "harmonic_parabolic", n = 2)
-#> Byline positions, harmonic-parabolic counting: 2 of 4 authors
-#>  author papers credit sole first last middle multi_authored percent_first
-#>   KIM J      4 2.4286    1     1    2      0              3         33.33
-#>   LEE A      2 0.9286    0     1    1      0              2         50.00
-#>  percent_last percent_middle lead
-#>         66.67              0 TRUE
-#>         50.00              0 TRUE
 ```

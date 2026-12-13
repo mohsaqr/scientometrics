@@ -175,34 +175,6 @@ get_results(found, analysis = "distribution")
 #>      8     1       5                 90
 #>      9     1       5                 95
 #>     12     1       5                100
-# One analysis, with its figure
-citations(papers, analysis = "distribution", plot = TRUE)
-
-#> Citations per paper: 20 papers, mean 3.30, median 2, maximum 12
-#>  value count percent cumulative_percent
-#>      0     5      25                 25
-#>      1     3      15                 40
-#>      2     3      15                 55
-#>      3     2      10                 65
-#>      4     1       5                 70
-#>      5     1       5                 75
-#>      6     1       5                 80
-#>      7     1       5                 85
-#>      8     1       5                 90
-#>      9     1       5                 95
-#>     12     1       5                100
-#> 
-#> summary:
-#>  measure value
-#>        n    20
-#>     mean  3.30
-#>       sd  3.48
-#>   median     2
-#>      q25  0.75
-#>      q75  5.25
-#>      p90  8.10
-#>      p99 11.43
-#>      max    12
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 ```

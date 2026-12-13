@@ -21,7 +21,7 @@ paper.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -218,15 +218,6 @@ way a term is read.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 54 equality                     inclusion          inclusive</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 55 equality                     inclusion           fairness</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 56 equality                     inclusion           empower*</span>
-<span class="r-in"><span><span class="va">subject</span> <span class="op">&lt;-</span> <span class="fu">gender_terms</span><span class="op">(</span>group <span class="op">=</span> <span class="st">"subject"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">mine</span> <span class="op">&lt;-</span> <span class="fu">gender_terms</span><span class="op">(</span>group <span class="op">=</span> <span class="st">"subject"</span>, include <span class="op">=</span> <span class="st">"gender pay gap"</span>, remove <span class="op">=</span> <span class="st">"queer"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Gender differences in help seeking"</span>, <span class="st">"Fairness of models"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  abstract <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Women asked more often; a matter of equity."</span>, <span class="st">"Bias is measured."</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">counted</span> <span class="op">&lt;-</span> <span class="fu">gender_terms</span><span class="op">(</span>data <span class="op">=</span> <span class="va">papers</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">about_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">papers</span>, gender_terms <span class="op">=</span> <span class="va">mine</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_subset: 1 of 2 papers kept (50.0%): holding a term of gender: 1 of the subject; 1 name gender or sex in the title or keywords</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

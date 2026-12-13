@@ -269,26 +269,4 @@ described
 #>    male    3-5       0    0.00
 #>    male   6-10       0    0.00
 #>    male    11+       0    0.00
-get_results(described, "led")
-#>  lead_gender papers authors_mean authors_mean_low authors_mean_high
-#>       female      3            2                1                 3
-#>         male      1            1               NA                NA
-#>  authors_median percent_sole percent_women_others percent_women_others_low
-#>               2     33.33333             66.66667                        0
-#>               1    100.00000                   NA                       NA
-#>  percent_women_others_high citations_median citations_mean citations_mean_low
-#>                        100                2              2                  0
-#>                         NA               10             10                 NA
-#>  citations_mean_high
-#>                    4
-#>                   NA
-get_results(described, "teams")
-#>                       team papers percent
-#>                 sole woman      1      25
-#>                   sole man      1      25
-#>           sole, unassigned      0       0
-#>                  all women      1      25
-#>                    all men      0       0
-#>                      mixed      1      25
-#>  with an author unassigned      0       0
 ```
