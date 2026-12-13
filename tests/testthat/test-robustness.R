@@ -33,27 +33,16 @@ test_that("as.data.frame() of a network hands over its tables by name, and is co
   expect_error(as.data.frame(built, table = c("nodes", "edges")), class = "scientometrics_bad_input")
 })
 
-test_that("as.data.frame() of a subject's result lists its analyses, or hands over one of them", {
-  three <- computational_thinking[seq_len(3), ]
-  made <- suppressMessages(field(three))
-  listed <- as.data.frame(made)
-  expect_s3_class(listed, "data.frame")
-  expect_identical(names(listed), c("analysis", "rows", "reason"))
-  # One row per analysis asked for: those run with their rows, those left out with their reason.
-  expect_identical(nrow(listed), length(made) + nrow(attr(made, "skipped")))
-  run <- listed[is.na(listed$reason), ]
-  expect_identical(run$analysis, names(made))
-  expect_identical(run$rows, vapply(names(made), \(a) nrow(get_results(made, analysis = a)), integer(1), USE.NAMES = FALSE))
-  expect_identical(listed$reason[!is.na(listed$reason)], attr(made, "skipped")$reason)
-  # With `analysis`, the same table get_results() hands over.
-  expect_identical(as.data.frame(made, analysis = "descriptives"), get_results(made, analysis = "descriptives"))
-})
-
-test_that("as.data.frame() of a subject's result refuses a bad analysis or a table without one, by class", {
+test_that("as.data.frame() of a subject's result is its one analysis's table; of several, get_results() is asked for", {
   made <- suppressMessages(authors(computational_thinking))
-  expect_error(as.data.frame(made, analysis = "nothing"), class = "scientometrics_bad_input")
-  expect_error(as.data.frame(made, table = "fit"), class = "scientometrics_bad_input")
-  expect_error(as.data.frame(made, analysis = c("trends", "hindex")), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(made), "get_results(x, analysis = )", fixed = TRUE, class = "scientometrics_bad_input")
+  # as.data.frame() has no `analysis`: get_results() is the one accessor that takes it.
+  expect_false("analysis" %in% names(formals(as.data.frame.scientometrics_bundle)))
+  # A subject asked for one analysis returns that analysis: its table, the same as get_results() gives.
+  one <- suppressMessages(authors(computational_thinking, analysis = "trends"))
+  expect_equal(as.data.frame(one), get_results(one, analysis = "trends"), ignore_attr = c("class", "asked"))
+  expect_equal(as.data.frame(one, table = "tests"), get_results(one, analysis = "tests"), ignore_attr = c("class", "asked"))
+  expect_error(as.data.frame(one, table = "nothing"), class = "scientometrics_bad_input")
 })
 
 test_that("suggested merges and a review of them refuse plot() with the class of a result without a figure", {
@@ -122,17 +111,15 @@ test_that("papers without authors: collaboration and three fields refuse by clas
   expect_error(three_fields(keywordless), "`middle` (keywords)", fixed = TRUE, class = "scientometrics_bad_input")
 })
 
-test_that("as.data.frame() of a compared subject takes `analysis`, as that of one subject does", {
+test_that("as.data.frame() of a compared subject is its one analysis's table; of several, get_results() is asked for", {
   halves <- within(computational_thinking, half <- ifelse(year < 2018, "early", "late"))
   compared <- suppressMessages(authors(halves, compare = "half"))
-  taken <- as.data.frame(compared, analysis = "descriptives")
+  expect_error(as.data.frame(compared), "get_results(x, analysis = )", fixed = TRUE, class = "scientometrics_bad_input")
+  expect_false("analysis" %in% names(formals(as.data.frame.scientometrics_comparison)))
+  one <- suppressMessages(authors(halves, analysis = "descriptives", compare = "half"))
+  taken <- as.data.frame(one)
   expect_identical(class(taken), "data.frame")
   expect_identical(names(taken)[1L], "group")
-  expect_equal(taken, get_results(compared, analysis = "descriptives"), ignore_attr = "class")
   expect_setequal(unique(taken$group), c("early", "late"))
-  expect_error(as.data.frame(compared), "as.data.frame(x, analysis = ", fixed = TRUE, class = "scientometrics_bad_input")
-  expect_error(as.data.frame(compared, analysis = "nothing"), class = "scientometrics_bad_input")
-  # A subject asked for one analysis needs no `analysis` to hand it over.
-  one <- suppressMessages(authors(halves, analysis = "descriptives", compare = "half"))
-  expect_identical(as.data.frame(one), taken)
+  expect_equal(taken, get_results(compared, analysis = "descriptives"), ignore_attr = "class")
 })

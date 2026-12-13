@@ -337,9 +337,6 @@
 #' @param row.names,optional Unused.
 #' @param table Name of another table of the analysis. Default `NULL`, the main
 #'   table.
-#' @param analysis For `as.data.frame()` of a subject that ran several
-#'   analyses: the analysis whose table is handed over, such as
-#'   `"descriptives"`. Default `NULL`: the only analysis, when there is one.
 #' @param options Chunk options, supplied by knitr.
 #' @param ... For `plot()`, arguments of the figure, such as `type`, `measure` or
 #'   `n`. Unused by the other methods.
@@ -348,8 +345,8 @@
 #'   `scientometrics_comparison`, a list with the result of each group.
 #'   * `print()`: the result of each group; returns `x` invisibly.
 #'   * `as.data.frame()`: the main table of all groups as one data frame, with
-#'     the first column `group`; for a subject that ran several analyses, the
-#'     table of `analysis`.
+#'     the first column `group`; for a subject that ran several analyses,
+#'     `scientometrics_bad_input`: take each table with [get_results()].
 #'   * [get_results()]: the main table or another table of all groups, with the
 #'     first column `group`.
 #'   * `plot()`: a `scientometrics_figures`, with one or more figures per group.
@@ -403,23 +400,12 @@ print.scientometrics_comparison <- function(x, n = NULL, ...) {
 
 #' @rdname compare
 #' @export
-as.data.frame.scientometrics_comparison <- function(x, row.names = NULL, optional = FALSE, ..., table = NULL,
-                                                    analysis = NULL) {
+as.data.frame.scientometrics_comparison <- function(x, row.names = NULL, optional = FALSE, ..., table = NULL) {
   first <- .cp_parts(x)[[1L]]
   if (inherits(first, "scientometrics_bundle")) {
-    if (is.null(analysis) && length(first) > 1L) {
-      .bad_input(sprintf("this result holds several analyses: name one in `analysis`, such as as.data.frame(x, analysis = \"%s\")",
-                         names(first)[1L]))
-    }
-    if (!is.null(analysis)) {
-      .bb_one_string(analysis, "analysis")
-      if (!analysis %in% names(first)) {
-        .bad_input(sprintf("there is no analysis \"%s\"; there are %s", analysis, paste(dQuote(names(first), FALSE), collapse = ", ")))
-      }
-    }
-    found <- .cp_get(x, analysis %||% names(first), NULL, table)
+    if (length(first) > 1L) .bad_input("this result holds several analyses: take one with get_results(x, analysis = )")
+    found <- .cp_get(x, names(first), NULL, table)
   } else {
-    if (!is.null(analysis)) .bad_input("`analysis` chooses among the analyses of a subject; this result is one analysis")
     found <- .cp_get(x, table %||% names(.bb_tables(first))[1L], NULL, NULL)
   }
   class(found) <- "data.frame"

@@ -1065,10 +1065,8 @@ plot.scientometrics_tables <- function(x, ...) {
 #'
 #' @param x,object A `scientometrics_result`; for `print()` and `plot()` also the
 #'   result of a subject, and for `print()` a set of figures.
-#' @param analysis For `plot()` and `as.data.frame()` of the result of a
-#'   subject: name of the analysis to draw, or whose table is handed over.
-#'   Default `NULL`: for `plot()` all analyses with a figure, for
-#'   `as.data.frame()` the list of the analyses.
+#' @param analysis For `plot()` of the result of a subject: name of the analysis
+#'   to draw. Default `NULL`, all analyses with a figure.
 #' @param n For `print()`: the rows shown of each table, a whole number of 1
 #'   or more, or `Inf` or `"all"` for every row. Default `NULL`: every
 #'   row of a ranking (the `n` entries asked for when the result was made are the
@@ -1179,11 +1177,9 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   drawn, and the error `scientometrics_figure_failed` a figure that failed.
 #'   `as.data.frame()` raises `scientometrics_bad_input` when `table` is not one
 #'   non-empty string or names no table of the result. For the result of a
-#'   subject, `as.data.frame()` gives the table of `analysis` (its main table,
-#'   or the one named by `table`); without `analysis`, a base data frame of one
-#'   row per analysis asked for, with `analysis`, `rows` (the rows of its main
-#'   table, `NA` when it was left out) and `reason` (why it was left out, `NA`
-#'   when it was run).
+#'   subject of one analysis, `as.data.frame()` gives its main table, or the one
+#'   named by `table`; of several, it raises `scientometrics_bad_input`: take
+#'   each table with [get_results()].
 #'
 #' @seealso [get_results()] for every table at once; [plot_save()] to
 #'   write the figure to a file.

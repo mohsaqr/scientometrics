@@ -37,14 +37,7 @@
   ...
 )
 
-\method{as.data.frame}{scientometrics_bundle}(
-  x,
-  row.names = NULL,
-  optional = FALSE,
-  ...,
-  analysis = NULL,
-  table = NULL
-)
+\method{as.data.frame}{scientometrics_bundle}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
 \method{plot}{scientometrics_bundle}(x, analysis = NULL, ...)
 }
@@ -158,10 +151,8 @@ drawn, faint or as points, and the tables and the tests of the result
 are those of the single years. A figure without a yearly series refuses
 it. Default \code{NULL}: no rolling mean.}
 
-\item{analysis}{For \code{plot()} and \code{as.data.frame()} of the result of a
-subject: name of the analysis to draw, or whose table is handed over.
-Default \code{NULL}: for \code{plot()} all analyses with a figure, for
-\code{as.data.frame()} the list of the analyses.}
+\item{analysis}{For \code{plot()} of the result of a subject: name of the analysis
+to draw. Default \code{NULL}, all analyses with a figure.}
 }
 \value{
 \code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row
@@ -179,11 +170,9 @@ class \code{scientometrics_no_figure} names an analysis whose data cannot be
 drawn, and the error \code{scientometrics_figure_failed} a figure that failed.
 \code{as.data.frame()} raises \code{scientometrics_bad_input} when \code{table} is not one
 non-empty string or names no table of the result. For the result of a
-subject, \code{as.data.frame()} gives the table of \code{analysis} (its main table,
-or the one named by \code{table}); without \code{analysis}, a base data frame of one
-row per analysis asked for, with \code{analysis}, \code{rows} (the rows of its main
-table, \code{NA} when it was left out) and \code{reason} (why it was left out, \code{NA}
-when it was run).
+subject of one analysis, \code{as.data.frame()} gives its main table, or the one
+named by \code{table}; of several, it raises \code{scientometrics_bad_input}: take
+each table with \code{\link[=get_results]{get_results()}}.
 }
 \description{
 Every verb of the package returns a \code{scientometrics_result}: a list of
