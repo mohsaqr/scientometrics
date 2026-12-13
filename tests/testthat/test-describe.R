@@ -1196,6 +1196,7 @@ test_that("get_results() names the tables of a result, a set, an analysis and a 
   expect_error(get_results(hand_papers()), class = "scientometrics_bad_input")
   expect_error(get_results(followed, analysis = "nothing"), class = "scientometrics_bad_input")
   expect_error(get_results(followed, analysis = c("trends", "tests")), class = "scientometrics_bad_input")
+  skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   network <- networks(hand_papers(), network = "authors")
   expect_identical(names(get_results(network)), c("nodes", "edges", "measures", "properties", "construction"))

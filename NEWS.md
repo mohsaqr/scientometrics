@@ -6,7 +6,7 @@ First release on CRAN.
   `data_subset()`, `data_clean()`, `author_clean()`, `keyword_clean()`,
   `institution_clean()`, `reference_clean()`, `keyword_merge()`,
   `institution_merge()`. `data_read()` keeps every field of an export; `drop`
-  and `keep` leave out the columns named, and `drop_empty` those a given share
+  leaves out the columns named, `keep` keeps only those, and `drop_empty` those a given share
   of which is empty (such as `0.9`), never `id`, `title`, `authors`,
   `abstract`, `year` or `doi`.
 * Overview: `data_descriptives()`, with `get_results()` for its tables.

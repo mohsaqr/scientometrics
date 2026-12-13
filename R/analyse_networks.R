@@ -539,7 +539,8 @@
 #'          "DASHBOARD;MOOC", "CHATBOT;DASHBOARD"),
 #'   PY = 2018:2023
 #' )
-#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
+#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE) &&
+#'     requireNamespace("igraph", quietly = TRUE)) {
 #'   authors <- networks(papers, network = "authors")
 #'   authors
 #'   plot_network(authors, communities = TRUE)

@@ -713,8 +713,6 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   plot_network(papers, "keywords")
 #'   plot_network(papers, "keywords", similarity = "jaccard")
 #' }
-#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-#' }
 #' @seealso [networks()] to build and measure a network,
 #'   [network_of()] for the links alone, [plot_map()] for countries on a map.
 #' @export
@@ -752,6 +750,8 @@ plot_network <- function(data, network = c("authors", "keywords", "keywords_plus
     # The communities cograph finds, each in a colour of its own, with a legend.
     method <- if (isTRUE(communities)) "louvain" else communities
     .bb_one_string(method, "communities")
+    # cograph finds communities with igraph, which it only suggests.
+    .bb_needs_package("igraph", "plot_network(communities = )")
     # The `seed` given for the layout of splot() also starts the communities; without one, neither is fixed.
     found <- cograph::communities(data, method = method, seed = given$seed)
     return(invisible(splot(data, list(groups = paste("Community", found$community), legend = TRUE,

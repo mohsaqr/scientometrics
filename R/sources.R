@@ -88,8 +88,6 @@
 #'   keywords = list(c("networks", "education"), character(0))
 #' ))
 #' data_bibnets(records, database = "Web of Science")
-#' if (requireNamespace("bibnets", quietly = TRUE)) {
-#' }
 #' @seealso [data_read()] to read an export directly, [data_merge()] to
 #'   join several exports, [data_tidy()].
 #' @export

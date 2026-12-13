@@ -144,8 +144,6 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
   plot_network(papers, "keywords")
   plot_network(papers, "keywords", similarity = "jaccard")
 }
-if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-}
 }
 \seealso{
 \code{\link[=networks]{networks()}} to build and measure a network,

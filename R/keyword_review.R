@@ -15,7 +15,7 @@
   if (!isTRUE(meaning) && !isFALSE(meaning)) .bad_input("`meaning` must be TRUE or FALSE")
   if (meaning && !.kr_has_sbert()) {
     stop(errorCondition(paste0("meaning = TRUE needs the sbert package: ",
-                               "remotes::install_github(\"sonsoleslp/sbert\"); or use meaning = FALSE"),
+                               "install.packages(\"sbert\"); or use meaning = FALSE"),
                         class = "scientometrics_missing_package", call = NULL))
   }
   # The model is a download of its own, made once on request: without it sbert cannot embed a term.

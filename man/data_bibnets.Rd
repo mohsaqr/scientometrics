@@ -92,8 +92,6 @@ records <- list2DF(list(
   keywords = list(c("networks", "education"), character(0))
 ))
 data_bibnets(records, database = "Web of Science")
-if (requireNamespace("bibnets", quietly = TRUE)) {
-}
 }
 \seealso{
 \code{\link[=data_read]{data_read()}} to read an export directly, \code{\link[=data_merge]{data_merge()}} to
