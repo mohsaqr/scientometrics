@@ -207,16 +207,9 @@ authors(papers, analysis = "descriptives", plot = TRUE)
 #>                5.0
 #> 
 #> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# Every core analysis, each with its figure
-authors(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 
 
 
-
-#> authors(): 4 analyses
-#>   descriptives   4 rows
-#>   trends         20 rows
-#>   production     20 rows
-#>   hindex         4 rows
-#> Take a table with get_results(x, analysis = "descriptives")
 ```

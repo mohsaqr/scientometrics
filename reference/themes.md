@@ -158,15 +158,10 @@ found
 get_results(found, analysis = "map")
 # One analysis, with its figure
 themes(papers, analysis = "map", plot = TRUE)
-# Every core analysis, each with its figure
-themes(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 }
 #> theme_map: 3 words in 1 clusters; 0 words with fewer than 2 papers are left out of the measures
 #> theme_map: 3 words in 1 clusters; 0 words with fewer than 2 papers are left out of the measures
 
-#> theme_map: 3 words in 1 clusters; 0 words with fewer than 2 papers are left out of the measures
-
-#> themes(): 1 analysis
-#>   map            1 rows
-#> Take a table with get_results(x, analysis = "map")
 ```

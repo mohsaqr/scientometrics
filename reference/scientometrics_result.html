@@ -65,7 +65,7 @@ after the other.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -175,6 +175,16 @@ after the other.</p>
 <span>  ticks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rolling <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'scientometrics_bundle'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  optional <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  analysis <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  table <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'scientometrics_bundle'</span></span>
@@ -321,8 +331,10 @@ it. Default <code>NULL</code>: no rolling mean.</p></dd>
 
 
 <dt id="arg-analysis">analysis<a class="anchor" aria-label="anchor" href="#arg-analysis"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of the result of a subject: name of the analysis
-to draw. Default <code>NULL</code>, all analyses with a figure.</p></dd>
+<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> of the result of a
+subject: name of the analysis to draw, or whose table is handed over.
+Default <code>NULL</code>: for <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> all analyses with a figure, for
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> the list of the analyses.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -341,7 +353,12 @@ For the result of a subject, <code><a href="https://rdrr.io/r/graphics/plot.defa
 class <code>scientometrics_no_figure</code> names an analysis whose data cannot be
 drawn, and the error <code>scientometrics_figure_failed</code> a figure that failed.
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> raises <code>scientometrics_bad_input</code> when <code>table</code> is not one
-non-empty string or names no table of the result.</p>
+non-empty string or names no table of the result. For the result of a
+subject, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives the table of <code>analysis</code> (its main table,
+or the one named by <code>table</code>); without <code>analysis</code>, a base data frame of one
+row per analysis asked for, with <code>analysis</code>, <code>rows</code> (the rows of its main
+table, <code>NA</code> when it was left out) and <code>reason</code> (why it was left out, <code>NA</code>
+when it was run).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

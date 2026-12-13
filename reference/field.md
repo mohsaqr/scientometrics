@@ -306,17 +306,9 @@ field(papers, analysis = "descriptives", plot = TRUE)
 #>   Papers with author keywords                                20  100.0%
 #>   Papers with references                                     20  100.0%
 #>   Papers with a citation count                               20  100.0%
-# Every core analysis, each with its figure
-field(papers, plot = TRUE)
-#> field_status: 30 references in 20 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 
 
 
-
-#> field(): 4 analyses
-#>   descriptives   40 rows
-#>   production     5 rows
-#>   growth         7 rows
-#>   trends         19 rows
-#> Take a table with get_results(x, analysis = "descriptives")
 ```

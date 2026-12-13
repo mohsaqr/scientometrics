@@ -196,14 +196,8 @@ countries(papers, analysis = "descriptives", plot = TRUE)
 #>                 100
 #> 
 #> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
-# Every core analysis, each with its figure
-countries(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 
 
-
-#> countries(): 3 analyses
-#>   descriptives   3 rows
-#>   trends         15 rows
-#>   collaboration  3 rows
-#> Take a table with get_results(x, analysis = "descriptives")
 ```

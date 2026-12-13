@@ -505,6 +505,7 @@ Take the tables of a result, format them and print them.
   [`print(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   [`summary(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   [`plot(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
+  [`as.data.frame(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   [`plot(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   : Print, summarise, draw and take the tables of a result
 - [`print(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)

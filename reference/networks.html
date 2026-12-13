@@ -17,7 +17,7 @@ measured with cograph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -283,6 +283,8 @@ of the weight as the length of a link;</p></li>
 <code>min_cut</code>.</p></li>
 </ul><p><code>get_results(x, "construction")</code>, one row per setting of the network: <code>step</code>,
 <code>setting</code> and <code>meaning</code>.</p>
+<p><code>as.data.frame(x, table = )</code> hands over the same tables by name; without
+<code>table</code> it is cograph's: the edges, or the nodes with <code>what = "nodes"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="links">Links<a class="anchor" aria-label="anchor" href="#links"></a></h2>

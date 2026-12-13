@@ -346,10 +346,6 @@ vocabulary(papers, analysis = "trends", plot = TRUE)
 #>   Pairs new to the field, percent of the year's pairs                      1 of 1 (100.0%), in 2019  1 of 1 (100.0%)               0 (-100 to 100)  1.000  no trend shown
 #> 
 #> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "keywords"), get_results(x, "survival").
-# Every core analysis, each with its figure
-vocabulary(papers, plot = TRUE)
-
-#> vocabulary(): 1 analysis
-#>   trends         23 rows
-#> Take a table with get_results(x, analysis = "trends")
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 ```

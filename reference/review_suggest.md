@@ -107,7 +107,7 @@ that is not `TRUE` or `FALSE`, for an `include` outside the kinds of
 for a `skip` that is not paths, and for a `skip` sheet
 [`review_read()`](https://pak.dynasite.org/scientometrics/reference/review_read.md)
 refuses; `scientometrics_missing_package` when `meaning = TRUE` and
-sbert is not installed.
+sbert, or its model all-MiniLM-L6-v2, is not installed.
 
 ## Details
 

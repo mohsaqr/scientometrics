@@ -263,6 +263,9 @@ it.
 `get_results(x, "construction")`, one row per setting of the network:
 `step`, `setting` and `meaning`.
 
+`as.data.frame(x, table = )` hands over the same tables by name; without
+`table` it is cograph's: the edges, or the nodes with `what = "nodes"`.
+
 ## Links
 
 `type` defines the link between two nodes. The first type in each row is

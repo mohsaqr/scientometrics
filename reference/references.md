@@ -187,15 +187,8 @@ references(papers, analysis = "ranking", plot = TRUE)
 #>         10     10             50
 #>         10     10             50
 #>         10     10             50
-# Every core analysis, each with its figure
-references(papers, plot = TRUE)
-#> reference_age: 30 references in 20 papers; 3 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 
 
-
-#> references(): 3 analyses
-#>   ranking        3 rows
-#>   age            5 rows
-#>   years          4 rows
-#> Take a table with get_results(x, analysis = "ranking")
 ```

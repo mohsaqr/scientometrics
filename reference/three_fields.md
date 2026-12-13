@@ -131,8 +131,9 @@ describe joint occurrence and involve no test or comparison with chance.
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid data or argument; missing
-  column; a middle field equal to the left or right field; no paper with
-  entries of two neighbouring fields.
+  column; a middle field equal to the left or right field; a field of
+  which no paper has an entry; no paper with entries of two neighbouring
+  fields.
 
 - Error `scientometrics_missing_package`: figure without ggalluvial.
 

@@ -268,15 +268,8 @@ authorship(papers, analysis = "trends", plot = TRUE)
 #>   Countries with an author                                                                   3               3                    0 (0 to 0)  1.000  no trend shown
 #> 
 #> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "authors"), get_results(x, "cohorts").
-# Every core analysis, each with its figure
-authorship(papers, plot = TRUE)
-#> authorship_turnover: 2018, 2022: too close to the ends of the data to tell the classes apart; they are NA
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 
 
-
-#> authorship(): 3 analyses
-#>   trends         12 rows
-#>   collaboration  6 rows
-#>   turnover       5 rows
-#> Take a table with get_results(x, analysis = "trends")
 ```

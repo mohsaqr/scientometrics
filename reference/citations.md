@@ -203,12 +203,6 @@ citations(papers, analysis = "distribution", plot = TRUE)
 #>      p90  8.10
 #>      p99 11.43
 #>      max    12
-# Every core analysis, each with its figure
-citations(papers, plot = TRUE)
-
-#> citations(): 1 analysis
-#>   distribution   11 rows
-#> Left out:
-#>   ranking        `data` has no column(s) `label` (SR); bibliometrix::metaTagExtraction() adds SR
-#> Take a table with get_results(x, analysis = "distribution")
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 ```

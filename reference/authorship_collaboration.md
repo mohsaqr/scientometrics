@@ -136,7 +136,7 @@ Arguments that change the analysis, such as `span`, raise an error.
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid argument; no `authors`
-  column; no paper in `span`.
+  column; no paper in `span`; no paper with an author.
 
 - Message: number of papers without authors.
 

@@ -87,6 +87,16 @@ plot(
 )
 
 # S3 method for class 'scientometrics_bundle'
+as.data.frame(
+  x,
+  row.names = NULL,
+  optional = FALSE,
+  ...,
+  analysis = NULL,
+  table = NULL
+)
+
+# S3 method for class 'scientometrics_bundle'
 plot(x, analysis = NULL, ...)
 ```
 
@@ -268,9 +278,14 @@ plot(x, analysis = NULL, ...)
 
 - analysis:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
-  result of a subject: name of the analysis to draw. Default `NULL`, all
-  analyses with a figure.
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) of the
+  result of a subject: name of the analysis to draw, or whose table is
+  handed over. Default `NULL`: for
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) all analyses
+  with a figure, for
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) the
+  list of the analyses.
 
 ## Value
 
@@ -297,7 +312,12 @@ an analysis whose data cannot be drawn, and the error
 `scientometrics_figure_failed` a figure that failed.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) raises
 `scientometrics_bad_input` when `table` is not one non-empty string or
-names no table of the result.
+names no table of the result. For the result of a subject,
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives the
+table of `analysis` (its main table, or the one named by `table`);
+without `analysis`, a base data frame of one row per analysis asked for,
+with `analysis`, `rows` (the rows of its main table, `NA` when it was
+left out) and `reason` (why it was left out, `NA` when it was run).
 
 ## See also
 
