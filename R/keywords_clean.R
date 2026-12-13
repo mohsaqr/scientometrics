@@ -706,12 +706,37 @@
 
 # ---- candidates ---------------------------------------------------------------
 
+# The 60 hash functions h(x) = (a * x + b) mod (2^31 - 1) of the MinHash below: integers drawn once, uniformly from
+# 1 to 2^31 - 2, by set.seed(20261114L); sample.int(2147483646L, 60L) for `a` and then for `b` (R 4.5, default
+# generator). Written out so that no function sets a seed.
+.kw_minhash_params <- list(
+  a = c(
+    292596857L, 57480704L, 1658781865L, 2048340489L, 1444461944L, 708475994L, 1990800585L, 229881555L,
+    564897922L, 2087028433L, 1470869167L, 1712436126L, 996479519L, 1299858516L, 1647865577L, 2068758041L,
+    2005620146L, 733617056L, 1383317229L, 1298239937L, 574461021L, 1278212256L, 489320127L, 894699747L,
+    1449451184L, 1691706299L, 1610374660L, 955941764L, 1713369631L, 686060851L, 469936084L, 439877413L,
+    1511438998L, 739879096L, 1810790452L, 1188369282L, 383428007L, 33873978L, 833931016L, 1316745531L,
+    383734780L, 1052759687L, 1138977722L, 63466789L, 276585360L, 214219639L, 1435732148L, 1663816467L,
+    1389496735L, 573396021L, 945735835L, 1388772623L, 1548846828L, 283352357L, 1777375290L, 1385963481L,
+    254549716L, 1845215444L, 1484427949L, 1776379557L),
+  b = c(
+    1889602230L, 695998696L, 1787286664L, 1076995711L, 820912343L, 1718220025L, 689705842L, 1881915828L,
+    1352491342L, 839860437L, 1452937420L, 301333834L, 837172000L, 2014091757L, 1965182028L, 261039191L,
+    1777521501L, 500804712L, 1532346719L, 1860085559L, 249925823L, 480105892L, 165905294L, 2037580266L,
+    1978821169L, 317039876L, 1394893680L, 170564947L, 467385480L, 1429457833L, 581083036L, 306644251L,
+    1284171408L, 1752697102L, 1552086689L, 621104041L, 416962470L, 955323875L, 1204530935L, 2144180226L,
+    136110031L, 246816404L, 2144867166L, 129013351L, 1518349813L, 1576952104L, 561653107L, 1581548221L,
+    1827494242L, 303481467L, 924824198L, 1793621117L, 512976274L, 907536336L, 1495970068L, 1600304869L,
+    109315768L, 570487005L, 2069985414L, 1042648416L)
+)
+
 # Pairs of terms spelled alike: Jaccard similarity of their character
 # trigrams at least `threshold`. MinHash with banding (Broder 1997; Leskovec
 # et al. 2020, ch. 3) proposes the pairs, so all pairs are never compared;
 # each proposed pair is then checked exactly. With 15 bands of 4 rows a pair
-# at Jaccard 0.7 is proposed with probability 0.98. The hash functions come
-# from a fixed seed, so the result is the same on every run.
+# at Jaccard 0.7 is proposed with probability 0.98. The hash functions are
+# fixed constants (.kw_minhash_params), so the result is the same on every run
+# and no random numbers are drawn.
 .kw_minhash_pairs <- function(terms, threshold = 0.7, n_bands = 15L, band_rows = 4L, max_bucket = 50L) {
   none <- data.frame(a = integer(), b = integer(), jaccard = numeric())
   n <- length(terms)
@@ -722,7 +747,8 @@
   sizes <- tabulate(term_of, nbins = n)
   prime <- 2147483647
   n_hash <- n_bands * band_rows
-  params <- .kr_with_seed(20261114L, list(a = sample.int(prime - 1L, n_hash), b = sample.int(prime - 1L, n_hash)))
+  if (n_hash > length(.kw_minhash_params$a)) stop("more hash functions asked for than .kw_minhash_params holds", call. = FALSE)
+  params <- .kw_minhash_params
   signature <- vapply(seq_len(n_hash), \(h) {
     hashed <- (as.numeric(params$a[h]) * code + params$b[h]) %% prime
     by_term <- order(term_of, hashed, method = "radix")

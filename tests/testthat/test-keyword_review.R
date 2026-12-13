@@ -393,10 +393,26 @@ test_that("review_sheet fills decisions from the AI, rows to check first", {
   expect_identical(readxl::excel_sheets(file), c("review", "ai"))
   expect_error(review_write(merges, file), class = "scientometrics_bad_input")
   expect_error(review_write(merges, tempfile(fileext = ".txt")), class = "scientometrics_bad_input")
-  # The audit draw is fixed, so a second sheet hides the same pair.
+  # The audit pairs are chosen without random numbers: a second sheet hides the same pair, and the session's
+  # random state is not touched.
+  set.seed(42)
+  before <- .Random.seed
   second <- tempfile(fileext = ".xlsx")
   expect_message(review_write(merges, second))
+  expect_identical(.Random.seed, before)
   expect_identical(as.data.frame(readxl::read_excel(second))$pair, sheet$pair)
+})
+
+test_that("the blind pairs are the middle one of each equal share of the pre-filled pairs", {
+  expect_identical(scientometrics:::.kr_audit_positions(3L, 1L), 2L)
+  expect_identical(scientometrics:::.kr_audit_positions(10L, 1L), 5L)
+  expect_identical(scientometrics:::.kr_audit_positions(20L, 2L), c(5L, 15L))
+  expect_identical(scientometrics:::.kr_audit_positions(5L, 0L), integer())
+  # For every size and every share up to the whole, the positions are distinct, in range and in order.
+  invisible(lapply(1:60, \(m) lapply(seq_len(m), \(k) {
+    at <- scientometrics:::.kr_audit_positions(m, k)
+    expect_true(length(at) == k && !anyDuplicated(at) && all(at >= 1L & at <= m) && !is.unsorted(at))
+  })))
 })
 
 test_that("review_report gives the AI's agreement on the blind pairs", {

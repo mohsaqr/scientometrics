@@ -354,11 +354,12 @@ review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NU
 #'
 #' The pairs to `check` come first, then `reject`, then `accept`; within
 #' each, in the order of the result. One in ten of the pairs the AI accepted
-#' or rejected (at least one when there are any), drawn at random with a fixed
-#' seed, is shown blind: its `decision` is `check` and the AI's answer is
-#' hidden. The person's `decision_2` on those pairs tells [review_read()]
-#' how often the AI is right. The random state of the session is left as it
-#' was.
+#' or rejected (at least one when there are any) is shown blind: its
+#' `decision` is `check` and the AI's answer is hidden. These pairs are spaced
+#' evenly through the pre-filled ones (the middle pair of each tenth), so the
+#' same pairs are hidden every time and no random numbers are drawn. The
+#' person's `decision_2` on those pairs tells [review_read()] how often the AI
+#' is right.
 #'
 #' @param x An [review_ai()] result, or a [review_suggest()] result (every pair
 #'   is then `check`).
@@ -415,7 +416,7 @@ review_write.scientometrics_suggestions <- function(x, file) {
   ai_decision <- pairs$decision
   prefilled <- which(ai_decision != "check")
   n_audit <- if (length(prefilled) > 0L) max(1L, round(.kr_audit_share * length(prefilled))) else 0L
-  audited <- .kr_with_seed(1L, prefilled[sample.int(length(prefilled), n_audit)])
+  audited <- prefilled[.kr_audit_positions(length(prefilled), n_audit)]
   is_audit <- seq_len(nrow(pairs)) %in% audited
 
   decision <- ifelse(is_audit, "check", ai_decision)
@@ -608,6 +609,13 @@ print.scientometrics_review <- function(x, ...) {
 .ai_gemini_url <- "https://generativelanguage.googleapis.com/v1beta/openai"
 .kr_sure <- 0.8
 .kr_audit_share <- 0.1
+
+# The `k` of `m` pre-filled pairs shown blind: the middle one of each of `k` equal shares of them, spaced evenly through
+# the list with no random draw. k <= m, so each share holds at least one pair and the positions differ.
+.kr_audit_positions <- function(m, k) {
+  if (k == 0L) return(integer())
+  as.integer(ceiling((seq_len(k) - 0.5) * m / k))
+}
 .kr_max_typos <- 2L
 .kr_found_by <- c(typo = "spelling", order = "word order", stem = "word ending", acronym = "acronym",
                   meaning = "meaning")

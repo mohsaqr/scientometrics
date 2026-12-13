@@ -307,6 +307,17 @@ test_that("MinHash finds the pairs an exact all-pairs Jaccard finds, and nothing
   expect_identical(nrow(.kw_minhash_pairs("ONE")), 0L)
 })
 
+test_that("the MinHash constants are the draws of their seed, and the pairing draws no random numbers", {
+  # The written constants are what set.seed(20261114L) drew before they were written out, so no result changed.
+  set.seed(20261114L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  drawn <- list(a = sample.int(2147483646L, 60L), b = sample.int(2147483646L, 60L))
+  expect_identical(.kw_minhash_params, drawn)
+  set.seed(7)
+  before <- .Random.seed
+  invisible(.kw_minhash_pairs(c("LEARNING ANALYTICS", "LEARNING ANALYTIC", "MOOC", "MOOCS")))
+  expect_identical(.Random.seed, before)
+})
+
 test_that("groups are stars around the most used form, never chains", {
   papers <- c(10, 5, 1, 20, 3)
   # 2-1 and 3-2 are spelled alike, 3-1 less so; 5 is an acronym of 4.

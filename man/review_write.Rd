@@ -50,11 +50,12 @@ of \code{\link[=author_clean]{author_clean()}}.)
 \details{
 The pairs to \code{check} come first, then \code{reject}, then \code{accept}; within
 each, in the order of the result. One in ten of the pairs the AI accepted
-or rejected (at least one when there are any), drawn at random with a fixed
-seed, is shown blind: its \code{decision} is \code{check} and the AI's answer is
-hidden. The person's \code{decision_2} on those pairs tells \code{\link[=review_read]{review_read()}}
-how often the AI is right. The random state of the session is left as it
-was.
+or rejected (at least one when there are any) is shown blind: its
+\code{decision} is \code{check} and the AI's answer is hidden. These pairs are spaced
+evenly through the pre-filled ones (the middle pair of each tenth), so the
+same pairs are hidden every time and no random numbers are drawn. The
+person's \code{decision_2} on those pairs tells \code{\link[=review_read]{review_read()}} how often the AI
+is right.
 }
 \examples{
 papers <- data_tidy(data.frame(
