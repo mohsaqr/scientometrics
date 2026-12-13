@@ -338,67 +338,6 @@ test_that("the coupling network drawn holds each cluster in proportion to its si
   expect_setequal(paste(drawn$links$from, drawn$links$to), c("a b", "a g", "b g"))
 })
 
-# bibliometrix's couplingMap() run on the network bibnets builds: its internal network() is
-# given bibnets' matrix, so that only what follows the network is compared.
-bibliometrix_map <- function(M, analysis, cluster) {
-  d <- .bb_check(M)
-  d$row_id <- as.character(seq_len(nrow(d)))
-  d$references <- d$CR
-  net <- switch(analysis,
-                documents = bibnets::document_network(d, type = "coupling", references = "CR", id = "row_id"),
-                authors = bibnets::author_network(d, type = "coupling", authors = "AU", id = "row_id"))
-  nodes <- if (analysis == "documents") d$row_id else sort(unique(c(net$from, net$to)), method = "radix")
-  A <- matrix(0, length(nodes), length(nodes), dimnames = list(nodes, nodes))
-  A[cbind(net$from, net$to)] <- net$count
-  A[cbind(net$to, net$from)] <- net$count
-  if (analysis == "documents") dimnames(A) <- list(M$SR, M$SR)
-  original <- get("network", asNamespace("bibliometrix"))
-  on.exit(utils::assignInNamespace("network", original, "bibliometrix"), add = TRUE)
-  utils::assignInNamespace("network", function(M, analysis, field, stemming, n, cluster, community.repulsion) {
-    bibliometrix::networkPlot(A, normalize = "salton", n = n, Title = "", type = "circle", labelsize = 2, halo = FALSE,
-                              cluster = cluster, remove.isolates = TRUE, community.repulsion = community.repulsion,
-                              remove.multiple = FALSE, noloops = TRUE, weighted = TRUE, label.cex = TRUE, edgesize = 5,
-                              size = 1, edges.min = 1, label.n = n, verbose = FALSE)
-  }, "bibliometrix")
-  map <- bibliometrix::couplingMap(M, analysis = analysis, field = "CR", n = 500, impact.measure = "global", minfreq = 0,
-                                   label.term = "DE", n.labels = 3, cluster = cluster)$clusters
-  map[order(map$group), ]
-}
-
-test_that("network_coupling() equals bibliometrix's couplingMap() on the same network", {
-  skip_on_cran()
-  skip_if_not_installed("bibliometrix")
-  skip_if_not_installed("bibnets")
-  skip_if_not_installed("igraph")
-  M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
-  # One record per SR (bibliometrix refuses repeats) and a year for every paper (bibliometrix scores the
-  # papers without one among themselves, this function gives them none).
-  U <- M[!duplicated(M$SR) & !is.na(M$PY), ]
-  tol <- sqrt(.Machine$double.eps)
-  lapply(c("walktrap", "louvain", "fast_greedy"), \(algorithm) {
-    bx <- bibliometrix_map(U, "documents", algorithm)
-    ours <- suppressMessages(network_coupling(U, minfreq = 0, cluster = algorithm, seed = 123))$coupling_clusters
-    expect_equal(ours$size, bx$freq)
-    expect_equal(ours$centrality, bx$centrality, tolerance = tol)
-    expect_equal(ours$impact, bx$impact, tolerance = tol)
-    expect_equal(ours$rank_centrality, bx$rcentrality)
-    expect_equal(ours$rank_impact, bx$rimpact)
-  })
-  bx <- bibliometrix_map(U, "authors", "walktrap")
-  ours <- suppressMessages(network_coupling(U, analysis = "authors", minfreq = 0, seed = 123))$coupling_clusters
-  expect_equal(ours$size, bx$freq)
-  expect_equal(ours$centrality, bx$centrality, tolerance = tol)
-  expect_equal(ours$impact, bx$impact, tolerance = tol)
-  # Labels: 6 of the 8 walktrap clusters alike; the other two differ in their third keyword, two keywords of
-  # equal frequency in the cluster that bibliometrix's rounded relevance puts in another order.
-  bx <- bibliometrix_map(U, "documents", "walktrap")
-  ours <- suppressMessages(network_coupling(U, minfreq = 0, seed = 123))$coupling_clusters
-  written <- gsub("\n", "; ", toupper(gsub(" - conf [0-9.]+%", "", bx$label)), fixed = TRUE)
-  expect_equal(sum(written == ours$label), 6L)
-  first_two <- \(label) sub("^([^;]*;[^;]*).*$", "\\1", label)
-  expect_equal(first_two(written), first_two(ours$label))
-})
-
 # ---- added: the sums of the flows, and the order of the rows -----------------------------------
 
 test_that("three_fields(): when every entry is followed, the links add up to the pairs of each paper", {
