@@ -340,7 +340,10 @@
 #'   address of the server, such as `"http://localhost:11434/v1"`. Default
 #'   `NULL`: the settings of the provider, or the service of the model.
 #' @param cache Whether to store the answers of the model by model and name,
-#'   and to use stored answers; `TRUE` or `FALSE`. Default `TRUE`.
+#'   and to use stored answers; `TRUE` or `FALSE`. Default `FALSE`: nothing
+#'   is written. With `TRUE` the answers are kept in one file under
+#'   `tools::R_user_dir("scientometrics", "cache")`; delete that file to
+#'   forget them.
 #' @param requests Number of simultaneous requests to the model; a positive
 #'   integer. Default 1. A request contains up to 50 names, or 10 for a local
 #'   model.
@@ -416,7 +419,7 @@
 #' }
 #' @export
 gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
-                           key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";",
+                           key = NULL, url = NULL, cache = FALSE, output = c("data", "authors"), sep = ";",
                            requests = 1, verbose = FALSE) {
   progress <- .bb_progress("gender_infer", verbose)
   .pc_count(requests, "requests")

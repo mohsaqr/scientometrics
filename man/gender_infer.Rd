@@ -13,7 +13,7 @@ gender_infer(
   provider = NULL,
   key = NULL,
   url = NULL,
-  cache = TRUE,
+  cache = FALSE,
   output = c("data", "authors"),
   sep = ";",
   requests = 1,
@@ -44,7 +44,10 @@ address of the server, such as \code{"http://localhost:11434/v1"}. Default
 \code{NULL}: the settings of the provider, or the service of the model.}
 
 \item{cache}{Whether to store the answers of the model by model and name,
-and to use stored answers; \code{TRUE} or \code{FALSE}. Default \code{TRUE}.}
+and to use stored answers; \code{TRUE} or \code{FALSE}. Default \code{FALSE}: nothing
+is written. With \code{TRUE} the answers are kept in one file under
+\code{tools::R_user_dir("scientometrics", "cache")}; delete that file to
+forget them.}
 
 \item{output}{Form of the result: \code{"data"} (default), the bibliography with
 the column \code{gender}; \code{"authors"}, one row per author.}

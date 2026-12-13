@@ -111,7 +111,7 @@ test_that("a model is asked only about the authors still open, once", {
     log <- new.env()
     httr2::local_mocked_responses(name_server(\(id) list(id = id, gender = "male", confidence = 0.97), log))
     ask <- \() gender_infer(gender_papers(), method = "ai", known = settled(), model = "llama3",
-                               url = "http://localhost:11434/v1", output = "authors")
+                               url = "http://localhost:11434/v1", output = "authors", cache = TRUE)
     expect_message(people <- ask(), "the names of 1 authors go to http://localhost:11434")
     # Three authors are settled and one has only initials: Wei Zhang alone is sent, by the whole name.
     expect_length(log$requests, 1L)
