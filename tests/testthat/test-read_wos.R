@@ -45,7 +45,7 @@ test_that("the plain-text export is read field by field, values as written", {
   expect_identical(papers$orcids[1], "Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529")
   expect_identical(papers$researcher_ids[1], "Gasevic, Dragan/A-1234-2010")
   expect_identical(papers$funding_details[3], "Academy of Finland [350560]")
-  expect_identical(papers$emails[3], "mohammed.saqr@uef.fi; sonsoles.lopez@upm.es")
+  expect_identical(papers$emails[3], "m.saqr@example.org; s.lopez@example.org")
   expect_identical(papers$affiliations[1], "Simon Fraser University; University of Edinburgh; University of Edinburgh")
   expect_identical(papers$conference_location[4], "Hiroshima, JAPAN")
   expect_identical(papers$database, rep("Web of Science", 4))

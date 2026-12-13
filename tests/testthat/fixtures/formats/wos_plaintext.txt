@@ -15,13 +15,13 @@ DT Article
 DE Self-regulated learning; Micro-level processes; Learning scaffolding;
    Learning analytics; Workplace learning
 ID KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-AB This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
+AB This study examined how prompts shape self-regulated learning at work.
 C1 [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.
    [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.
    [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
 C3 Simon Fraser University; University of Edinburgh; University of Edinburgh
 RP Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
-EM dgasevic@acm.org
+EM d.gasevic@example.org
 RI Gasevic, Dragan/A-1234-2010
 OI Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
 FU Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
@@ -82,7 +82,7 @@ C1 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.
    [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
 C3 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
 RP Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia.
-EM jeljov@fon.rs
+EM j.jovanovic@example.org
 TC 120
 Z9 131
 CR Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025
@@ -120,7 +120,7 @@ AB We studied the longitudinal trajectories of students' engagement, the "full p
 C1 [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.
    [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
 RP Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland.; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain.
-EM mohammed.saqr@uef.fi; sonsoles.lopez@upm.es
+EM m.saqr@example.org; s.lopez@example.org
 OI Saqr, Mohammed/0000-0001-5881-3109
 FU Academy of Finland [350560]
 CR Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469
