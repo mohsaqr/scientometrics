@@ -72,3 +72,4 @@ Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1
 LazyData: true
 LazyDataCompression: xz
+ByteCompile: no
