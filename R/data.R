@@ -53,8 +53,8 @@
 #'   `data-raw/computational_thinking.R` in the source of the package.
 #'
 #' @examples
-#' whole <- field(computational_thinking)
-#' whole
+#' overview <- field(computational_thinking, analysis = "descriptives")
+#' overview
 #' cited <- references(computational_thinking, analysis = "ranking", n = 5)
 #' cited
 "computational_thinking"

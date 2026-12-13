@@ -107,9 +107,7 @@ papers <- data.frame(
 found <- references(papers)
 found
 get_results(found, analysis = "ranking")
-# One analysis, with its figure
-references(papers, analysis = "ranking", plot = TRUE)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 }
 \seealso{

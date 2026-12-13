@@ -99,9 +99,7 @@ papers <- data.frame(
 found <- vocabulary(papers)
 found
 get_results(found, analysis = "trends")
-# One analysis, with its figure
-vocabulary(papers, analysis = "trends", plot = TRUE)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 }
 \seealso{

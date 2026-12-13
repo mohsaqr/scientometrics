@@ -105,9 +105,7 @@ papers <- data.frame(
 found <- institutions(papers)
 found
 get_results(found, analysis = "descriptives")
-# One analysis, with its figure
-institutions(papers, analysis = "descriptives", plot = TRUE)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 }
 \seealso{

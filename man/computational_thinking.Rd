@@ -62,8 +62,8 @@ keywords are those OpenAlex assigns, not those of the authors. It is a
 set to learn on and to test with, not a census of the field.
 }
 \examples{
-whole <- field(computational_thinking)
-whole
+overview <- field(computational_thinking, analysis = "descriptives")
+overview
 cited <- references(computational_thinking, analysis = "ranking", n = 5)
 cited
 }

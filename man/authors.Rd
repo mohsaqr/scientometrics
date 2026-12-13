@@ -110,9 +110,7 @@ papers <- data.frame(
 found <- authors(papers)
 found
 get_results(found, analysis = "descriptives")
-# One analysis, with its figure
-authors(papers, analysis = "descriptives", plot = TRUE)
-# The figure of every core analysis, drawn from the result already made
+# The figure of every core analysis, each drawn once, from the result already made
 plot(found)
 }
 \seealso{
