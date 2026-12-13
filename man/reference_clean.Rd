@@ -132,15 +132,6 @@ papers <- data_tidy(data.frame(
 ))
 # Four spellings, three works: the two of Tedre differ only by capitals.
 reference_clean(papers)
-
-# By first author, year and title, the two of Saqr are one work too.
-cleaned <- reference_clean(papers, include = "title")
-data_long(cleaned, field = "references")
-
-# Or the pair is left for a person to decide.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- reference_clean(papers, decisions = sheet)
-utils::read.csv(sheet)
 }
 \seealso{
 \code{\link[=reference_list]{reference_list()}} for the references with their counts;

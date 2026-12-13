@@ -161,8 +161,6 @@ settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg", "Eva 
 with_gender <- gender_infer(papers, method = NULL, known = settled)
 described <- gender_descriptives(with_gender, bootstrap = 200)
 described
-get_results(described, "led")
-get_results(described, "teams")
 }
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_authorship]{gender_authorship()}} for

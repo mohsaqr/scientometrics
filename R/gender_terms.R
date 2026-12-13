@@ -154,14 +154,6 @@
 #' @examples
 #' terms <- gender_terms()
 #' terms
-#' subject <- gender_terms(group = "subject")
-#' mine <- gender_terms(group = "subject", include = "gender pay gap", remove = "queer")
-#' papers <- data.frame(
-#'   title = c("Gender differences in help seeking", "Fairness of models"),
-#'   abstract = c("Women asked more often; a matter of equity.", "Bias is measured.")
-#' )
-#' counted <- gender_terms(data = papers)
-#' about_gender <- data_subset(papers, gender_terms = mine)
 #' @export
 gender_terms <- function(group = NULL, include = NULL, remove = NULL, data = NULL, fields = .ds_fields) {
   if (!(is.null(group) || (is.character(group) && length(group) >= 1L && all(group %in% .gt_groups)))) {

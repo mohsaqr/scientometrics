@@ -168,9 +168,6 @@ papers <- data.frame(
   )
 )
 reference_ranking(papers)
-reference_ranking(papers, field = "author")
-reference_ranking(papers, field = "author", authors = "first")
-reference_ranking(papers, field = "source")
 }
 \seealso{
 \code{\link[=reference_list]{reference_list()}} for every reference as written,

@@ -143,9 +143,6 @@ papers <- data.frame(
 # Paper 1 is cited by papers 2 and 3 (LCS 2), paper 2 by paper 3 (LCS 1).
 if (requireNamespace("bibnets", quietly = TRUE)) {
   scores <- citation_local(papers)
-  print(scores)
-  authors <- get_results(scores, "authors")
-  print(authors)
 }
 }
 \seealso{

@@ -110,9 +110,6 @@
 #'   year = c(2015, 2016, 2017, 2021, 2022, 2023)
 #' )
 #' topics <- keyword_timing(papers)
-#' get_results(topics, "trend_topics")
-#' frequent <- keyword_timing(papers, min_freq = 3)
-#' get_results(frequent, "terms")
 #' plot(topics)
 #' @seealso [keyword_trends()] for the papers of each year by term; [keyword_descriptives()]
 #'   for how the terms are read and counted.
@@ -321,9 +318,6 @@
 #'   TC = c(30, 10, 4, 12)
 #' )
 #' citation_normalised(papers)
-#' by_author <- citation_normalised(papers, by = "authors")
-#' get_results(by_author, "normalized_citations")
-#' get_results(by_author, "credit")
 #' @seealso [citation_percentiles()] for percentiles within reference sets;
 #'   [citation_ranking()] and [author_hindex()] for citation counts; [author_positions()] for
 #'   the ways of sharing a paper.
@@ -698,10 +692,6 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   measured <- network_measures(papers, network = "authors")
-#'   print(measured)
-#'   nodes <- get_results(measured, "nodes")
-#'   print(nodes)
-#'   get_results(measured, "communities")
 #' }
 #' @seealso [networks()] for networks built and measured with
 #'   cograph; [network_of()] for the network; [plot_network()] to draw it.
@@ -1001,7 +991,6 @@ network_measures <- function(data,
 #' papers <- data.frame(year = rep(2005:2020, times = per_year))
 #' cycle <- field_lifecycle(papers)
 #' cycle
-#' get_results(cycle, "fit")
 #' plot(cycle)
 #' @seealso [field_growth()] for the growth of the papers per year; [keyword_trends()].
 #' @export

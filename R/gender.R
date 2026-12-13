@@ -602,8 +602,6 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' with_gender <- gender_infer(papers, method = NULL, known = settled)
 #' women <- gender_authorship(with_gender)
 #' women
-#' get_results(women, "years")
-#' get_results(women, "authors")
 #' @export
 gender_authorship <- function(data, sep = ";", span = NULL) {
   data <- .bb_span(.bb_check(data), span)

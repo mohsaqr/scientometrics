@@ -66,7 +66,6 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-utils::read.csv(sheet)
 }
 \seealso{
 \code{\link[=review_ai]{review_ai()}} for the AI's decisions; \code{\link[=review_read]{review_read()}} to read the

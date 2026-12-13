@@ -212,8 +212,6 @@
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
 #' author_positions(papers)
-#' author_positions(papers, counting = "fractional")
-#' author_positions(papers, counting = "harmonic_parabolic", n = 2)
 #' @export
 author_positions <- function(data, n = 20,
                       counting = c("flae_normalized", "fractional", "full", "harmonic_parabolic", "first", "last",
@@ -340,7 +338,6 @@ author_positions <- function(data, n = 20,
 #'   PY = 2020:2022
 #' )
 #' authorship_order(papers)
-#' authorship_order(papers, intentional = TRUE)
 #' @export
 authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
   if (!(isTRUE(intentional) || isFALSE(intentional))) .bad_input("`intentional` must be TRUE or FALSE")
@@ -448,7 +445,6 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
 #'   PY = c(2020, 2021, 2022, 2023, 2024)
 #' )
 #' authorship_turnover(papers)
-#' authorship_turnover(papers, window = 1)
 #' @export
 authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span = NULL) {
   if (!is.null(window)) .bb_whole(window, "window")
@@ -602,7 +598,6 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
 #' authorship_joiners(papers)
-#' authorship_joiners(papers, burn_in = 0, repeat_links = TRUE)
 #' @export
 authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL) {
   .bb_whole(burn_in, "burn_in", least = 0)
@@ -813,8 +808,6 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #' )
 #' stay <- authorship_survival(papers)
 #' stay
-#' get_results(stay, "survival")
-#' authorship_survival(papers, buffer = 1, transients = FALSE)
 #' @export
 authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,
                             sep = ";", span = NULL) {

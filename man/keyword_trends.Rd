@@ -277,7 +277,6 @@ papers <- data.frame(
 field_production(papers)
 topics <- keyword_trends(papers, n = 3)
 topics
-get_results(topics, analysis = "tests")
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts over all years;

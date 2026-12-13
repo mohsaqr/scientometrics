@@ -397,7 +397,6 @@ review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NU
 #' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
 #' review_write(merges, sheet)
-#' utils::read.csv(sheet)
 #' @seealso [review_ai()] for the AI's decisions; [review_read()] to read the
 #'   checked sheet; [keyword_clean()] to apply it.
 #' @export
@@ -519,9 +518,6 @@ review_write.scientometrics_suggestions <- function(x, file) {
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 #' report <- review_read(sheet)
 #' report
-#' summary(report)
-#' as.data.frame(report, table = "replace")
-#' keyword_clean(papers, replace = report)
 #' @seealso [review_write()] for the sheet; [keyword_clean()] to apply it.
 #' @export
 review_read <- function(file) {
@@ -1286,9 +1282,6 @@ print.scientometrics_review <- function(x, ...) {
 #' # By spelling, word order, word ending and acronym; `meaning = TRUE` adds
 #' # the sbert model, once downloaded.
 #' merges
-#' as.data.frame(merges)
-#' as.data.frame(merges, table = "evidence")
-#' summary(merges)
 #' @seealso [review_ai()] to have a language model judge the pairs;
 #'   [review_write()] and [review_read()] for a person to check them;
 #'   [keyword_clean()] to apply them.

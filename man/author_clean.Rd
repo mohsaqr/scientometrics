@@ -162,17 +162,6 @@ papers <- data_tidy(data.frame(
 # Five written forms, three names: the accented and the plain Gasevic are one, and so
 # are Saqr and SAQR.
 author_clean(papers)
-author_clean(papers, include = "conservative")
-author_clean(papers, include = c("accents", "initials"))
-
-# The pairs left to decide go to a sheet. Answer yes or no in `merge`,
-# then apply the answers; a row left empty changes nothing.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- author_clean(papers, decisions = sheet)
-pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
-answered <- transform(pairs, merge = "yes")
-answered
-data_replace(cleaned, "authors", answered)
 }
 \seealso{
 \code{\link[=data_replace]{data_replace()}} to apply the answers of the sheet;

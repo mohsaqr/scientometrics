@@ -584,8 +584,6 @@
 #' # Two papers have references: Tedre is cited by both (100%), Saqr by one.
 #' cited <- reference_list(papers)
 #' cited
-#' get_results(cited, "frequencies")
-#' reference_list(papers, n = 1)
 #' @seealso [reference_clean()] to give each work one form; [citation_ranking()].
 #' @export
 reference_list <- function(data, n = 20, sep = ";") {

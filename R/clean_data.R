@@ -137,7 +137,6 @@
 #'   doi = c("10.1/a", "10.1/b", "10.1/a")
 #' ))
 #' data_clean(papers)
-#' data_clean(papers, output = "report")
 #' @seealso [author_clean()], [keyword_clean()], [institution_clean()],
 #'   [reference_clean()], [data_deduplicate()] and [country_extract()],
 #'   the steps; [data_duplicates()] to see repeated records before removing them;

@@ -221,10 +221,6 @@ papers <- data.frame(
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   measured <- network_measures(papers, network = "authors")
-  print(measured)
-  nodes <- get_results(measured, "nodes")
-  print(nodes)
-  get_results(measured, "communities")
 }
 }
 \seealso{

@@ -146,13 +146,6 @@ papers <- data.frame(
 )
 # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 cited <- reference_extract(papers, id = "id")
-get_results(cited, "references")
-# Under "text" they are two works.
-as_written <- reference_extract(papers, identity = "text")
-get_results(as_written, "references")
-# The table is read once and given to the other reference_ verbs.
-aged <- reference_age(cited)
-get_results(aged, "ages")
 }
 \seealso{
 \code{\link[=reference_read]{reference_read()}} for the same table read from the files of a

@@ -76,8 +76,6 @@ papers <- data_tidy(data.frame(addresses = c(
   "Queen's University, Belfast, United Kingdom")))
 found <- institution_list(papers)
 found
-# The addresses that give no institution, and why.
-subset(found, !kept)
 }
 \seealso{
 \code{\link[=institution_clean]{institution_clean()}}, which takes the institutions;

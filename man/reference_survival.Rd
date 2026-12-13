@@ -173,8 +173,6 @@ papers <- data.frame(
 )
 # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 lasting <- reference_survival(papers)
-get_results(lasting, "cohorts")
-get_results(lasting, "survival")
 }
 \seealso{
 \code{\link[=reference_turnover]{reference_turnover()}} for the year-to-year classes,

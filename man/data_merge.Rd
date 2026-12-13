@@ -73,8 +73,6 @@ wos <- data_tidy(data.frame(title = c("A STUDY", "Third"), year = c(2020, 2022),
                           doi = c("10.1/A", "10.1/c"), authors = c("A LEE", "C PARK")))
 stacked <- data_merge(scopus = scopus, wos = wos)
 stacked
-# The record of both databases is removed next, by a named rule.
-data_deduplicate(stacked)
 }
 \seealso{
 \code{\link[=data_deduplicate]{data_deduplicate()}}, the next step; \code{\link[=data_bibnets]{data_bibnets()}},

@@ -31,7 +31,6 @@ except \code{"generic"}, which is only read when asked for.
 \examples{
 formats <- data_formats()
 formats
-subset(formats, database == "Scopus")
 }
 \seealso{
 \code{\link[=data_read]{data_read()}}

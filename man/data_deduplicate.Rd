@@ -178,13 +178,6 @@ wos <- data_tidy(data.frame(title = c("A STUDY", "Another!", "Third"), year = c(
 both <- data_merge(scopus = scopus, wos = wos)
 papers <- data_deduplicate(both, output = "data")
 papers
-deduplicated <- data_deduplicate(both)
-deduplicated
-get_results(deduplicated, "removed")
-data_deduplicate(both, prefer = "wos")
-# Similar titles are put in review, not removed.
-by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
-get_results(by_doi, "review")
 }
 \seealso{
 \code{\link[=data_duplicates]{data_duplicates()}} for the pairs, \code{\link[=data_merge]{data_merge()}} for the step

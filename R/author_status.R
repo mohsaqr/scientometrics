@@ -590,12 +590,6 @@
 #' )
 #' status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 #' status
-#' get_results(status, "authors")
-#' get_results(status, "cohorts")
-#' detailed <- authorship_trends(papers, n = 5, period = 3, window = 2, detailed = TRUE)
-#' # Two sections the detailed indicators fill.
-#' added <- get_results(detailed, "status", measure = c("freshness", "network"))
-#' added
 #' @export
 authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
                           share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {

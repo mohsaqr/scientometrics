@@ -217,9 +217,6 @@ papers <- data.frame(
   year = c(2015, 2016, 2017, 2021, 2022, 2023)
 )
 topics <- keyword_timing(papers)
-get_results(topics, "trend_topics")
-frequent <- keyword_timing(papers, min_freq = 3)
-get_results(frequent, "terms")
 plot(topics)
 }
 \seealso{

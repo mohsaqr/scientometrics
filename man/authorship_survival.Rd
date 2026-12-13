@@ -171,8 +171,6 @@ papers <- data.frame(
 )
 stay <- authorship_survival(papers)
 stay
-get_results(stay, "survival")
-authorship_survival(papers, buffer = 1, transients = FALSE)
 }
 \seealso{
 \code{\link[=authorship_turnover]{authorship_turnover()}} and \code{\link[=authorship_joiners]{authorship_joiners()}} for the authors of

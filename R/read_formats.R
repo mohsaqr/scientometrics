@@ -72,7 +72,6 @@
 #' @examples
 #' formats <- data_formats()
 #' formats
-#' subset(formats, database == "Scopus")
 #' @seealso [data_read()]
 #' @export
 data_formats <- function() .rd_formats

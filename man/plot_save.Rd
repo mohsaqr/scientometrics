@@ -86,8 +86,6 @@ papers <- data.frame(
 )
 top <- source_descriptives(papers)
 plot_save(top, tempfile(fileext = ".pdf"))
-rising <- source_trends(papers, n = 2)
-plot_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
 plot_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
 }
 \seealso{

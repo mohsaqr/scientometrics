@@ -137,8 +137,6 @@ papers <- data.frame(
 # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 spectrum <- reference_years(papers)
 spectrum
-get_results(spectrum, "references")
-reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 }
 \seealso{
 \code{\link[=reference_ranking]{reference_ranking()}} for the most cited works,

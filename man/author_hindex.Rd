@@ -203,8 +203,6 @@ papers <- data.frame(
 # KIM J: papers cited 10, 5 and 3 times, so h = 3; first paper in 2020.
 author_hindex(papers, current_year = 2026)
 source_hindex(papers, current_year = 2026)
-# The indices of each author on the papers they wrote as first author.
-author_hindex(papers, position = "first", current_year = 2026)
 }
 \seealso{
 \code{\link[=citation_ranking]{citation_ranking()}} for the most cited papers;

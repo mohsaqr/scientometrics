@@ -75,14 +75,6 @@ phrase overlooks the punctuation between its words (\verb{sex based} finds
 \examples{
 terms <- gender_terms()
 terms
-subject <- gender_terms(group = "subject")
-mine <- gender_terms(group = "subject", include = "gender pay gap", remove = "queer")
-papers <- data.frame(
-  title = c("Gender differences in help seeking", "Fairness of models"),
-  abstract = c("Women asked more often; a matter of equity.", "Bias is measured.")
-)
-counted <- gender_terms(data = papers)
-about_gender <- data_subset(papers, gender_terms = mine)
 }
 \seealso{
 \code{\link[=data_subset]{data_subset()}} to find the papers; \code{\link[=data_subset]{data_subset()}} for the

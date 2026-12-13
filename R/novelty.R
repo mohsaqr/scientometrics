@@ -207,11 +207,6 @@
 #'   )
 #' )
 #' x <- paper_novelty(papers)
-#' # P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-#' get_results(x, "novelty")
-#' get_results(x, "years")
-#' median_pair <- paper_novelty(papers, percentile = 0.5)
-#' get_results(median_pair, "novelty")
 #' @seealso [citation_disruption()] for the disruption index;
 #'   [reference_ranking()] for the sources cited.
 #' @export

@@ -291,8 +291,6 @@ papers <- data.frame(
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B")
 )
 source_concentration(papers)
-source_concentration(papers, share = c(0.5, 1))
-source_concentration(papers, boot = 50, seed = 1)
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts; \code{\link[=keyword_thresholds]{keyword_thresholds()}} and

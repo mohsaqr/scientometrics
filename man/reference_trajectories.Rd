@@ -164,8 +164,6 @@ papers <- data.frame(references = cites,
 # Lee is cited once in 2002 and again from 2010: beauty 11, awakening in
 # 2009. Kim is cited from 2006 to 2009: beauty 3.
 paths <- reference_trajectories(papers, min_citations = 2)
-get_results(paths, "trajectories")
-get_results(paths, "counts")
 }
 \seealso{
 \code{\link[=reference_bursts]{reference_bursts()}} for the years of sudden attention,

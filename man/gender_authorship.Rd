@@ -122,8 +122,6 @@ settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
 with_gender <- gender_infer(papers, method = NULL, known = settled)
 women <- gender_authorship(with_gender)
 women
-get_results(women, "years")
-get_results(women, "authors")
 }
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_homophily]{gender_homophily()}},

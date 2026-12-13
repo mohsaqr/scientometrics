@@ -159,7 +159,6 @@ papers <- data.frame(
 # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
 # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
 turnover <- reference_turnover(papers)
-get_results(turnover, "turnover")
 }
 \seealso{
 \code{\link[=reference_extract]{reference_extract()}}, \code{\link[=reference_survival]{reference_survival()}} for how long works go

@@ -256,9 +256,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   map <- network_coupling(papers, minfreq = 0)
   map
-  get_results(map, "documents")
-  get_results(map, "stability")
-  network_coupling(papers, analysis = "sources", minfreq = 0)
 }
 }
 \seealso{

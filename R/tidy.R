@@ -73,7 +73,6 @@
 #' )
 #' papers <- data_tidy(M)
 #' papers
-#' author_descriptives(papers)
 #' data_bibliometrix(papers)
 #' @seealso [data_read()] to read exports into this shape; [data_long()] and
 #'   [data_wide()] for one row per value; [data_descriptives()].
@@ -405,15 +404,6 @@ data_bibliometrix <- function(data) {
 #' records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 #' papers <- data_read(records)
 #' papers
-#' data_read(records, drop = "references")
-#' data_read(records, keep = c("title", "year", "authors"))
-#' # The columns three quarters empty or more left out (13 of 55 here); title,
-#' # authors, abstract, year and doi stay however empty they are.
-#' data_read(records, drop_empty = 0.75)
-#' # Each file is kept in the folder once read; the second call reads no export.
-#' folder <- tempfile("read")
-#' data_read(records, cache = folder)
-#' data_read(records, cache = folder, drop = "references")
 #' @seealso [data_formats()] for the formats read; [reference_read()] for
 #'   the references of a corpus too large to hold with them; [data_tidy()] for the
 #'   shape of the result; [country_extract()], [data_duplicates()] and
@@ -758,9 +748,6 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
 #' long <- data_long(papers, field = "authors")
 #' long
 #' data_wide(papers, long, field = "authors")
-#' # Edit in the long form, then return it: the second author of the first paper goes.
-#' first_authors <- subset(long, position == 1)
-#' data_wide(papers, first_authors, field = "authors")
 #' @seealso [data_tidy()]; [data_replace()] to replace values by a table.
 #' @export
 data_long <- function(data, field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
@@ -856,7 +843,6 @@ data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plu
 #' @examples
 #' papers <- data_tidy(data.frame(journal = c("A", "B", "A", "A"), year = c(2024, 2025, 2026, NA)))
 #' data_filter(papers, exclude = 2026)
-#' data_filter(papers, include = 2024:2025)
 #' @seealso [data_read()], [data_descriptives()]; [subset()] for any other rule.
 #' @export
 data_filter <- function(data, include = NULL, exclude = NULL) {

@@ -110,7 +110,6 @@ papers <- data.frame(
   PY = 2020:2022
 )
 authorship_order(papers)
-authorship_order(papers, intentional = TRUE)
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for the places on the byline;

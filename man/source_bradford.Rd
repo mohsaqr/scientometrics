@@ -130,7 +130,6 @@ papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3),
 # 12 papers: JOURNAL A holds 6, past a third, so it alone is the core.
 core <- source_bradford(papers)
 core
-get_results(core, "zones")
 }
 \seealso{
 \code{\link[=source_descriptives]{source_descriptives()}} for the ranking of the sources;

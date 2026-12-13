@@ -558,28 +558,9 @@
 #'   PY = c(2019, 2020, 2021, 2022)
 #' )
 #' data_subset(papers, "dropout")
-#' data_subset(papers, c("dropout", "retention"))
-#' data_subset(papers, "predict*", remove = "MOOC*")
-#' data_subset(papers, include = c("predict*", "dropout"))
-#' data_subset(papers, "dashboard", fields = "title")
 #' # In the names of the sources too
 #' papers$SO <- c("Computers and Education", "Journal of Learning Analytics",
 #'                "Internet and Higher Education", "Computers in Human Behavior")
-#' data_subset(papers, "computers", fields = c("title", "abstract", "keywords", "source"))
-#' # By years alone, and by years and words together
-#' data_subset(papers, span = c(2020, 2022))
-#' data_subset(papers, "predict*", drop = 2022)
-#' # The papers about gender
-#' studies <- data.frame(
-#'   title = c("Gender differences in help seeking", "Predicting dropout", "Fairness of models"),
-#'   abstract = c("Women asked more often.", "We had 40 male and 32 female students.",
-#'                "Bias is measured.")
-#' )
-#' data_subset(studies, gender_terms = TRUE)
-#' data_subset(studies, gender_terms = c("subject", "variable"))
-#' # The same kind of search, written as in Scopus
-#' data_subset(papers, query = "TITLE-ABS-KEY(predict* AND (dropout OR grade)) AND NOT KEY(mooc)")
-#' data_subset(papers, query = "TITLE(dashboard) OR (retention AND PUBYEAR > 2020)")
 #' @seealso [gender_terms()] for the terms of gender and how to edit them;
 #'   [keyword_descriptives()]
 #'   for the keywords of the papers kept.

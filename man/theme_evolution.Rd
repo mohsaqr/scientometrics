@@ -275,8 +275,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   evolution <- theme_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)
   evolution
-  get_results(evolution, "periods")
-  get_results(evolution, "overlap")
   plot(evolution)
 }
 }

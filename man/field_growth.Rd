@@ -147,9 +147,6 @@ years.
 papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 grown <- field_growth(papers)
 grown
-get_results(grown, "fitted")
-# Without the last year, which may be incomplete.
-field_growth(papers, drop_last = TRUE)
 }
 \seealso{
 \code{\link[=field_production]{field_production()}} for the number of papers per year;

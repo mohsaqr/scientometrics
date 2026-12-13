@@ -127,8 +127,6 @@
 #' with_gender <- gender_infer(papers, method = NULL, known = settled)
 #' described <- gender_descriptives(with_gender, bootstrap = 200)
 #' described
-#' get_results(described, "led")
-#' get_results(described, "teams")
 #' @export
 gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 1000, conf_level = 0.95, seed = NULL,
                                 sep = ";", span = NULL, verbose = FALSE) {

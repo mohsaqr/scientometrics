@@ -204,7 +204,6 @@ papers <- data.frame(
 )
 # MOOCS is in two Finnish papers; LEARNING ANALYTICS in one Finnish and one Spanish.
 keyword_cooccurrence(papers, by = "countries")
-keyword_cooccurrence(papers, by = "countries", n = 1)
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for one field; \code{\link[=network_of]{network_of()}} for links within

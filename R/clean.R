@@ -628,17 +628,6 @@
 #' # Five written forms, three names: the accented and the plain Gasevic are one, and so
 #' # are Saqr and SAQR.
 #' author_clean(papers)
-#' author_clean(papers, include = "conservative")
-#' author_clean(papers, include = c("accents", "initials"))
-#'
-#' # The pairs left to decide go to a sheet. Answer yes or no in `merge`,
-#' # then apply the answers; a row left empty changes nothing.
-#' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- author_clean(papers, decisions = sheet)
-#' pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
-#' answered <- transform(pairs, merge = "yes")
-#' answered
-#' data_replace(cleaned, "authors", answered)
 #' @seealso [data_replace()] to apply the answers of the sheet;
 #'   [keyword_clean()], [institution_clean()] and [reference_clean()],
 #'   the other cleaners.
@@ -810,14 +799,6 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #' ))
 #' # Nine written forms, seven keywords: only capitals are set aside.
 #' keyword_clean(papers)
-#' keyword_clean(papers, include = c("plurals", "hyphens"))
-#' keyword_clean(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
-#' keyword_clean(papers, remove = "learning analytics")
-#'
-#' # The pairs left to decide, for a person to answer.
-#' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
-#' utils::read.csv(sheet)
 #' @seealso [data_replace()] to apply the answers of the sheet;
 #'   [review_suggest()] for pairs judged by a language model;
 #'   [keyword_extract()]; [author_clean()], [institution_clean()] and
@@ -964,12 +945,6 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' ))
 #' # The department is set aside, capitals and the leading "The" are one name.
 #' cleaned <- institution_clean(papers)
-#' data_long(cleaned, field = "institutions")
-#'
-#' # The typo in "Universty" is left for a person to decide.
-#' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- institution_clean(papers, decisions = sheet)
-#' utils::read.csv(sheet)
 #' @seealso [institution_list()] for what each address became;
 #'   [data_replace()] to apply the answers of the sheet;
 #'   [institution_merge()] for a sheet of checked names;
@@ -1106,15 +1081,6 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #' ))
 #' # Four spellings, three works: the two of Tedre differ only by capitals.
 #' reference_clean(papers)
-#'
-#' # By first author, year and title, the two of Saqr are one work too.
-#' cleaned <- reference_clean(papers, include = "title")
-#' data_long(cleaned, field = "references")
-#'
-#' # Or the pair is left for a person to decide.
-#' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- reference_clean(papers, decisions = sheet)
-#' utils::read.csv(sheet)
 #' @seealso [reference_list()] for the references with their counts;
 #'   [data_replace()] to apply the answers of the sheet; [author_clean()],
 #'   [keyword_clean()] and [institution_clean()], the other cleaners.

@@ -115,7 +115,6 @@ papers <- data_tidy(data.frame(
   doi = c("10.1/a", "10.1/b", "10.1/a")
 ))
 data_clean(papers)
-data_clean(papers, output = "report")
 }
 \seealso{
 \code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_clean]{keyword_clean()}}, \code{\link[=institution_clean]{institution_clean()}},

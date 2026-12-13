@@ -93,9 +93,6 @@ plot_marimekko(sources)
 # 50, 33 and 17 squares: the 17th square of 1/6 goes to the largest remainder.
 plot_waffle(sources)
 if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
-by_period <- source_descriptives(papers, every = 2)
-plot_bar(by_period)
-if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvial(by_period)
 }
 \seealso{
 \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}, the method these call;

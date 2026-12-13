@@ -200,11 +200,6 @@
 #'   cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5))
 #' )
 #' shares <- citation_percentiles(papers)
-#' get_results(shares, "units")
-#' get_results(shares, "sets")
-#' # Each paper cited 10 times holds 0.55 of a place in the top 10%.
-#' each_paper <- get_results(shares, "papers")
-#' subset(each_paper, citations > 0)
 #' @seealso [citation_normalised()] for citations over the mean of the
 #'   year; [get_results()] for the tables.
 #' @export

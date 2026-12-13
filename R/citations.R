@@ -468,7 +468,6 @@
 #' # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 #' production <- author_production(papers, n = 2, current_year = 2025)
 #' production
-#' get_results(production, "papers")
 #' @seealso [author_positions()] for the places of the authors on their
 #'   papers, [author_hindex()] for their h-index, [keyword_descriptives()] for the counts of
 #'   papers alone.
@@ -649,9 +648,6 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'   )
 #' )
 #' reference_ranking(papers)
-#' reference_ranking(papers, field = "author")
-#' reference_ranking(papers, field = "author", authors = "first")
-#' reference_ranking(papers, field = "source")
 #' @seealso [reference_list()] for every reference as written,
 #'   [reference_clean()] to make the spellings of a work one,
 #'   [reference_years()] for the cited works by year, [reference_match()]
@@ -978,8 +974,6 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 #' spectrum <- reference_years(papers)
 #' spectrum
-#' get_results(spectrum, "references")
-#' reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 #' @seealso [reference_ranking()] for the most cited works,
 #'   [reference_periods()] for the spectrum of each period of the
 #'   citing papers, [reference_list()] for every reference as written.
@@ -1471,9 +1465,6 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' # Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 #' links <- reference_match(papers)
 #' links
-#' get_results(links, "matching")
-#' # Without the DOI rule, paper 3's citation of paper 2 is lost.
-#' reference_match(papers, by = "title")
 #' @seealso [citation_local()] and [citation_historiograph()], built on these
 #'   links; [citation_disruption()]; [reference_clean()] to make the spellings
 #'   of a work one first.
@@ -1593,9 +1584,6 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' # Paper 1 is cited by papers 2 and 3 (LCS 2), paper 2 by paper 3 (LCS 1).
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   scores <- citation_local(papers)
-#'   print(scores)
-#'   authors <- get_results(scores, "authors")
-#'   print(authors)
 #' }
 #' @seealso [citation_historiograph()] for the citations among the most locally
 #'   cited papers, [reference_match()] for the links themselves,
@@ -1758,9 +1746,6 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' if (requireNamespace("bibnets", quietly = TRUE) &&
 #'     "outside" %in% names(formals(bibnets::historiograph))) {
 #'   history <- citation_historiograph(papers, n = 5)
-#'   print(history)
-#'   edges <- get_results(history, "edges")
-#'   print(edges)
 #' }
 #' @seealso [citation_local()] for the scores of every paper and author,
 #'   [reference_match()] for the links, [bibnets::historiograph()].

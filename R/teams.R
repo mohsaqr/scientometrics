@@ -102,7 +102,6 @@
 #'   TC = c(2, 4, 8, 3, 9, 0, 5, 4)
 #' )
 #' team_impact(papers, bootstrap = 200, seed = 1)
-#' team_impact(papers, min_solo = 3, bootstrap = 0)
 #' @export
 team_impact <- function(data, by = c("year", "journal"), sep = ";", span = NULL, min_solo = 1, bootstrap = 1000,
                         level = 0.95, seed = NULL) {

@@ -324,13 +324,6 @@
 #' )
 #' # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 #' cited <- reference_extract(papers, id = "id")
-#' get_results(cited, "references")
-#' # Under "text" they are two works.
-#' as_written <- reference_extract(papers, identity = "text")
-#' get_results(as_written, "references")
-#' # The table is read once and given to the other reference_ verbs.
-#' aged <- reference_age(cited)
-#' get_results(aged, "ages")
 #' @export
 reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep = ";", span = NULL, id = NULL) {
   identity <- .rf_identity(identity)
@@ -678,8 +671,6 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #' )
 #' # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 #' aged <- reference_age(papers, id = "id")
-#' get_results(aged, "ages")
-#' get_results(aged, "papers")
 #' @export
 reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c("work", "text"), sep = ";",
                           span = NULL, id = NULL, cited = NULL) {
@@ -815,7 +806,6 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
 #' # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
 #' turnover <- reference_turnover(papers)
-#' get_results(turnover, "turnover")
 #' @export
 reference_turnover <- function(data, window = NULL, n = 50, identity = c("work", "text"), sep = ";", span = NULL,
                                cited = NULL) {
@@ -1006,8 +996,6 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
 #' )
 #' # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 #' lasting <- reference_survival(papers)
-#' get_results(lasting, "cohorts")
-#' get_results(lasting, "survival")
 #' @export
 reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level = 0.95, identity = c("work", "text"),
                                sep = ";", span = NULL, cited = NULL) {
@@ -1239,8 +1227,6 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #' # Lee is cited once in 2002 and again from 2010: beauty 11, awakening in
 #' # 2009. Kim is cited from 2006 to 2009: beauty 3.
 #' paths <- reference_trajectories(papers, min_citations = 2)
-#' get_results(paths, "trajectories")
-#' get_results(paths, "counts")
 #' @export
 reference_trajectories <- function(data, n = 20, min_citations = 10, identity = c("work", "text"), sep = ";", span = NULL,
                                    cited = NULL) {
@@ -1378,7 +1364,6 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 #' # citations.
 #' concentrated <- reference_concentration(papers, share = 0.5)
-#' get_results(concentrated, "concentration")
 #' @export
 reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity = c("work", "text"), sep = ";",
                                     span = NULL, cited = NULL) {
@@ -1566,7 +1551,6 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
 #' )
 #' papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 #' bursts <- reference_bursts(papers, min_citations = 5)
-#' get_results(bursts, "bursts")
 #' @export
 reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10, identity = c("work", "text"),
                              sep = ";", span = NULL, cited = NULL) {
@@ -1710,9 +1694,6 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' )
 #' # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
 #' roots <- reference_periods(papers, width = 5, n = 1)
-#' get_results(roots, "peaks")
-#' periods <- get_results(roots, "periods")
-#' subset(periods, peak)
 #' @export
 reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identity = c("work", "text"),
                                       sep = ";", span = NULL, cited = NULL) {

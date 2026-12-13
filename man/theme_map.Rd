@@ -312,11 +312,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   themes <- theme_map(papers, min_freq = 1, per_thousand = FALSE)
   themes
-  get_results(themes, "words")
-  get_results(themes, "papers")
-  # The raw counts in place of the association strength.
-  counted <- theme_map(papers, min_freq = 1, per_thousand = FALSE, similarity = "none")
-  get_results(counted, "themes")
   plot(themes)
 }
 }

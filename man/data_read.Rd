@@ -311,15 +311,6 @@ ever holding the text of the references of the whole corpus.
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- data_read(records)
 papers
-data_read(records, drop = "references")
-data_read(records, keep = c("title", "year", "authors"))
-# The columns three quarters empty or more left out (13 of 55 here); title,
-# authors, abstract, year and doi stay however empty they are.
-data_read(records, drop_empty = 0.75)
-# Each file is kept in the folder once read; the second call reads no export.
-folder <- tempfile("read")
-data_read(records, cache = folder)
-data_read(records, cache = folder, drop = "references")
 }
 \seealso{
 \code{\link[=data_formats]{data_formats()}} for the formats read; \code{\link[=reference_read]{reference_read()}} for

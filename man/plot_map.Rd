@@ -95,7 +95,6 @@ papers <- data_tidy(data.frame(
 if (requireNamespace("maps", quietly = TRUE)) {
   plot_map(papers)
   plot_map(papers, measure = "percent")
-  if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
 }
 }
 \seealso{

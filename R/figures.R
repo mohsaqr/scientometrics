@@ -403,8 +403,6 @@
 #' ))
 #' pairs <- keyword_combinations(papers)
 #' pairs
-#' # Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
-#' keyword_combinations(papers, entries = 2)
 #' plot(pairs)
 #' @seealso [keyword_cooccurrence()] for two fields; [network_of()] and
 #'   [networks()] for pairs of entries; [keyword_descriptives()] for single
@@ -594,7 +592,6 @@
 #' if (requireNamespace("maps", quietly = TRUE)) {
 #'   plot_map(papers)
 #'   plot_map(papers, measure = "percent")
-#'   if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
 #' }
 #' @seealso [country_collaboration()] for the counts, [network_of()] for the links,
 #'   [plot_network()] for a network without a map.
@@ -717,10 +714,6 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   plot_network(papers, "keywords", similarity = "jaccard")
 #' }
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-#'   keywords <- networks(papers, network = "keywords")
-#'   plot_network(keywords, communities = TRUE)
-#'   plot_network(keywords, layout = "circle")
-#'   plot_network(data.frame(from = c("MOOC", "MOOC"), to = c("CHATBOT", "FEEDBACK")))
 #' }
 #' @seealso [networks()] to build and measure a network,
 #'   [network_of()] for the links alone, [plot_map()] for countries on a map.
@@ -851,9 +844,6 @@ plot_network <- function(data, network = c("authors", "keywords", "keywords_plus
 #' # 50, 33 and 17 squares: the 17th square of 1/6 goes to the largest remainder.
 #' plot_waffle(sources)
 #' if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
-#' by_period <- source_descriptives(papers, every = 2)
-#' plot_bar(by_period)
-#' if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvial(by_period)
 #' @seealso [plot.scientometrics_result()], the method these call;
 #'   [plot_map()] for countries on a world map; [keyword_descriptives()],
 #'   [keyword_descriptives()].
@@ -913,7 +903,6 @@ plot_waffle <- function(x, n = NULL, ...) .bb_plot_kind(x, "waffle", n = n, ...)
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
 #'   flows <- networks(papers, network = c("countries", "keywords", "sources"))
-#'   flows
 #'   plot_alluvial(flows)
 #' }
 #' @export
@@ -1138,8 +1127,6 @@ plot_alluvial <- function(x, n = NULL, ...) {
 #' topics <- keyword_trends(papers, n = 3)
 #' plot_bands(topics)
 #' plot_bands(topics, marks = "dots", colour = "year", size = 2)
-#' plot_bands(topics, background = "dark", thickness = 1, jitter = 0.5)
-#' plot_bands(topics, marks = "points")
 #' @seealso [keyword_trends()] for the counts and the tests drawn;
 #'   [plot.scientometrics_result()] for its other figures.
 #' @export

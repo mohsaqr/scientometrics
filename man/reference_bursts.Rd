@@ -150,7 +150,6 @@ cites <- ifelse(
 )
 papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 bursts <- reference_bursts(papers, min_citations = 5)
-get_results(bursts, "bursts")
 }
 \seealso{
 \code{\link[=reference_trajectories]{reference_trajectories()}} for the yearly citations of the most

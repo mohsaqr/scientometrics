@@ -89,13 +89,6 @@
 #' ))
 #' data_bibnets(records, database = "Web of Science")
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
-#'   wos_file <- system.file("extdata", "wos_sample.txt", package = "bibnets")
-#'   if (nzchar(wos_file)) {
-#'     exported <- bibnets::read_biblio(wos_file)
-#'     papers <- data_bibnets(exported)
-#'     first_three <- head(papers, n = 3)
-#'     print(first_three)
-#'   }
 #' }
 #' @seealso [data_read()] to read an export directly, [data_merge()] to
 #'   join several exports, [data_tidy()].
@@ -210,8 +203,6 @@ data_bibnets <- function(data, database = NULL) {
 #'                           doi = c("10.1/A", "10.1/c"), authors = c("A LEE", "C PARK")))
 #' stacked <- data_merge(scopus = scopus, wos = wos)
 #' stacked
-#' # The record of both databases is removed next, by a named rule.
-#' data_deduplicate(stacked)
 #' @seealso [data_deduplicate()], the next step; [data_bibnets()],
 #'   [data_read()].
 #' @export
@@ -593,13 +584,6 @@ data_merge <- function(...) {
 #' both <- data_merge(scopus = scopus, wos = wos)
 #' papers <- data_deduplicate(both, output = "data")
 #' papers
-#' deduplicated <- data_deduplicate(both)
-#' deduplicated
-#' get_results(deduplicated, "removed")
-#' data_deduplicate(both, prefer = "wos")
-#' # Similar titles are put in review, not removed.
-#' by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
-#' get_results(by_doi, "review")
 #' @seealso [data_duplicates()] for the pairs, [data_merge()] for the step
 #'   before, [data_completeness()].
 #' @export
@@ -868,8 +852,6 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #' # doi: "" and NA are missing, 2 of 4 papers (50%, Poor).
 #' complete <- data_completeness(papers)
 #' complete
-#' get_results(complete, "key_fields")
-#' data_completeness(papers, missing_values = character(0))
 #' plot(complete)
 #' @seealso [keyword_descriptives()] for the main information, [data_deduplicate()].
 #' @export

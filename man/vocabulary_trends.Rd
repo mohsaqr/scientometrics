@@ -303,9 +303,6 @@ papers <- data.frame(
 )
 status <- vocabulary_trends(papers, n = 8, leading = 3)
 status
-get_results(status, "keywords")
-stability <- get_results(status, "years", measure = "keyword_stability")
-stability
 }
 \seealso{
 \code{\link[=field_trends]{field_trends()}} for the field as a whole, \code{\link[=authorship_trends]{authorship_trends()}} for

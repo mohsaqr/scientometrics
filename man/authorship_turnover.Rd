@@ -118,7 +118,6 @@ papers <- data.frame(
   PY = c(2020, 2021, 2022, 2023, 2024)
 )
 authorship_turnover(papers)
-authorship_turnover(papers, window = 1)
 }
 \seealso{
 \code{\link[=authorship_joiners]{authorship_joiners()}} for the newcomers among the authorships and

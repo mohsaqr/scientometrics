@@ -91,9 +91,6 @@ papers <- data_tidy(data.frame(
 long <- data_long(papers, field = "authors")
 long
 data_wide(papers, long, field = "authors")
-# Edit in the long form, then return it: the second author of the first paper goes.
-first_authors <- subset(long, position == 1)
-data_wide(papers, first_authors, field = "authors")
 }
 \seealso{
 \code{\link[=data_tidy]{data_tidy()}}; \code{\link[=data_replace]{data_replace()}} to replace values by a table.

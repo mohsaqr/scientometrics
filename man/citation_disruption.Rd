@@ -212,8 +212,6 @@ papers <- data.frame(
   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 )
 result <- citation_disruption(papers, shared = 1)
-get_results(result, "disruption")
-get_results(result, "years")
 }
 \seealso{
 \code{\link[=paper_novelty]{paper_novelty()}} for unusual combinations of cited sources;

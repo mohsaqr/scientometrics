@@ -177,9 +177,6 @@ papers <- data.frame(
   TC = c(30, 10, 4, 12)
 )
 citation_normalised(papers)
-by_author <- citation_normalised(papers, by = "authors")
-get_results(by_author, "normalized_citations")
-get_results(by_author, "credit")
 }
 \seealso{
 \code{\link[=citation_percentiles]{citation_percentiles()}} for percentiles within reference sets;

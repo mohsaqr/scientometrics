@@ -135,12 +135,6 @@ checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERS
                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
                       merge = "yes")
 institution_merge(papers, decisions = checked)
-
-# The same merge, as OpenRefine writes it: `institution` edited,
-# `institution_backup` untouched.
-edited <- data.frame(institution = "UNIVERSITY OF TURKU",
-                     institution_backup = "TURKU UNIVERSITY")
-institution_merge(papers, decisions = edited, by = "edit")
 }
 \seealso{
 \code{\link[=institution_clean]{institution_clean()}} and \code{\link[=data_replace]{data_replace()}} for sheets with \code{from}

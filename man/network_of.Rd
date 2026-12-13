@@ -134,10 +134,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE)) {
   # SAQR M shares two papers with each of the others: a weight of 2.
   links <- network_of(papers, network = "authors")
-  print(links)
-  jaccard <- network_of(papers, network = "authors", counting = "fractional",
-                        similarity = "jaccard")
-  print(jaccard)
 }
 }
 \seealso{

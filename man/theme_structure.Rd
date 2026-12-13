@@ -268,11 +268,7 @@ papers <- data.frame(
 )
 map <- theme_structure(papers, method = "CA", clusters = 2)
 map
-get_results(map, "dimensions")
-get_results(map, "contributing")
 plot(map)
-plot(map, type = "dendrogram")
-theme_structure(papers, method = "MCA", clusters = 2)
 }
 \seealso{
 \code{\link[=theme_map]{theme_map()}} for themes from the keyword network,

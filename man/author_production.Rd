@@ -121,7 +121,6 @@ papers <- data.frame(
 # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 production <- author_production(papers, n = 2, current_year = 2025)
 production
-get_results(production, "papers")
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for the places of the authors on their

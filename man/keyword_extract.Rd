@@ -138,9 +138,6 @@ papers <- data_tidy(data.frame(
   year = 2021:2024
 ))
 keyword_extract(papers)
-# "analytics" is in two of the three texts: log(3 / 2) = 0.41.
-keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
-keyword_extract(papers, method = "ngrams", ngrams = 2, scores = TRUE)
 }
 \seealso{
 \code{\link[=keyword_clean]{keyword_clean()}} to clean the column; \code{\link[=keyword_descriptives]{keyword_descriptives()}} and

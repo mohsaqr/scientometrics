@@ -156,9 +156,6 @@ papers <- data.frame(
 )
 # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
 roots <- reference_periods(papers, width = 5, n = 1)
-get_results(roots, "peaks")
-periods <- get_results(roots, "periods")
-subset(periods, peak)
 }
 \seealso{
 \code{\link[=reference_years]{reference_years()}} for the spectrogram of the whole corpus,

@@ -183,15 +183,6 @@ papers <- data.frame(
 )
 report <- data_descriptives(papers, current_year = 2026)
 report
-summary(report)
-as.data.frame(report, table = "lotka")
-summary(report, "authors")
-keyword_descriptives(report)
-keyword_descriptives(report, n = 10)
-author_trends(report)
-field_growth(report)
-authors <- author_descriptives(report)
-plot(authors)
 }
 \seealso{
 \code{\link[=field_descriptives]{field_descriptives()}}, \code{\link[=field_production]{field_production()}}, \code{\link[=field_growth]{field_growth()}},

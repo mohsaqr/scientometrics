@@ -158,7 +158,6 @@ per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
 papers <- data.frame(year = rep(2005:2020, times = per_year))
 cycle <- field_lifecycle(papers)
 cycle
-get_results(cycle, "fit")
 plot(cycle)
 }
 \seealso{

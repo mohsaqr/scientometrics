@@ -147,12 +147,6 @@ papers <- data_tidy(data.frame(
 ))
 # The department is set aside, capitals and the leading "The" are one name.
 cleaned <- institution_clean(papers)
-data_long(cleaned, field = "institutions")
-
-# The typo in "Universty" is left for a person to decide.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- institution_clean(papers, decisions = sheet)
-utils::read.csv(sheet)
 }
 \seealso{
 \code{\link[=institution_list]{institution_list()}} for what each address became;

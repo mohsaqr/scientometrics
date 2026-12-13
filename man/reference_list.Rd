@@ -75,8 +75,6 @@ papers <- data_tidy(data.frame(
 # Two papers have references: Tedre is cited by both (100\%), Saqr by one.
 cited <- reference_list(papers)
 cited
-get_results(cited, "frequencies")
-reference_list(papers, n = 1)
 }
 \seealso{
 \code{\link[=reference_clean]{reference_clean()}} to give each work one form; \code{\link[=citation_ranking]{citation_ranking()}}.

@@ -142,14 +142,6 @@ papers <- data_tidy(data.frame(
 ))
 # Nine written forms, seven keywords: only capitals are set aside.
 keyword_clean(papers)
-keyword_clean(papers, include = c("plurals", "hyphens"))
-keyword_clean(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
-keyword_clean(papers, remove = "learning analytics")
-
-# The pairs left to decide, for a person to answer.
-sheet <- tempfile(fileext = ".csv")
-cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
-utils::read.csv(sheet)
 }
 \seealso{
 \code{\link[=data_replace]{data_replace()}} to apply the answers of the sheet;

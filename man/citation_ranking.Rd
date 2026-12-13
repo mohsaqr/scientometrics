@@ -120,7 +120,6 @@ papers <- data.frame(
   PY = c(2020, 2020, 2021, 2021)
 )
 citation_ranking(papers, current_year = 2026)
-citation_ranking(papers, n = 2, current_year = 2026)
 }
 \seealso{
 \code{\link[=citation_distribution]{citation_distribution()}} for the distribution of citations;

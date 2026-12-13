@@ -119,7 +119,6 @@ papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J;CHO M", "LEE A;KIM J", "KIM J", "LEE A;CHO M")
 )
 author_dominance(papers)
-author_dominance(papers, n = 1)
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for all positions on the byline;

@@ -125,11 +125,6 @@ works.
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 cited <- reference_read(records)
 cited
-aged <- reference_age(cited)
-aged
-# The papers without their references, and the references, of one folder.
-papers <- data_read(records, drop = "references")
-cited <- reference_read(records, id = "id", spellings = "one")
 }
 \seealso{
 \code{\link[=reference_extract]{reference_extract()}} for papers in memory; \code{\link[=data_read]{data_read()}} for

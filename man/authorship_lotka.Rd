@@ -167,7 +167,6 @@ papers <- data.frame(
 # KIM J wrote 4 papers, LEE A 2, and PARK S, CHO M and RAO P 1 each.
 law <- authorship_lotka(papers)
 law
-get_results(law, "fit")
 }
 \seealso{
 \code{\link[=keyword_distribution]{keyword_distribution()}} for the distribution of papers per author;

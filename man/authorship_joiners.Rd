@@ -137,7 +137,6 @@ papers <- data.frame(
   PY = c(2020, 2021, 2021, 2022)
 )
 authorship_joiners(papers)
-authorship_joiners(papers, burn_in = 0, repeat_links = TRUE)
 }
 \seealso{
 \code{\link[=authorship_turnover]{authorship_turnover()}} for the four classes of authors,

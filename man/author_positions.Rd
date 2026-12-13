@@ -162,8 +162,6 @@ papers <- data.frame(
   PY = c(2020, 2021, 2021, 2022)
 )
 author_positions(papers)
-author_positions(papers, counting = "fractional")
-author_positions(papers, counting = "harmonic_parabolic", n = 2)
 }
 \seealso{
 \code{\link[=authorship_order]{authorship_order()}} to check the bylines for alphabetical order

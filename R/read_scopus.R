@@ -358,16 +358,6 @@
 #'                            "email: m@example.org"), NA)
 #' ))
 #' country_extract(papers)
-#' country_extract(papers, corresponding = FALSE)
-#' # A name the list does not hold is accepted when it is given.
-#' address <- data.frame(addresses = "Station, Ross Island, Antarctica")
-#' station <- data_tidy(address)
-#' country_extract(station, known = "Antarctica")
-#' # Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.
-#' stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
-#'                                country = "Finland; Sweden", country_source = "authors"))
-#' country_extract(stated)
-#' country_extract(stated, replace = TRUE)
 #' @seealso [data_read()]; [keyword_descriptives()] and [country_collaboration()], which count
 #'   the countries; [data_clean()], which runs this step.
 #' @export

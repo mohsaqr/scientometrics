@@ -2134,8 +2134,6 @@ summary.scientometrics_result <- function(object, ...) {
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B")
 #' )
 #' source_concentration(papers)
-#' source_concentration(papers, share = c(0.5, 1))
-#' source_concentration(papers, boot = 50, seed = 1)
 #' @seealso [keyword_descriptives()] for the counts; [keyword_thresholds()] and
 #'   [keyword_distribution()] for the distribution of the counts.
 #' @name keyword_concentration
@@ -2412,7 +2410,6 @@ summary.scientometrics_result <- function(object, ...) {
 #'   AU = c("KIM J;LEE A", "KIM J;CHO M", "LEE A;KIM J", "KIM J", "LEE A;CHO M")
 #' )
 #' author_dominance(papers)
-#' author_dominance(papers, n = 1)
 #' @seealso [author_positions()] for all positions on the byline;
 #'   [authorship_collaboration()] for the number of authors per paper.
 #' @export
@@ -2564,7 +2561,6 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' field_production(papers)
 #' topics <- keyword_trends(papers, n = 3)
 #' topics
-#' get_results(topics, analysis = "tests")
 #' @seealso [keyword_descriptives()] for the counts over all years;
 #'   [field_trends()] for the indicators of a whole field.
 #' @name keyword_trends
@@ -2721,7 +2717,6 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #'   PY = c(2020, 2020, 2021, 2021)
 #' )
 #' citation_ranking(papers, current_year = 2026)
-#' citation_ranking(papers, n = 2, current_year = 2026)
 #' @seealso [citation_distribution()] for the distribution of citations;
 #'   [citation_percentiles()] for percentiles within years; [author_hindex()] for
 #'   authors and sources.
@@ -3304,7 +3299,6 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' # KIM J has 3 papers, LEE A 2, PARK S and CHO M 1 each.
 #' spread <- author_distribution(papers)
 #' spread
-#' get_results(spread, "summary")
 #' citation_distribution(papers)
 #' @seealso [keyword_descriptives()] for the entries; [authorship_lotka()] for
 #'   Lotka's law; [keyword_concentration()] for the inequality of the
@@ -3645,7 +3639,6 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' # KIM J wrote 4 papers, LEE A 2, and PARK S, CHO M and RAO P 1 each.
 #' law <- authorship_lotka(papers)
 #' law
-#' get_results(law, "fit")
 #' @seealso [keyword_distribution()] for the distribution of papers per author;
 #'   [source_bradford()] for the distribution of papers over sources.
 #' @export
@@ -3793,7 +3786,6 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, bo
 #' # 12 papers: JOURNAL A holds 6, past a third, so it alone is the core.
 #' core <- source_bradford(papers)
 #' core
-#' get_results(core, "zones")
 #' @seealso [source_descriptives()] for the ranking of the sources;
 #'   [source_concentration()] for measures of concentration;
 #'   [authorship_lotka()] for the distribution of papers over authors.
@@ -3956,8 +3948,6 @@ source_bradford <- function(data, n = 20, span = NULL) {
 #' # KIM J: papers cited 10, 5 and 3 times, so h = 3; first paper in 2020.
 #' author_hindex(papers, current_year = 2026)
 #' source_hindex(papers, current_year = 2026)
-#' # The indices of each author on the papers they wrote as first author.
-#' author_hindex(papers, position = "first", current_year = 2026)
 #' @seealso [citation_ranking()] for the most cited papers;
 #'   [author_positions()] for the positions on the byline; [authorship_order()]
 #'   for the order of names.
@@ -4323,9 +4313,6 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 #' grown <- field_growth(papers)
 #' grown
-#' get_results(grown, "fitted")
-#' # Without the last year, which may be incomplete.
-#' field_growth(papers, drop_last = TRUE)
 #' @seealso [field_production()] for the number of papers per year;
 #'   [field_lifecycle()] for a logistic model of growth; [field_trends()] for tests
 #'   of trend.
@@ -4495,15 +4482,6 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' )
 #' report <- data_descriptives(papers, current_year = 2026)
 #' report
-#' summary(report)
-#' as.data.frame(report, table = "lotka")
-#' summary(report, "authors")
-#' keyword_descriptives(report)
-#' keyword_descriptives(report, n = 10)
-#' author_trends(report)
-#' field_growth(report)
-#' authors <- author_descriptives(report)
-#' plot(authors)
 #' @seealso [field_descriptives()], [field_production()], [field_growth()],
 #'   [authorship_collaboration()], [citation_ranking()],
 #'   [citation_distribution()], [country_collaboration()], [authorship_lotka()],
@@ -4968,8 +4946,6 @@ plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, comb
 #' )
 #' top <- source_descriptives(papers)
 #' plot_save(top, tempfile(fileext = ".pdf"))
-#' rising <- source_trends(papers, n = 2)
-#' plot_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
 #' plot_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
 #' @seealso [data_descriptives()] for every figure of a corpus,
 #'   [plot.scientometrics_result()] for the figures on screen,

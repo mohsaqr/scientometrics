@@ -219,7 +219,6 @@ papers <- data.frame(
 homophily <- gender_homophily(papers, within = NULL, permutations = 200,
                               bootstrap = 200, interval_shuffles = 20)
 homophily
-get_results(homophily, "strata")
 }
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_authorship]{gender_authorship()}} for the

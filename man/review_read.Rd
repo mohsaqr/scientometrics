@@ -79,9 +79,6 @@ answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 report <- review_read(sheet)
 report
-summary(report)
-as.data.frame(report, table = "replace")
-keyword_clean(papers, replace = report)
 }
 \seealso{
 \code{\link[=review_write]{review_write()}} for the sheet; \code{\link[=keyword_clean]{keyword_clean()}} to apply it.

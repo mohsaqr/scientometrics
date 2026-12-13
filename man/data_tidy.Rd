@@ -94,7 +94,6 @@ M <- data.frame(
 )
 papers <- data_tidy(M)
 papers
-author_descriptives(papers)
 data_bibliometrix(papers)
 }
 \seealso{

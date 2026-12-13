@@ -162,11 +162,6 @@ papers <- data.frame(
   )
 )
 x <- paper_novelty(papers)
-# P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-get_results(x, "novelty")
-get_results(x, "years")
-median_pair <- paper_novelty(papers, percentile = 0.5)
-get_results(median_pair, "novelty")
 }
 \seealso{
 \code{\link[=citation_disruption]{citation_disruption()}} for the disruption index;

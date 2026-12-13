@@ -287,11 +287,6 @@ papers <- data.frame(
 )
 status <- field_trends(papers)
 status
-get_results(status, "status")
-# One indicator year by year: the mean number of authors per paper.
-team_size <- get_results(status, "years", measure = "collaborative_index")
-team_size
-get_results(status, "shares")
 }
 \seealso{
 \code{\link[=vocabulary_trends]{vocabulary_trends()}} and \code{\link[=authorship_trends]{authorship_trends()}} for the keywords and

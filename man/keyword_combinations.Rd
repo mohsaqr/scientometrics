@@ -154,8 +154,6 @@ papers <- data_tidy(data.frame(
 ))
 pairs <- keyword_combinations(papers)
 pairs
-# Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
-keyword_combinations(papers, entries = 2)
 plot(pairs)
 }
 \seealso{

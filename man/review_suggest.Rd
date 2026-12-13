@@ -124,9 +124,6 @@ merges <- review_suggest(papers, meaning = FALSE)
 # By spelling, word order, word ending and acronym; `meaning = TRUE` adds
 # the sbert model, once downloaded.
 merges
-as.data.frame(merges)
-as.data.frame(merges, table = "evidence")
-summary(merges)
 }
 \seealso{
 \code{\link[=review_ai]{review_ai()}} to have a language model judge the pairs;

@@ -157,7 +157,6 @@ papers <- data.frame(
   TC = c(2, 4, 8, 3, 9, 0, 5, 4)
 )
 team_impact(papers, bootstrap = 200, seed = 1)
-team_impact(papers, min_solo = 3, bootstrap = 0)
 }
 \seealso{
 \code{\link[=authorship_collaboration]{authorship_collaboration()}} for the team sizes without citations,

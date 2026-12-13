@@ -46,7 +46,6 @@ papers" where the years would be.
 \examples{
 papers <- data_tidy(data.frame(journal = c("A", "B", "A", "A"), year = c(2024, 2025, 2026, NA)))
 data_filter(papers, exclude = 2026)
-data_filter(papers, include = 2024:2025)
 }
 \seealso{
 \code{\link[=data_read]{data_read()}}, \code{\link[=data_descriptives]{data_descriptives()}}; \code{\link[=subset]{subset()}} for any other rule.

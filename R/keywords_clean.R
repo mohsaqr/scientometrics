@@ -1174,16 +1174,6 @@
 #'                       name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"),
 #'                       merge = c("yes", "no"))
 #' keyword_merge(papers, decisions = checked)
-#'
-#' # The same merge, as OpenRefine writes it: `keyword` edited,
-#' # `keyword_backup` untouched.
-#' edited <- data.frame(keyword = "NATURAL LANGUAGE PROCESSING", keyword_backup = "NLP")
-#' keyword_merge(papers, decisions = edited, by = "edit")
-#'
-#' # The answers of two reviewers: the first column with an answer decides.
-#' reviewed <- transform(checked, merge_KB = merge, merge_LLM = "no", merge = NULL)
-#' keyword_merge(papers, decisions = reviewed, merge_column = "merge_KB")
-#' keyword_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
 #' @seealso [keyword_clean()] and [data_replace()] for sheets with `from` and
 #'   `to`; [institution_merge()], its counterpart for institutions.
 #' @export

@@ -146,9 +146,6 @@ papers <- data.frame(
 # Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 links <- reference_match(papers)
 links
-get_results(links, "matching")
-# Without the DOI rule, paper 3's citation of paper 2 is lost.
-reference_match(papers, by = "title")
 }
 \seealso{
 \code{\link[=citation_local]{citation_local()}} and \code{\link[=citation_historiograph]{citation_historiograph()}}, built on these

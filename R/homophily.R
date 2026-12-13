@@ -289,7 +289,6 @@
 #' homophily <- gender_homophily(papers, within = NULL, permutations = 200,
 #'                               bootstrap = 200, interval_shuffles = 20)
 #' homophily
-#' get_results(homophily, "strata")
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = NULL,
                              sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none",

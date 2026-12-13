@@ -276,12 +276,6 @@ papers <- data.frame(
 )
 status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 status
-get_results(status, "authors")
-get_results(status, "cohorts")
-detailed <- authorship_trends(papers, n = 5, period = 3, window = 2, detailed = TRUE)
-# Two sections the detailed indicators fill.
-added <- get_results(detailed, "status", measure = c("freshness", "network"))
-added
 }
 \seealso{
 \code{\link[=field_trends]{field_trends()}} and \code{\link[=vocabulary_trends]{vocabulary_trends()}} for the field and its

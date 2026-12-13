@@ -585,9 +585,6 @@
 #' )
 #' status <- vocabulary_trends(papers, n = 8, leading = 3)
 #' status
-#' get_results(status, "keywords")
-#' stability <- get_results(status, "years", measure = "keyword_stability")
-#' stability
 #' @export
 vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_level = 0.95,
                            adjust = "none", leading = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,

@@ -164,8 +164,6 @@ papers <- data.frame(
 )
 # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 aged <- reference_age(papers, id = "id")
-get_results(aged, "ages")
-get_results(aged, "papers")
 }
 \seealso{
 \code{\link[=reference_extract]{reference_extract()}} to read the references once,

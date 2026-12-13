@@ -391,8 +391,6 @@
 #' )
 #' moved <- author_mobility(papers)
 #' moved
-#' get_results(moved, analysis = "flows")
-#' get_results(moved, analysis = "places")
 #' @seealso [country_extract()] for the country of each author;
 #'   [country_collaboration()] for papers written across countries;
 #'   [authorship_survival()] for how long authors stay in a field.

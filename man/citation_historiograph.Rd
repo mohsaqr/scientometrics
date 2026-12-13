@@ -194,9 +194,6 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) &&
     "outside" \%in\% names(formals(bibnets::historiograph))) {
   history <- citation_historiograph(papers, n = 5)
-  print(history)
-  edges <- get_results(history, "edges")
-  print(edges)
 }
 }
 \seealso{

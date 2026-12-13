@@ -124,8 +124,6 @@ papers <- data.frame(
 )
 fields <- three_fields(papers)
 fields
-get_results(fields, "entries")
-three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 }
 \seealso{
 \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} and \code{\link[=keyword_descriptives]{keyword_descriptives()}}, which count the links and

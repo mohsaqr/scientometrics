@@ -692,11 +692,6 @@
 #' )
 #' status <- field_trends(papers)
 #' status
-#' get_results(status, "status")
-#' # One indicator year by year: the mean number of authors per paper.
-#' team_size <- get_results(status, "years", measure = "collaborative_index")
-#' team_size
-#' get_results(status, "shares")
 #' @export
 field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
                          min_papers = 1, sample_papers = NULL, sep = ";", cited = NULL) {

@@ -955,12 +955,6 @@
 #'                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
 #'                       merge = "yes")
 #' institution_merge(papers, decisions = checked)
-#'
-#' # The same merge, as OpenRefine writes it: `institution` edited,
-#' # `institution_backup` untouched.
-#' edited <- data.frame(institution = "UNIVERSITY OF TURKU",
-#'                      institution_backup = "TURKU UNIVERSITY")
-#' institution_merge(papers, decisions = edited, by = "edit")
 #' @seealso [institution_clean()] and [data_replace()] for sheets with `from`
 #'   and `to`; [keyword_merge()], its counterpart for keywords.
 #' @export
@@ -1024,8 +1018,6 @@ institution_merge <- .bb_tidy_verb(.institutions_merge)
 #'   "Queen's University, Belfast, United Kingdom")))
 #' found <- institution_list(papers)
 #' found
-#' # The addresses that give no institution, and why.
-#' subset(found, !kept)
 #' @seealso [institution_clean()], which takes the institutions;
 #'   [country_extract()] for the countries of the addresses.
 #' @export

@@ -92,8 +92,6 @@
 #' )
 #' fields <- three_fields(papers)
 #' fields
-#' get_results(fields, "entries")
-#' three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 #' @seealso [keyword_cooccurrence()] and [keyword_descriptives()], which count the links and
 #'   the entries; [network_coupling()]; [get_results()].
 #' @export
@@ -413,9 +411,6 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   map <- network_coupling(papers, minfreq = 0)
 #'   map
-#'   get_results(map, "documents")
-#'   get_results(map, "stability")
-#'   network_coupling(papers, analysis = "sources", minfreq = 0)
 #' }
 #' @seealso [three_fields()]; [network_of()] for the coupling network
 #'   itself; [reference_clean()] to merge the variants of a reference

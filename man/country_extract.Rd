@@ -136,16 +136,6 @@ papers <- data_tidy(data.frame(
                            "email: m@example.org"), NA)
 ))
 country_extract(papers)
-country_extract(papers, corresponding = FALSE)
-# A name the list does not hold is accepted when it is given.
-address <- data.frame(addresses = "Station, Ross Island, Antarctica")
-station <- data_tidy(address)
-country_extract(station, known = "Antarctica")
-# Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.
-stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
-                               country = "Finland; Sweden", country_source = "authors"))
-country_extract(stated)
-country_extract(stated, replace = TRUE)
 }
 \seealso{
 \code{\link[=data_read]{data_read()}}; \code{\link[=keyword_descriptives]{keyword_descriptives()}} and \code{\link[=country_collaboration]{country_collaboration()}}, which count

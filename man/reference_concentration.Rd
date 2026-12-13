@@ -127,7 +127,6 @@ papers <- data.frame(
 # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 # citations.
 concentrated <- reference_concentration(papers, share = 0.5)
-get_results(concentrated, "concentration")
 }
 \seealso{
 \code{\link[=keyword_concentration]{keyword_concentration()}} for the same measures of any count,

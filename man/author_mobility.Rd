@@ -169,8 +169,6 @@ papers <- data.frame(
 )
 moved <- author_mobility(papers)
 moved
-get_results(moved, analysis = "flows")
-get_results(moved, analysis = "places")
 }
 \seealso{
 \code{\link[=country_extract]{country_extract()}} for the country of each author;

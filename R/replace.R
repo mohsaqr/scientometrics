@@ -144,10 +144,6 @@
 #' ))
 #' data_replace(papers, "authors",
 #'                data.frame(from = "Gasevic, Dragan", to = "Ga\u0161evi\u0107, Dragan"))
-#' # A review sheet: only the rows answered yes are applied.
-#' sheet <- data.frame(from = c("Gasevic, Dragan", "Saqr, Mohammed"),
-#'                     to = c("Ga\u0161evi\u0107, Dragan", "Saqr, M."), merge = c("yes", "no"))
-#' data_replace(papers, "authors", sheet)
 #' @seealso [author_clean()], [keyword_clean()], [institution_clean()] and
 #'   [reference_clean()], which write review sheets; [data_long()] to edit a
 #'   field by hand.

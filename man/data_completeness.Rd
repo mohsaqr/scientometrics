@@ -93,8 +93,6 @@ papers <- data_tidy(data.frame(
 # doi: "" and NA are missing, 2 of 4 papers (50\%, Poor).
 complete <- data_completeness(papers)
 complete
-get_results(complete, "key_fields")
-data_completeness(papers, missing_values = character(0))
 plot(complete)
 }
 \seealso{

@@ -92,10 +92,6 @@
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   # SAQR M shares two papers with each of the others: a weight of 2.
 #'   links <- network_of(papers, network = "authors")
-#'   print(links)
-#'   jaccard <- network_of(papers, network = "authors", counting = "fractional",
-#'                         similarity = "jaccard")
-#'   print(jaccard)
 #' }
 #' @seealso [plot_network()] and [plot_map()] to draw the network; [networks()] to
 #'   analyse networks; [keyword_cooccurrence()] for the association between two
@@ -202,7 +198,6 @@ network_of <- function(data,
 #' )
 #' # MOOCS is in two Finnish papers; LEARNING ANALYTICS in one Finnish and one Spanish.
 #' keyword_cooccurrence(papers, by = "countries")
-#' keyword_cooccurrence(papers, by = "countries", n = 1)
 #' @seealso [keyword_descriptives()] for one field; [network_of()] for links within
 #'   one field; [keyword_combinations()] for combinations of entries of one field.
 #' @name keyword_cooccurrence

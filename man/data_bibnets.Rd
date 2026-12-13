@@ -93,13 +93,6 @@ records <- list2DF(list(
 ))
 data_bibnets(records, database = "Web of Science")
 if (requireNamespace("bibnets", quietly = TRUE)) {
-  wos_file <- system.file("extdata", "wos_sample.txt", package = "bibnets")
-  if (nzchar(wos_file)) {
-    exported <- bibnets::read_biblio(wos_file)
-    papers <- data_bibnets(exported)
-    first_three <- head(papers, n = 3)
-    print(first_three)
-  }
 }
 }
 \seealso{

@@ -209,7 +209,6 @@ papers <- data.frame(
 # KIM J has 3 papers, LEE A 2, PARK S and CHO M 1 each.
 spread <- author_distribution(papers)
 spread
-get_results(spread, "summary")
 citation_distribution(papers)
 }
 \seealso{
