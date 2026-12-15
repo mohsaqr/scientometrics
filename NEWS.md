@@ -1,3 +1,21 @@
+# scientometrics 0.8.2
+
+* `get_results()` now defaults to `type = "main"`. A single analysis
+  returns its main data frame. Use `type = "all"` for the previous
+  output or `type = "detailed"` for supplementary tables only.
+* Field, authorship and vocabulary trends now return a seven-column
+  summary by default. Use `get_results(x, table = "status")` for the
+  full statistics.
+* Use `burn_in` to reserve early years for historical comparisons. Supply
+  a number of years, a fraction, a percentage such as `"10%"`, or `"mid"`.
+* `field_patterns()` identifies recurring movements and possible changes
+  of regime. New field analyses cover growth periods, sensitivity, shares,
+  workforce, cohesion, uptake, integration and exchange.
+* Use `combined = FALSE` to separate plots or split tables by section.
+* The new Field trends vignette demonstrates trend estimation and sensitivity
+  to the reporting window. Three companion vignettes and the anonymised
+  `learning_analytics` dataset are included.
+
 # scientometrics 0.8.1
 
 First release on CRAN.
