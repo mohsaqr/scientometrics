@@ -1,0 +1,377 @@
+---
+title: "How did learning analytics grow?"
+output:
+  rmarkdown::html_vignette:
+    css: vignette.css
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{How did learning analytics grow?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4,
+                      dpi = 100, fig.retina = 1.5, message = FALSE, fig.align = "center")
+options(digits = 4, width = 90, scipen = 5)
+```
+
+<style>
+table {display: block; max-width: 100%; overflow-x: auto;}
+th {white-space: normal; overflow-wrap: normal;}
+@media (max-width: 720px) {
+  th, td {padding: 0.45em;}
+}
+</style>
+
+Learning analytics grew from 28 publications in 2011 to 1,300 in 2025 in this collection.
+Did its growth rate hold steady? Did reference lists grow longer because researchers
+cited more works, or because journals published a larger share of the literature?
+How often did a new paper receive attention from the community?
+
+The examples run offline using the Learning Analytics data included in the package.
+
+```{r data}
+library(scientometrics)
+la <- learning_analytics
+```
+
+The dataset contains 9,766 publications from a deduplicated Scopus export of
+30 November 2026. We end in 2025 to avoid the partial export year and future records.
+There is just one paper in 2010. The sample reflects search and indexing decisions.
+
+The dataset uses codes in place of author and paper identifiers. The `in_title`
+flag records whether the title contains "learning analytics", ignoring case.
+Each `references_raw` list contains distinct cited works. A P code points to a paper
+in the collection. An R code represents a work that could not be linked to a local
+paper. Some may be missed matches. A blank list means that no links were recovered.
+
+## How much does the start year matter?
+
+Going from one paper in 2010 to 28 in 2011 gives a **2,700%** increase in a
+single year. This one observation dominates the arithmetic mean of annual
+percentage changes. The fitted rate from `field_growth()` uses all annual
+counts in a quasi-Poisson regression. It too depends on the years included.
+
+Use `burn_in` to set aside an initial period. A value of `5` or `"5 years"`
+omits five years. `"10%"` and `0.10` both omit the first tenth, rounded up
+to two of the 16 years here. `"mid"` omits the first half, rounding up
+when the number of years is odd. The default `0` keeps the full series.
+
+```{r start-year}
+rates <- field_sensitivity(la)
+rates
+```
+
+The rates are percentages. CAGR uses only the first and last positive counts.
+The fitted rate falls from 16.35% over the full history to 8.20% in the
+second half. These estimates answer different questions. For the history
+of a field, keep the early expansion visible. To study a later phase,
+choose the start from evidence about coverage or the field's development
+and report how sensitive the result is to that choice.
+
+```{r window}
+growth <- field_periods(la, min_years = 4, validation = 6, burn_in = "10%")
+window_info <- get_results(growth, table = "burn_in")
+window_info
+```
+
+Use `span` and `drop` first to define the available data. The burn-in then
+counts calendar years, including years with no papers and skipping years
+explicitly dropped. The same argument works in `field()` and all trend and timing analyses.
+
+## When did the pace of growth change?
+
+Following the idea of [piecewise growth in science](https://doi.org/10.1057/s41599-021-00903-w),
+`field_periods()` allows a change of slope. The two fitted lines meet at the
+change year on the log scale. Here we use the 10% burn-in to examine what
+happened after the two smallest opening years.
+
+```{r growth}
+periods <- get_results(growth, table = "periods")
+periods
+```
+
+```{r growth-plot, fig.alt="Annual paper counts rise rapidly from 2012 to 2016 and more slowly thereafter."}
+plot(growth)
+```
+
+The fitted annual rate fell from 49.32% to 8.60%. The model chose 2016,
+the earliest boundary allowed by the requirement of four years in each
+period. The change year begins the second period. Using the full series places the boundary in 2015 and gives rates of
+86.54% and 9.48%. The evidence for a slowdown is stronger than the evidence
+for its exact date.
+
+```{r validation}
+selection <- get_results(growth, table = "selection")
+selection
+```
+
+MAE is the mean absolute error in papers. Each training period chooses its own
+change year. The six predictions here share much of their training data.
+The function retains a single rate if there are fewer than three comparable
+predictions or if adding a change fails to improve the MAE.
+
+```{r boundaries}
+later <- field_periods(la, min_years = 4, validation = 6, burn_in = 5)
+validation <- get_results(later, table = "selection")
+validation
+```
+
+A five-year burn-in leaves three comparable predictions. The single rate
+has the lower mean absolute error (81.90 versus 95.74 papers). With `"mid"`
+there are no validation years, so one rate is reported by necessity.
+For a date chosen from independent evidence, set `change` explicitly.
+The function reports exploratory slopes without post-selection confidence intervals.
+
+## Did the field name become more common?
+
+[Singh and colleagues](https://doi.org/10.1371/journal.pone.0270131) tracked a field's
+share of a larger literature. Our export contains no counts for all education
+research. We can use a narrower question with a known denominator. What fraction
+of papers in this collection name learning analytics in their titles?
+
+```{r share, fig.alt="The title phrase accounts for a smaller fraction of the collection in 2025 than in 2024."}
+named <- subset(la, in_title)
+share <- field_share(named, parent = la, span = c(2012, 2025))
+plot(share)
+```
+
+```{r share-table}
+recent_share <- get_results(share, table = "share", span = c(2023, 2025))
+recent_share
+```
+
+The title count fell from 377 to 300 in the final year while total output grew.
+Check the retrieval criteria and the composition of the latest year before
+interpreting this as a change in terminology. To study growth relative to all
+education research, supply a parent table of `year` and `papers` covering the
+same database, publication types and dates. Verify that every focal paper
+belongs to that parent.
+
+## Did the balance between publication types change?
+
+A five-year burn-in shifts the first year to 2015. `type_trends()` calculates
+each publication type's annual share and estimates its change in percentage
+points per year. We use the same reporting period for every publication type.
+
+```{r publication-trends}
+types <- type_trends(la, burn_in = 5)
+changes <- get_results(types, table = "tests",
+                       columns = c("name", "first_percent", "last_percent", "slope", "trend"))
+changes
+```
+
+Conference papers declined from 65.45% to 48.23% of papers. Their estimated
+share fell by 2.53 percentage points per year. This shift in the mix of papers
+could itself affect the average length of a reference list.
+
+```{r publication-timing}
+timing <- type_timing(la, burn_in = 5)
+dates <- get_results(timing, table = "trend_topics")
+dates
+```
+
+Half of the conference papers in this period appeared by 2021. The median
+publication year for articles and book chapters was 2022.
+
+## Why did reference lists grow longer?
+
+We split the series into two eight-year periods. We exclude 56 records with no
+usable links because we cannot tell whether their original lists were empty.
+
+```{r decomposition}
+recorded <- subset(la, reference_count > 0)
+change <- field_decomposition(recorded, column = "reference_count", split = 2017, by = "type")
+components <- get_results(change, table = "decomposition")
+components
+```
+
+[Kitagawa's decomposition](https://doi.org/10.1080/01621459.1955.10501299) weights
+changes in group means by their average shares and changes in shares by the average
+group means. When a group occurs in only one period, its contribution appears
+separately. Here, all three types appear in both periods.
+
+```{r decomposition-plot, fig.height = 3, fig.alt="The change within publication types is larger than the contribution of the changing mix."}
+plot(change)
+```
+
+```{r groups}
+groups <- get_results(change, table = "groups",
+                      columns = c("group", "weight_before", "weight_after", "mean_before", "mean_after"))
+groups
+```
+
+Conference papers went from 69% to 50% of papers with references. They had
+shorter lists than articles in both periods. Of the increase of 12.02 recorded
+works per paper, **4.91 came from the shift in publication types** and 7.12
+from changes within types. These contributions add up before rounding.
+Incomplete indexing can affect both.
+
+## Who contributed to the growth?
+
+```{r workforce, fig.alt="Distinct recorded author IDs per year rise to more than four thousand in 2025."}
+workforce <- field_workforce(la)
+plot(workforce)
+```
+
+```{r workforce-table}
+activity <- get_results(workforce, table = "workforce", span = c(2022, 2025),
+                        columns = c("year", "eligible", "authors", "links_per_author", "team_size"))
+activity
+```
+
+Multiply active author IDs by papers per ID and divide by IDs per paper.
+The result is the number of papers with author identifiers. The `changes`
+table expresses these three contributions as differences of natural logarithms.
+Between 2024 and 2025 active IDs rose while papers per ID fell. An author may
+have other work outside this collection, and a person can have multiple IDs.
+These figures describe participation in the sample.
+
+## Do papers cite the same works?
+
+[Bibliographic coupling](https://doi.org/10.1002/asi.5090140103) connects papers that
+share references. `field_cohesion()` averages cosine similarity over **every pair**
+of papers from the same year with recorded lists. Pairs with no common reference
+contribute zero. Any two identical lists score one.
+
+```{r cohesion, fig.alt="Mean within-year cosine similarity declines in recent years."}
+shared <- field_cohesion(la)
+plot(shared)
+```
+
+```{r leading}
+leading <- get_results(shared, table = "cohesion", span = c(2022, 2025))
+leading
+```
+
+The leading work changes across years. The remainder holds list lengths fixed
+and removes the leading work's contribution from the mean. It also falls in
+recent years. Changes in list length and reference matching can affect cosine
+similarity. A low value alone cannot show that the community is fragmented.
+The sole 2010 paper has no possible pair.
+
+## How many papers receive local attention?
+
+`field_uptake()` counts distinct citing papers in the three calendar years
+**after** each paper appears. A paper with no incoming citations remains in
+the denominator even if it has no reference list of its own.
+
+```{r uptake, fig.alt="The proportion cited in the next three years is shown only for cohorts with follow-up through 2025."}
+uptake <- field_uptake(la, window = 3)
+plot(uptake)
+```
+
+```{r uptake-table}
+cohorts <- get_results(uptake, table = "uptake", span = c(2019, 2025),
+                       columns = c("year", "papers", "reached", "percent_reached", "citing_pool"))
+cohorts
+```
+
+Of 942 papers in 2022, 475 received at least one local citation in 2023–2025.
+For later cohorts, blank estimates indicate incomplete follow-up. Equal time
+windows still allow different numbers of potential citers. The graph covers
+only citations observable in this collection.
+
+## Can new papers enter the most cited group?
+
+Inspired by [Chu and Evans](https://doi.org/10.1073/pnas.2021636118), we rank
+all earlier papers by citations received in each calendar year. How many papers
+in each cohort reached the top 1% at least once within three years?
+
+```{r canon, fig.alt="Cohort percentages entering the annual top one percent within three years."}
+canon <- field_canon(la, share = 0.01, window = 3, burn_in = "mid")
+plot(canon)
+```
+
+```{r cutoffs}
+cutoffs <- get_results(canon, table = "cutoffs", span = c(2023, 2025))
+cutoffs
+```
+
+Twelve papers from the 2022 cohort entered that group. The annual threshold
+includes all positive ties. A paper needs at least one citation to qualify.
+Small early pools make the threshold particularly sensitive to ties. Keeping
+the full history allows older papers to compete for places in later years.
+
+```{r competition}
+with_history <- get_results(canon, table = "summary")
+with_history
+
+short <- field_canon(la, share = 0.01, window = 3, span = c(2018, 2025))
+without_history <- get_results(short, table = "summary")
+without_history
+```
+
+Both analyses report the same 4,172 papers from the complete 2018–2022
+cohorts. With `burn_in = "mid"`, 49 enter the top group. With `span` starting
+in 2018, older competitors disappear and 91 enter. This is why burn-in keeps
+earlier records available for ranking, for identifying cited works and, in
+`field_trends()`, for recognizing returning authors and keywords.
+
+## Are publication types mixed within reference lists?
+
+The export supplies document types for local papers. We use them to demonstrate
+a [diversity decomposition](https://doi.org/10.1371/journal.pone.0170296).
+For this example, a paper must cite at least two classified works.
+
+```{r integration, fig.alt="Within-paper diversity of the publication types cited locally, with each eligible paper weighted equally."}
+mix <- field_integration(la, by = "type", min_references = 2)
+plot(mix)
+```
+
+```{r components}
+diversity <- get_results(mix, table = "integration", span = c(2022, 2025))
+diversity
+```
+
+Imagine half the references are articles and half are conference papers.
+If every paper mixes them equally, the within-paper component is 0.5.
+If every paper cites only one type, it is zero. Both cases have total
+diversity of 0.5. The difference measures separation across papers.
+
+Only 745 of the 1,300 papers in 2025 reached the two-link threshold.
+The results describe publication types in that subset. For interdisciplinary
+research, pass a `classification` table with columns `work` and `category`
+for the cited works and, if justified, a named `distance` matrix. Multiple
+assignments divide one work's weight equally among categories.
+
+## Which types of papers cite each other?
+
+```{r exchange, fig.alt="Citation shares from articles, book chapters and conference papers to each of the same three categories."}
+exchange <- field_exchange(la, by = "type")
+plot(exchange)
+```
+
+```{r flows}
+flows <- get_results(exchange, table = "exchange")
+flows
+coverage <- get_results(exchange, table = "summary")
+coverage
+```
+
+Of the classified links from conference papers, about 49% go to articles
+and 49% to conference papers. Articles send about 64% of their classified
+links to other articles. The denominator matters. Only about 14% of all
+recorded links could be classified locally. Treating every unmatched reference
+as an external citation would confuse missing matches with disciplinary boundaries.
+Studying incoming citations from other fields requires their citing records.
+
+## Keeping the tables separate
+
+By default, `get_results()` returns the main growth estimates.
+Use `type = "detailed"` for supplementary tables and `type = "all"` for both.
+
+```{r results}
+main <- get_results(growth)
+main
+details <- get_results(growth, type = "detailed")
+names(details)
+all_tables <- get_results(growth, type = "all")
+names(all_tables)
+```
+
+The selector retrieves stored tables without repeating the analysis.
+For a report, choose a table by name, such as `get_results(growth, "fitted")`.
+Keep the coverage and selection tables alongside any interpretation of the results.

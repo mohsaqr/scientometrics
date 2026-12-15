@@ -1,0 +1,297 @@
+---
+title: "Field trends"
+description: "Read annual counts and shares, estimate trends with field_trends(), and check whether a pattern persists when the reporting years change."
+output:
+  rmarkdown::html_vignette:
+    css: vignette.css
+    toc: true
+    toc_depth: 2
+    df_print: kable
+    mathjax: null
+vignette: >
+  %\VignetteIndexEntry{Field trends}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 3.8,
+                      fig.align = "center", dpi = 110, fig.retina = 1.5, message = FALSE)
+options(digits = 4, width = 90, scipen = 5)
+```
+
+In 2012, **26 of 30 authors** publishing on computational thinking in our
+collection appeared for the first time. In 2025, **107 of 156** did.
+The number of newcomers more than quadrupled while their share fell
+from 86.7% to 68.6%. How can both be true?
+
+The answer depends on who else published each year. We will use
+`field_trends()` to count the authors behind those percentages, estimate
+the direction of change across 14 years and check whether the conclusion
+survives a later start. Then we will look for repeated declines and a
+possible change in the trend.
+
+## Choose the years
+
+```{r data}
+library(scientometrics)
+ct <- computational_thinking
+```
+
+The package includes 760 papers from eleven computing education venues.
+Each has “computational thinking” in its title or abstract. The OpenAlex
+records cover 2007–2026. We exclude 2026 because collection ended on
+3 December of that year.
+
+A **first-time author** is someone whose name appears for the first time
+in these records. An author may already have published elsewhere. Variants
+of one name can inflate the count, and shared names can reduce it.
+
+```{r fit}
+trends <- field_trends(ct, drop = 2026, burn_in = 5, adjust = "BH")
+years <- get_results(trends, table = "burn_in")
+years
+```
+
+`drop` removes a year from the data. `burn_in` keeps the first five
+calendar years, 2007–2011, as history. An author who published in 2010
+and returned in 2012 therefore counts as a returning author in 2012.
+Even 2008, a year with no papers here, counts toward the five years.
+The estimates cover 2012–2025.
+
+`field_trends()` computes the indicators supported by the bibliography.
+This collection supports 21. The `status` table summarises their trends,
+`years` gives the observations and `shares` gives a second analysis of
+percentages using the underlying counts. We use `adjust = "BH"` to apply
+the Benjamini–Hochberg adjustment across the indicator tests before
+choosing which ones to display.
+
+## Count the authors behind the share
+
+```{r authors-by-year}
+entrants <- get_results(trends, table = "years", measure = "first_time_authors",
+                        columns = c("year", "count", "out_of", "value"))
+entrants
+```
+
+Each year, `count` is the number of newcomers and `out_of` is the number
+of distinct authors. Someone with three papers in the same year counts
+once. The percentage in `value` is 100 times the first count divided by
+the second.
+
+The returning group grew from **4 authors in 2012 to 49 in 2025**. It grew
+faster than the newcomer group. That explains why the share of newcomers
+fell even as their number increased.
+
+```{r newcomer-share, fig.alt="The share of first-time authors falls overall, rises sharply in 2016 and turns upward again after a low in 2023."}
+plot(trends, measure = "first_time_authors", ticks = 1)
+```
+
+The solid line follows the observed percentages. The band shows the
+95% interval for each year's share. The dashed line summarises the trend
+across years. The last two years illustrate why the counts matter. From
+2024 to 2025 the newcomer count fell from 144 to 107, yet the share
+rose from 67.0% to 68.6% as the total fell from 215 to 156.
+
+## Estimate the direction and size of change
+
+`get_results()` defaults to `type = "main"`. Choose the indicators with
+`measure`. The summary shows the adjusted p-value because we requested
+the Benjamini–Hochberg correction. Without adjustment it shows `p_value`.
+
+```{r slopes}
+direction <- get_results(trends, measure = c("papers", "first_time_authors"))
+direction
+```
+
+Omit `measure` to see every indicator. Choose how much detail to keep
+when you extract results for a report.
+
+| Call | What you get |
+|---|---|
+| `get_results(trends)` | The seven summary columns for every indicator |
+| `get_results(trends, table = "status")` | All test statistics for every indicator |
+| `get_results(trends, type = "detailed")` | Annual values, share models and the reporting window for this fit |
+| `get_results(trends, type = "all")` | The complete statistics and all supplementary tables |
+
+Sen's slope is the median of the slopes between all pairs of years.
+For these 14 annual values, that gives 91 comparisons. The units matter.
+
+- **Output** rose by an estimated 4.33 papers per year, with a 95%
+  interval from 2.00 to 6.00.
+- **Newcomer share** fell by an estimated 1.56 percentage points per
+  year, with a 95% interval from −3.13 to −0.46 points per year.
+
+The Mann–Kendall test asks whether later values tend to exceed or fall
+below earlier ones. The adjusted p-value for newcomer share is 0.021.
+The trend can be downward even when several individual years show gains.
+
+Successive years can resemble each other because some authors publish
+repeatedly. The `serial_p` column gives a separate check for dependence
+between years. For the newcomer share it gives 0.016. With only 14 years,
+this correction is itself uncertain.
+
+```{r odds}
+odds <- get_results(trends, table = "shares", measure = "first_time_authors",
+                    columns = c("indicator", "odds_ratio", "or_low", "or_high"))
+odds
+```
+
+The annual odds of being a newcomer are the number of newcomers divided
+by the number of returning authors. The quasi-binomial model estimates
+a yearly odds ratio of 0.932, or about 6.8% lower odds per year. Use the
+slope above to describe change in percentage points. The odds ratio
+answers a different question and takes the annual denominators into account.
+
+## Check the time window
+
+One way to test how much the early years matter is to start reporting at
+the midpoint. Another is to zoom in on the same years in a plot.
+Only the first operation refits the trend.
+
+```{r later-years}
+later <- field_trends(ct, drop = 2026, burn_in = "mid", adjust = "BH")
+recent <- get_results(later, measure = c("papers", "first_time_authors"))
+recent
+```
+
+The midpoint leaves nine years, 2017–2025. The newcomer slope is now
+−2.41 points per year, steeper than before, but its adjusted p-value is
+0.173. Nine years give only 36 pairs. The shorter series supports a less
+certain conclusion even though the estimated decline is larger.
+
+```{r later-fit, fig.alt="Newcomer share from 2017 through 2025, with a downward fitted line and an upturn in the last two years."}
+plot(later, measure = "first_time_authors", ticks = 1)
+```
+
+To inspect those same years while keeping the original estimates, use
+`span` on the result. For example, the following call retrieves only the
+last three annual observations. It leaves the original fit intact.
+
+```{r last-observations}
+recent_counts <- get_results(trends, table = "years", measure = "first_time_authors",
+                             span = c(2023, 2025), columns = c("year", "count", "out_of", "value"))
+recent_counts
+```
+
+## Find repeated declines
+
+A **motif** is a sequence of movements. Here we look for three consecutive
+declines, each larger than one percentage point. Three movements span
+four observations. The tolerance is in percentage points because we are
+mining the newcomer share.
+
+```{r declines}
+declines <- field_patterns(trends, measure = "first_time_authors",
+                           motif = "down down down", tolerance = 1)
+matches <- get_results(declines, table = "matches")
+matches
+```
+
+```{r matched-years, fig.alt="Three shaded intervals mark successive declines in 2012–2015, 2016–2019 and 2020–2023."}
+plot_motifs(declines, ticks = 1)
+```
+
+The three shaded intervals begin in 2012, 2016 and 2020. The dates
+alone do not establish a four-year cycle. A different tolerance can
+change which movements count as declines.
+
+### Local phases
+
+```{r local-phases, fig.alt="A black line over shaded local phases shows declines interrupted by reversals in 2016 and 2023."}
+path <- field_patterns(trends, measure = "first_time_authors",
+                       window = 3, tolerance = 1, min_years = 4, min_gain = 6)
+plot_phases(path, ticks = 1)
+```
+
+The black line shows the newcomer percentage. Each band describes the
+three-year window centred on that year. A **fluctuating** window has both a rise and a fall
+larger than the tolerance, and the net movement is at most half the
+total distance travelled. In 2016 the share jumped to 88.9% and then
+fell to 81.3% in 2017. The first and last years borrow the nearest full
+window, so their phase labels share observations with their neighbours.
+
+### A possible change in level
+
+```{r candidate}
+changes <- get_results(path, table = "changes",
+                       columns = c("year", "regime", "before", "after", "jump", "gain"))
+changes
+```
+
+```{r regime, fig.alt="The fitted model has an upward step in 2016 with parallel declining slopes on each side."}
+plot_regimes(path, ticks = 1)
+```
+
+The selected model estimates an upward step of 15.52 percentage points
+in 2016 and the same decline of 2.65 points per year on both sides.
+These slopes belong to the fitted model with a step. Sen's slope of
+−1.56 describes the whole series with one line.
+
+The model with a change improves the Bayesian information criterion
+(BIC) by 6.27, just above the chosen minimum of six. What happens if
+we require a larger improvement?
+
+```{r stricter}
+strict <- field_patterns(trends, measure = "first_time_authors",
+                         min_years = 4, min_gain = 10)
+alternative <- get_results(strict, table = "patterns",
+                           columns = c("from", "to", "pattern", "regime", "model"))
+alternative
+```
+
+At ten, the selected model has one falling line. This screen compares
+models and gives no probability that a change occurred. The precise claim
+about a step in 2016 depends on the screening choice. The three
+declining sequences remain observations in the data.
+
+## Apply the same reasoning to publication types
+
+The package's Learning Analytics collection contains 9,766 publications
+from 2010–2025. We again set aside the first five years. Our question
+is whether conference papers became less common as the literature grew.
+
+```{r formats}
+la <- learning_analytics
+formats <- type_trends(la, burn_in = 5, adjust = "BH")
+mix <- get_results(formats, table = "tests",
+                   columns = c("name", "first_percent", "last_percent", "slope", "p_adjusted"))
+mix
+```
+
+Conference papers are the most frequent type across the retained years.
+We draw that series twice, on separate axes. `n = 1` selects the first
+series for display.
+
+```{r conference-count, fig.alt="Conference paper counts rise from 250 in 2015 to 627 in 2025."}
+plot(formats, n = 1, measure = "papers", ticks = 1)
+```
+
+```{r conference-share, fig.alt="The conference share falls from 65.4 percent in 2015 to 48.2 percent in 2025, with a small recovery after 2023."}
+plot(formats, n = 1, measure = "percent", ticks = 1)
+```
+
+Conference output grew from **250 to 627 papers**. Its share fell from
+**65.4% to 48.2%**, with an estimated decline of 2.53 percentage points
+per year. The total literature grew faster than conference output.
+
+For entry trends such as `type_trends()`, both `plot()` and
+`field_patterns()` default to paper counts. Choose `measure = "percent"`
+explicitly to study shares. With several indicators, `combined = FALSE`
+gives each one a full-sized figure.
+
+## Reporting the finding
+
+A concise account of the author results could read as follows.
+
+> Across eleven computing education venues, the share of authors first
+> observed publishing on computational thinking declined by an estimated
+> 1.56 percentage points per year in 2012–2025 (95% interval −3.13 to
+> −0.46). The number of first-time authors rose from 26 to 107 between
+> the endpoints. Restricting the trend analysis to 2017–2025 weakened
+> the evidence for a decline. An apparent change in level in 2016 was
+> sensitive to the model selection threshold.
+
+The conclusion applies to this collection and its author-name matching.
+The records cannot establish when someone entered the profession or
+why the publication mix changed.

@@ -232,6 +232,14 @@ field_trend <- field(ct, analysis = "trends", span = c(2010, 2026))
 field_trend
 ```
 
+Use `get_results()` to see the slopes, confidence limits and tests for selected
+indicators. The default is `type = "main"`. The [Field trends](field-trends.html)
+article follows these two indicators through a change in the reporting window.
+
+```{r trends-summary}
+get_results(field_trend, measure = c("papers", "first_time_authors"))
+```
+
 ```{r trends-ticks, fig.height = 11}
 plot(field_trend, ticks = 5)
 ```

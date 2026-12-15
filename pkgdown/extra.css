@@ -1,4 +1,40 @@
 /* Wide tables scroll sideways, and the column of names keeps a readable width. */
 main table { display: block; overflow-x: auto; }
-main table td:nth-child(2)[style*="left"],
-main table td:first-child[style*="left"]:not(:has(+ td[style*="left"])) { min-width: 180px; }
+main table:not(.result-tables table) td:nth-child(2)[style*="left"],
+main table:not(.result-tables table) td:first-child[style*="left"]:not(:has(+ td[style*="left"])) { min-width: 180px; }
+
+/* Reference examples sit inside a preformatted code block. Tables wrap as prose. */
+main .result-tables {
+  white-space: normal;
+  font: 1rem/1.45 var(--bs-body-font-family);
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  padding: .5rem 1rem;
+  margin: 1rem 0;
+}
+main .result-tables p { margin: .75rem 0 .4rem; }
+main .result-tables table { font-variant-numeric: tabular-nums; }
+main .result-tables td, main .result-tables th { padding: .35rem .65rem; }
+main .result-tables td[style*="right"] { white-space: nowrap; }
+main .result-tables th, main .result-tables td { hyphens: none; word-break: normal; }
+main .result-tables table[data-wide] td { min-width: 6rem; }
+main .result-tables table[data-wide] td:first-child { min-width: 10rem; }
+main .result-tables table:not([data-wide]) { display: table; }
+@media (max-width: 767px) {
+  main .result-tables { font-size: .9rem; padding: .25rem .5rem; }
+  main .result-tables td, main .result-tables th { padding: .3rem .4rem; }
+  main .result-tables table[data-wide] thead { position: absolute; clip-path: inset(50%); }
+  main .result-tables table[data-wide] tbody, main .result-tables table[data-wide] tr { display: block; }
+  main .result-tables table[data-wide] tr { padding: .4rem 0; border-top: 1px solid var(--bs-border-color); }
+  main .result-tables table[data-wide] td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: 0;
+  }
+  main .result-tables td[data-label]::before { content: attr(data-label); font-weight: 600; text-align: left; }
+}
+main .sourceCode img { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
+main .r-plt a img { cursor: zoom-in; }

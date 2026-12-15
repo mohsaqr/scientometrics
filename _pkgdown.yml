@@ -16,6 +16,10 @@ articles:
   - articles/subsetting
   - articles/overview
   - articles/field-development
+  - field-trends
+  - learning-analytics
+  - trends-and-burn-in
+  - trend-patterns
   - articles/sources
   - articles/authors
   - articles/mobility
@@ -55,6 +59,7 @@ reference:
   contents:
   - starts_with("data_")
   - computational_thinking
+  - learning_analytics
   - gendernordics
   - starts_with("key_")
 - title: Field

@@ -1,0 +1,343 @@
+---
+title: "Recurring patterns and changes of regime in research trends"
+output:
+  rmarkdown::html_vignette:
+    css: vignette.css
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Recurring patterns and changes of regime in research trends}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.8, fig.height = 3.65,
+                      dpi = 120, fig.retina = 1.5, fig.align = "center", message = FALSE)
+```
+
+<style>
+table {display: block; max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums;}
+th {white-space: normal; overflow-wrap: normal;}
+td:first-child {white-space: normal; min-width: 3.2em;}
+td {overflow-wrap: break-word;}
+pre {max-width: 100%; box-sizing: border-box;}
+#TOC ul {padding-left: 1.4em;}
+#TOC li {margin-bottom: 0.25em;}
+@media (max-width: 720px) {
+  th, td {padding: 0.4em;}
+  body {padding: 1em;}
+}
+</style>
+
+**Did conference papers lose ground in Learning Analytics?** From 2012 to
+2025, their count grew from 77 to 627. Over those same years their share of
+the literature fell from 77.8% to 48.2%. Four consecutive declines in share
+ended in 2021. Does the subsequent flattening mark a new regime?
+
+We investigate three questions with `field_patterns()`. The default measure
+for an entry trend is the number of papers, as in `plot()`. We ask for
+`measure = "percent"` explicitly when studying shares.
+
+* Which movements recur across publication types?
+* When did a specified sequence occur?
+* Does a change of level or slope describe the series better than a single trend?
+
+The examples use the 9,766 Scopus records in `learning_analytics`. A second
+example uses OpenAlex keywords in `computational_thinking`. Both collections
+come with the package.
+
+```{r data}
+library(scientometrics)
+la <- learning_analytics
+ct <- computational_thinking
+```
+
+## Repeated movements in publication shares
+
+Only one record appears in 2010 and 28 in 2011. For the main analysis we
+set aside the first 10% of the 16 calendar years, rounded up to two years.
+The trend retains 2012 through 2025. All subsequent analyses of `types`
+inherit those years and the same three publication types.
+
+```{r shares}
+types <- type_trends(la, burn_in = "10%")
+shares <- field_patterns(types, measure = "percent", window = 3, tolerance = 1, min_years = 4, min_gain = 6)
+```
+
+### Local trend phases
+
+```{r local-phases, fig.width=7.6, fig.height=3.1}
+plot(shares, type = "phases", combined = FALSE, ticks = 1)
+```
+
+The black line follows the observed share. The background marks the
+local trend around each year. Read the conference panel from left to right.
+The share starts almost flat, falls sharply, briefly flattens and declines
+again. The green band at the right reflects the rise from 2023 to 2025.
+Those two green years share the same final three observations.
+
+For each year we fit a straight line to three consecutive years centred
+on it. At either end we use the nearest complete window. A slope within
+one percentage point per year of zero counts as flat. Steeper slopes
+give ascending or descending phases.
+
+Pink marks a **fluctuating** phase. The window contains both a rise and a fall
+larger than the tolerance, and the net distance between the endpoints
+is at most half the total distance travelled. For example, the book
+chapter share rose from 5.43% in 2017 to 10.33% in 2018 and fell to 6.43%
+in 2019. The small net increase conceals a large reversal.
+
+These descriptive labels depend on the window and tolerance. They are
+estimated from the data. A change of colour alone gives no evidence of
+a structural break. Gaps interrupt the analysis and runs shorter than the
+window remain unclassified. The `phase` column of the `years` table records
+the label for each year.
+
+### Recurring movements
+
+```{r recurring}
+motifs <- get_results(shares, table = "motifs")
+motifs
+```
+
+Each year contributes a movement relative to the preceding year. With
+`tolerance = 1` an increase of more than one percentage point is `up`, a
+decrease of more than one point is `down`, and a smaller change in either
+direction, including exactly one point, is `flat`. The tolerance affects
+movement and phase labels. The fitted models use the original observations.
+
+A **motif** is a sequence of consecutive movements. The default length of
+two needs three years. A rise followed by a fall occurs seven times. Two
+of the three types contain it, so its support is 2/3. Each type contributes
+at most once to support, however often the motif repeats. The default
+minimum count of two excludes sequences seen only once.
+
+### Annual movements
+
+```{r annual-states, fig.height=3.25}
+plot(shares, type = "states", n = 1, ticks = 1)
+```
+
+Read each coloured interval from left to right. Green marks a rise,
+peach marks a fall and lavender marks a change within one percentage
+point. The conference share fell every year from 2017 through 2023.
+The fall from 2021 to 2022 was small enough to count as flat.
+
+### Shared sequences
+
+For three movements, require at least half the eligible series to contain
+the motif. Here that means at least two publication types.
+
+```{r common}
+common <- field_patterns(types, measure = "percent", width = 3, tolerance = 1, min_support = 0.5)
+shared <- get_results(common, table = "motifs")
+shared
+```
+
+The most frequent shared sequence is a fall, a rise and another fall.
+It occurs four times. Such reversals can arise from sampling variation.
+With only three types that sum to 100%, their movements also depend on
+one another. Support measures how widespread a sequence is in this set.
+
+### Dating a sustained decline
+
+```{r declines}
+declines <- field_patterns(types, measure = "percent", motif = "down down down", tolerance = 1)
+dates <- get_results(declines, table = "matches")
+dates
+```
+
+```{r matched-windows, fig.height=3.25}
+plot(declines, type = "motifs", n = 1, ticks = 1)
+```
+
+The light orange bands mark movements contained in one match. Dark orange
+marks the two movements shared by both matches, from 2018 through 2020.
+When the search specifies a motif, `plot(declines)` uses this shading by
+default.
+
+Both matches belong to conference papers. The windows 2017–2020 and
+2018–2021 overlap. Together they describe one stretch of four successive
+declines. Counting them as two independent episodes would exaggerate the
+evidence. Dropping 2019 would interrupt both windows.
+
+## A possible change of slope
+
+```{r regimes}
+directions <- get_results(shares, table = "patterns")
+directions
+changes <- get_results(shares, table = "changes")
+changes
+```
+
+The fitted conference share declines by 3.42 percentage points per year
+up to 2022 and rises by 0.33 points per year afterwards. The fitted minimum
+is in 2022. The **observed** minimum comes in 2023 at 45.22%. With such a
+shallow fitted recovery, the evidence for a lasting reversal is limited.
+
+```{r share-figures, fig.height=3.45}
+plot(shares, type = "regimes", combined = FALSE, ticks = 1)
+```
+
+The grey line connects annual observations and the blue line represents
+the selected model. Green and lavender mark the two fitted periods.
+Here the colours refer to time before and after the candidate change.
+Each panel has its own vertical scale. The unshaded article and book
+chapter panels both have positive fitted slopes across the full window.
+
+### What changes when the minimum duration increases?
+
+```{r duration}
+longer <- field_patterns(types, measure = "percent", min_years = 5)
+longer_runs <- get_results(longer, table = "patterns")
+longer_runs
+```
+
+The 2022–2025 period has just four observations. With five required, the
+best eligible alternative improves the Bayesian information criterion
+(BIC) by 5.47, below the default threshold of six. A single falling line
+is retained. The candidate date is sensitive to the minimum duration.
+
+### What changes when the starting year moves?
+
+```{r later}
+later_types <- type_trends(la, burn_in = 5)
+later <- field_patterns(later_types, measure = "percent")
+later_runs <- get_results(later, table = "patterns")
+later_runs
+```
+
+Starting in 2015 removes the conference reversal from the selected models.
+An upward step in article share now qualifies. Changing the start also
+changes the observations against which each candidate is judged. Report
+the original and sensitivity analyses together.
+
+## Absolute output and changes of level
+
+```{r counts}
+counts <- field_patterns(types, measure = "papers")
+count_changes <- get_results(counts, table = "changes")
+count_changes
+plot(counts, n = 1, ticks = 1)
+```
+
+For a step, the shading changes halfway between the last observation of the
+earlier period and the first observation of the later one. For conference
+papers the selected model has an upward slope on both
+sides of 2021, with a downward step of about 174 papers. That step is the
+difference between two fitted levels at the same date. The observed count
+fell by only 48 papers between 2020 and 2021, from 461 to 413. Neither
+quantity identifies a cause.
+
+A bibliography can also be supplied directly for annual totals.
+
+```{r output}
+output <- field_patterns(la, burn_in = "10%")
+output_changes <- get_results(output, table = "changes")
+output_changes
+plot(output, ticks = 1)
+```
+
+The fitted total also has a downward step in 2021. This is a useful reason
+to check indexing coverage and the mix of venues in that year. For a
+percentage growth rate or a comparison of exponential growth periods use
+`field_growth()` or `field_periods()`.
+
+## Recurrence across research topics
+
+The second collection contains 760 records on computational thinking in
+computing education. We exclude the collection year 2026 and set aside the
+first five calendar years. We follow the six most frequent OpenAlex keywords
+in the reporting period.
+
+```{r topics}
+topics <- keyword_trends(ct, drop = 2026, burn_in = 5, n = 6)
+topic_paths <- field_patterns(topics, measure = "percent", min_support = 1)
+universal <- get_results(topic_paths, table = "motifs")
+universal
+topic_models <- get_results(topic_paths, table = "patterns")
+topic_models
+```
+
+Both kinds of reversal occur in all six series, each with 20 occurrences
+across the set. None of the six series meets the regime change criterion.
+Frequent reversals can coexist with a stable underlying trend. Small annual
+denominators can make movements in keyword shares particularly volatile.
+The default tolerance of zero counts even small movements here.
+
+### Changes in the research community
+
+To study an indicator with a historical definition, pass the original trend
+result. `authorship_trends()` can recognise earlier authors in the burn-in
+years. This matters when classifying someone as a first-time contributor.
+
+```{r authors}
+community <- authorship_trends(ct, drop = 2026, burn_in = 5)
+entrants <- field_patterns(community, measure = "first_time_authors")
+entry_changes <- get_results(entrants, table = "changes")
+entry_changes
+plot(entrants, ticks = 1)
+```
+
+The fitted share of first-time authors falls by 2.65 percentage points a
+year, with a possible upward step in 2016. This candidate has a BIC gain of
+6.27, only just above the threshold, and the first period has only four
+years. Check the duration and coverage assumptions before interpreting it.
+
+## Model choice and limits
+
+The [codyna manual](https://cran.r-project.org/web/packages/codyna/refman/codyna.html)
+distinguishes discovering sequences of states from detecting changes in a
+numeric time series. We use that distinction for annual bibliometric data.
+The calculations here use contiguous movement sequences and a separate
+regression comparison. They run without installing `codyna`.
+
+For each uninterrupted series the comparison proceeds in three steps.
+
+1. Fit a constant and a straight line. Keep the one with lower BIC as
+   the baseline. A constant fitted to varying observations is labelled
+   `unclear`. A series of identical values is labelled `flat`.
+2. At every eligible year compare a step between two levels, a step
+   superimposed on a common linear trend, and a continuous change of
+   slope. The candidate year begins the second period and is the hinge
+   for a continuous slope change. Each side needs at least `min_years`
+   observations. At most one change is retained per uninterrupted run.
+3. Compute the improvement over the baseline using
+   `n log(RSS/n) + k log(n)`. RSS is the residual sum of squares, `n`
+   counts years and `k` counts regression coefficients plus one for the
+   searched date.
+   The reported gain is bounded below by zero. A change must improve
+   the score by at least `min_gain`, which defaults to six.
+
+The `before` and `after` columns give slopes per calendar year. A `level`
+change has a fitted `jump`, while a continuous `slope` change has a jump
+of zero. A `run` identifies an uninterrupted series of observations. The
+`years` table retains the annual values, movement labels and fitted values.
+
+```{r annual}
+annual <- get_results(output, table = "years")
+annual
+```
+
+The duration and gain cutoffs are practical screening choices. The gain
+is a model comparison, with no associated probability that a change
+occurred. [Bai and Perron (2003)](https://doi.org/10.1002/jae.659)
+discuss broader regression methods for locating multiple structural
+changes. The shorter annual records here motivate a single candidate
+change per run.
+
+All years receive equal weight. The comparison assumes independent errors
+of common variance. Unequal annual sample sizes, serial dependence, sparse
+counts and searches across many series all warrant caution. A single
+unusual year can affect the fitted slopes. Check the points, repeat the
+analysis with justified alternate windows and compare the results with
+the trend tests in the original analysis.
+
+A missing value or a dropped year interrupts both the motif search and the
+fit. Zero papers for an entry in an active year give a genuine zero share.
+A year without any papers has no defined share. When working directly with
+a bibliography, unrepresented interior years count as zero output. Use
+`drop` for known gaps in coverage. Runs below four observations receive no
+directional fit, and runs below twice the required period length receive
+no regime search.

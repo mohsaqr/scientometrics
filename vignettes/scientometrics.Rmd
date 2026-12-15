@@ -37,8 +37,10 @@ development <- field(ct, analysis = "trends", span = c(2010, 2026))
 plot(development, measure = c("collaboration", "openness"), rolling = 3, ticks = 5)
 ```
 
-International co-authorship increases from 2014. Open access increases rapidly from 2016 to 2019. Chapter:
-[The development of a field](https://pak.dynasite.org/scientometrics/articles/field-development.html).
+International co-authorship increases from 2014. Open access increases rapidly from 2016 to 2019.
+[The development of a field](https://pak.dynasite.org/scientometrics/articles/field-development.html)
+covers the growth models. [Field trends](field-trends.html) shows how to read the
+summary from `get_results()` and check whether the conclusion changes with the starting year.
 
 ## Topics
 
@@ -132,7 +134,7 @@ North. Chapter: [Comparison of groups](https://pak.dynasite.org/scientometrics/a
 | Import | `data_read()`, `data_merge()`, `data_subset()` | [Reading and preparing data](https://pak.dynasite.org/scientometrics/articles/reading-data.html), [Subsetting](https://pak.dynasite.org/scientometrics/articles/subsetting.html) |
 | Cleaning | `data_clean()`, `author_clean()`, `keyword_clean()`, `institution_clean()`, `reference_clean()` | [Reading and preparing data](https://pak.dynasite.org/scientometrics/articles/reading-data.html#clean) |
 | Overview | `data_descriptives()` | [Overview of a corpus](https://pak.dynasite.org/scientometrics/articles/overview.html) |
-| Field | `field()`, `field_trends()`, `field_growth()`, `field_lifecycle()` | [Development over time](https://pak.dynasite.org/scientometrics/articles/field-development.html) |
+| Field | `field()`, `field_trends()`, `field_growth()`, `field_lifecycle()` | [Development over time](https://pak.dynasite.org/scientometrics/articles/field-development.html), [Field trends](field-trends.html) |
 | Authors | `authors()`, `authorship()`, `author_hindex()`, `team_impact()` | [Authors](https://pak.dynasite.org/scientometrics/articles/authors.html), [Teams](https://pak.dynasite.org/scientometrics/articles/teams-and-gender.html) |
 | Mobility | `author_mobility()` | [Mobility of authors](https://pak.dynasite.org/scientometrics/articles/mobility.html) |
 | Gender | `gender_infer()`, `gender_authorship()`, `gender_homophily()` | [Gender](https://pak.dynasite.org/scientometrics/articles/gender.html) |
