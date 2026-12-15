@@ -12,7 +12,8 @@ field(
   drop = NULL,
   ...,
   compare = NULL,
-  groups = NULL
+  groups = NULL,
+  burn_in = 0
 )
 }
 \arguments{
@@ -48,11 +49,24 @@ papers together.}
 \item{groups}{With \code{compare}: the groups wanted, such as
 \code{c("Finland", "Sweden")}, or a named list of values. Default \code{NULL}:
 the groups of \code{compare}, or the three values with the most papers.}
+
+\item{burn_in}{Initial years to omit from estimates, after \code{span}, \code{drop}
+and any \code{drop_last}. Use a whole number (\code{5} or \code{"5 years"}), a fraction
+(\code{0.1}), a percentage (\code{"10\%"}), or \code{"mid"} for 50\%. Fractions round up
+to whole years, counting gaps but skipping explicitly dropped years.
+The default \code{0} uses all eligible years. Earlier papers remain available
+for citation matching, ranking and author or keyword history. With a
+positive burn-in, \code{get_results(x, "burn_in")} gives the original limits,
+years excluded, first retained year and number of years retained.}
 }
 \value{
 With one analysis named: the result of its function. Otherwise a
 \code{scientometrics_bundle}, a list of results named by their analysis.
-Printing it lists the analyses and their rows.
+Printing it lists the analyses and their rows. Use \code{print(x, combined = FALSE)}
+to show the tables by analysis and section. Use \code{plot(x, combined = TRUE)}
+to show panels together. By default each panel has its own figure.
+\code{get_results(x)} returns the main results. Use \code{type = "all"}
+for all stored tables or \code{type = "detailed"} for supplementary tables only.
 \code{get_results(x, analysis = "descriptives")} takes the main table of one; with
 \code{table}, another of its tables. An analysis the data cannot support is
 left out, and printing the bundle names it with the reason. With
@@ -81,6 +95,12 @@ is \code{field_descriptives(data)}.\tabular{llll}{
    \code{"lifecycle"} \tab \code{"all"} \tab \code{\link[=field_lifecycle]{field_lifecycle()}} \tab The stage of the field on a logistic curve of growth. \cr
 }
 }
+\details{
+Use \code{field(data, burn_in = "10\%")} to skip the opening tenth
+of the eligible years in each analysis. For a bundle \code{x}, inspect the
+window of the growth model with \code{get_results(x, "growth", table = "burn_in")}.
+With \code{compare}, each group uses its own eligible years.
+}
 \examples{
 siemens <- "SIEMENS G, 2013, AM BEHAV SCI, V57, P1380"
 ferguson <- "FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304"
@@ -88,7 +108,7 @@ gasevic <- "GASEVIC D, 2015, TECHTRENDS, V59, P64"
 first_two <- paste(siemens, ferguson, sep = "; ")
 last_two <- paste(ferguson, gasevic, sep = "; ")
 papers <- data.frame(
-  PY = rep(2018:2022, each = 4),
+  PY = rep(2018:2022, times = 2:6),
   AU = rep(c("KIM J; LEE A", "LEE A", "CHO M; KIM J", "PARK S"), 5),
   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
@@ -102,12 +122,18 @@ papers <- data.frame(
 )
 found <- field(papers)
 found
-get_results(found, analysis = "descriptives")
-# The figure of every core analysis, each drawn once, from the result already made
-plot(found)
+# Keep each section as a separate data frame
+tables <- get_results(found, combined = FALSE)
+# Draw each panel at full size
+plot(found, combined = FALSE)
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}} for the other subjects.
+\code{\link[=get_results]{get_results()}} for the tables of the result.
+
+For separate analyses of changes in a field, see
+\code{\link[=field_periods]{field_periods()}}, \code{\link[=field_sensitivity]{field_sensitivity()}}, \code{\link[=field_patterns]{field_patterns()}}, \code{\link[=field_share]{field_share()}}, \code{\link[=field_decomposition]{field_decomposition()}},
+\code{\link[=field_workforce]{field_workforce()}}, \code{\link[=field_cohesion]{field_cohesion()}}, \code{\link[=field_uptake]{field_uptake()}}, \code{\link[=field_canon]{field_canon()}},
+\code{\link[=field_integration]{field_integration()}} and \code{\link[=field_exchange]{field_exchange()}}. See also \link{learning_analytics}.
 
 Other subjects:
 \code{\link[=authors]{authors()}},

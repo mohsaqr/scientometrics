@@ -862,8 +862,8 @@
 #' first column `what`. A column that one field's table lacks (such as
 #' `papers_fractional`, which only the authors have) is `NA` for the other
 #' fields. With `table`, it returns the main table of one field. [get_results()]
-#' hands over every table of the set, further tables included, as a named
-#' list.
+#' returns a named list of main tables. Use `type = "all"` to include
+#' supplementary tables.
 #'
 #' @param x A `scientometrics_tables`, from one of the verbs above called
 #'   for every field.
@@ -883,7 +883,7 @@
 #'   Raises `scientometrics_bad_input` when `table` is not one non-empty string
 #'   or names a field the set does not hold.
 #'
-#' @seealso [get_results()] for every table of the set; [keyword_descriptives()],
+#' @seealso [get_results()] to select tables of the set; [keyword_descriptives()],
 #'   [keyword_thresholds()], [keyword_concentration()] and [keyword_distribution()], which make it.
 #'
 #' @keywords internal
@@ -984,7 +984,7 @@ plot.scientometrics_tables <- function(x, ...) {
 # ---- result object -------------------------------------------------------------
 
 # The name of the main table of each kind of result; a kind not listed is named by itself.
-.bb_main_names <- c(top = "frequencies", threshold = "thresholds", dominance = "concentration", trend = "trends",
+.bb_main_names <- c(growth_periods = "periods", top = "frequencies", threshold = "thresholds", dominance = "concentration", trend = "trends",
                     describe = "description", bradford = "sources", alphabetical = "order", teams = "joiners",
                     gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
                     reference_cohorts = "cohorts", reference_trajectories = "trajectories",
@@ -1035,8 +1035,8 @@ plot.scientometrics_tables <- function(x, ...) {
 #' first, under the name of what it holds (`"frequencies"`, `"trends"`,
 #' `"concentration"` ...); further tables follow it (`"tests"` for
 #' [keyword_trends()], `"summary"` for [keyword_distribution()]). These methods show the
-#' result and hand over its tables; [get_results()] hands over all of them at
-#' once.
+#' result and return its tables. Use [get_results()] for the main table
+#' and `get_results(x, type = "all")` for every table.
 #'
 #' `print()` writes the title of the result, then each table under its name.
 #' A ranking of entries is shown whole: the `n` entries asked for when the
@@ -1099,18 +1099,20 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   drawn, faint or as points, and the tables and the tests of the result
 #'   are those of the single years. A figure without a yearly series refuses
 #'   it. Default `NULL`: no rolling mean.
-#' @param combined For a figure of several panels: `TRUE` (the default) for
-#'   the panels in one figure, `FALSE` for one figure per panel (the periods
-#'   of `every`, the entries of [plot_panels()], the indicators of a
-#'   comparison). A figure of one panel is the same either way. For a
-#'   [field_trends()], [vocabulary_trends()] or [authorship_trends()] result:
-#'   `TRUE` (default) draws one figure with a panel per indicator; `FALSE`
-#'   gives one figure per section, a list named by section that prints them
-#'   one after the other.
+#' @param combined With `FALSE`, draw each panel separately, including one
+#'   figure per indicator for [field_trends()], [vocabulary_trends()] and
+#'   [authorship_trends()]. A single panel stays one figure. Subject bundles
+#'   default to separate figures. For a single analysis the default is
+#'   `TRUE`, which keeps the panels together. For `print()`, `FALSE` shows
+#'   each analysis and its sections under separate headings. The default
+#'   `TRUE` keeps the compact summary of a bundle.
 #' @param label For `type = "marimekko"`, what is written in each tile:
 #'   `"percent"` (default: the entry's share of the appearances shown, or of
 #'   its column for two things), `"count"` (its papers) or `"none"`.
-#' @param type For `plot()` of a [keyword_trends()] result of entries by year,
+#' @param type For [field_patterns()], use `"phases"` for shaded local trends,
+#'   `"states"` for annual directions,
+#'   `"motifs"` for matching intervals or `"regimes"` for fitted periods.
+#'   For `plot()` of a [keyword_trends()] result of entries by year,
 #'   the figure. `"lines"` (default): a line per entry. `"highlight"`: a
 #'   panel per entry, the entry drawn strongly over the others in grey, the
 #'   points sized by citations per paper. `"panels"`: a panel per entry on
@@ -1170,7 +1172,7 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   columns, separated by commas). `head()` and `tail()`: a base data frame,
 #'   the first or last `n` rows of the main table. `as.data.frame()`: a base
 #'   data frame, the main table or the table named by `table`. `plot()`: a
-#'   `ggplot` object; with `combined = FALSE`, a list of them, one per section.
+#'   `ggplot` object; with `combined = FALSE`, a list of them for a multipanel figure, one per panel.
 #'   For the result of a subject, `plot()` gives the `ggplot` of `analysis`, or a
 #'   `scientometrics_figures`, a list of figures named by analysis. A warning of
 #'   class `scientometrics_no_figure` names an analysis whose data cannot be
@@ -1181,7 +1183,7 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   named by `table`; of several, it raises `scientometrics_bad_input`: take
 #'   each table with [get_results()].
 #'
-#' @seealso [get_results()] for every table at once; [plot_save()] to
+#' @seealso [get_results()] to select tables; [plot_save()] to
 #'   write the figure to a file.
 #'
 #' @examples
@@ -1212,25 +1214,26 @@ NULL
 #' Take the tables of a result as data frames
 #'
 #' @description
-#' `get_results()` returns the tables of any result of the package as base
-#' data frames. Called with the result alone it returns the data frame itself
-#' when the result holds one table, and a named list of data frames when it
-#' holds several; with the name of a table it returns that table. It answers
-#' two questions without reaching into the object: which tables a result
-#' holds, and what is in each.
+#' `get_results()` returns the main table of a single result as a data frame.
+#' For a subject or a set of results it returns a named list of main tables.
+#' Use `type = "detailed"` for supplementary tables or `type = "all"` for
+#' every stored table with all its columns.
 #'
-#' It takes four kinds of object. A single result (`scientometrics_result`,
-#' from any verb) gives its own tables: the main table first, under the name
-#' of what it holds (`"frequencies"`, `"trends"` ...), then its further
-#' tables (`"tests"`, `"summary"` ...). A set of results, one per field
-#' (`scientometrics_tables`, from a verb called without `table`), and the
-#' result of [data_descriptives()] give the main table of each result under the name
-#' of the result (`"authors"`; `"frequencies_authors"` in an analysis), and
-#' each further table under the name of the result and of the table joined by
-#' `_` (`"distribution_authors_summary"`). A network built by
-#' [networks()] (`scientometrics_network`) gives `"nodes"`, `"edges"`,
-#' `"measures"` (when centralities were computed), `"properties"` and
-#' `"construction"`.
+#' For [field_trends()], [authorship_trends()] and [vocabulary_trends()],
+#' the main summary gives each indicator, its slope and confidence limits,
+#' the p-value (`p_adjusted` when adjusted, otherwise `p_value`), `serial_p`
+#' and the trend. Use `table = "status"` to retrieve all the statistics
+#' for these indicators, or `columns` to choose your own.
+#'
+#' For a subject such as [field()], the main tables keep the analysis names.
+#' Supplementary tables have the analysis name followed by an underscore
+#' and the table name. For example, `growth` holds the growth estimates and
+#' `growth_fitted` holds the observed and fitted counts by year. Only tables
+#' already computed are available.
+#'
+#' For a network, the main tables are `nodes` and `edges`. Supplementary
+#' tables describe the network properties and construction, and include
+#' node measures when centralities were computed.
 #'
 #' @param x A result of the package: a `scientometrics_result`, a
 #'   `scientometrics_tables`, the result of a subject such as [keywords()], the
@@ -1240,14 +1243,30 @@ NULL
 #'   by its name.
 #' @param analysis The name of one table, as `summary(x)` lists the tables of
 #'   a single result in its column `table`; for the result of a subject, such as [keywords()], the name of one
-#'   of its analyses. Default `NULL`: every table.
-#' @param table For the result of a subject: another table of the analysis
-#'   named, such as `"tests"`, in place of its main table. Default `NULL`.
+#'   of its analyses. By default, `type` determines which tables to return.
+#' @param table A specific table to return with all its columns. For a
+#'   subject, supply `analysis` as well. For a single result, the name
+#'   can also be given as the second positional argument.
 #' @param measure For a table of indicators ([field_trends()],
 #'   [vocabulary_trends()], [authorship_trends()]): the indicators or sections whose
 #'   rows are wanted, such as `"concentration"` or
 #'   `c("papers", "references")`, as `plot(x, measure = )` reads them. Default
-#'   `NULL`: every row.
+#'   `NULL`: every row. For growth use the names in `measure`. For
+#'   pattern tables with named series, use the series names.
+#'
+#' @param type `"main"` (default) returns the main results. `"detailed"`
+#'   returns a named list of supplementary tables, empty if there are none.
+#'   `"all"` returns all stored tables, including the complete main table.
+#' @param columns For one table, names of columns to return in the order
+#'   requested. Overrides the default selection of trend statistics.
+#' @param span First and last years to return from a table with `year`,
+#'   `citing_year` or `cohort`. Applies to every series before selecting
+#'   `columns`. `NA` leaves an end open. Estimates are unchanged.
+#' @param combined With `TRUE` (default), return the selected tables unchanged.
+#'   With `FALSE`, return a named list of tables, one per section where
+#'   available. Section names replace the repeated `section` column. When
+#'   several tables are selected, the table name precedes the section name.
+#'   The order within each section and the numeric values are preserved.
 #'
 #' @return Each table is a base data frame that also has the class
 #'   `scientometrics_table`, so that a Quarto or R Markdown document shows it
@@ -1255,13 +1274,11 @@ NULL
 #'   and not as console text; in code it is a data frame like any other. It
 #'   holds every row; printed, it is shown as the result itself is: whole up
 #'   to 50 rows, a longer one to its first 20 rows (or the `n` asked for) with
-#'   the call that shows them all, `print(x, n = "all")`. With `x` alone: for a
-#'   single result that holds one table, that data frame; for a single result
-#'   that holds several tables, and for every other kind of result (a set of
-#'   results, an analysis, a network, the result of a subject), a named list of
-#'   data frames, one per table, named as above. With `analysis`, the one data
-#'   frame of that name, as the verb made it: for a single result, one row per
-#'   entry, year or measure, as the help of the verb describes. Raises `scientometrics_bad_input` when `x` is
+#'   the call that shows them all, `print(x, n = "all")`. Selecting a table by
+#'   name returns that data frame. For a single result, `type = "all"`
+#'   returns a data frame if it holds one table and a named list otherwise.
+#'   Comparisons include a column identifying the group.
+#'   Raises `scientometrics_bad_input` when `x` is
 #'   not a result of the package, when `table` is not one non-empty string,
 #'   when `x` has no table of that name (the message lists the names there
 #'   are), or when `measure` is given for a table without indicators or names
@@ -1283,18 +1300,97 @@ NULL
 #' get_results(top)
 #' # Several tables: a named list, or one of them by name.
 #' spread <- citation_distribution(papers)
-#' tables <- get_results(spread)
+#' tables <- get_results(spread, type = "all")
 #' names(tables)
 #' get_results(spread, analysis = "summary")
-#' # The analyses of a subject: each table is named by its analysis.
-#' writers <- authors(papers, analysis = c("descriptives", "trends"))
-#' tables <- get_results(writers)
-#' names(tables)
-#' get_results(writers, analysis = "trends")
+#' # All tables, main tables only, and supplementary tables only.
+#' results <- field(papers, analysis = c("production", "growth"))
+#' all_tables <- get_results(results, type = "all")
+#' main_tables <- get_results(results)
+#' details <- get_results(results, type = "detailed")
+#' names(all_tables)
+#' names(main_tables)
+#' names(details)
+#' get_results(results, analysis = "growth")
+#' get_results(results, analysis = "growth", table = "fitted")
+#' trends <- field_trends(computational_thinking, drop = 2026, burn_in = 5, adjust = "BH")
+#' get_results(trends, measure = c("papers", "first_time_authors"))
+#' get_results(trends, table = "status", measure = "papers")
 #' @export
-get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
+get_results <- function(x, analysis = NULL, measure = NULL, table = NULL, combined = TRUE,
+                        type = c("main", "detailed", "all"), columns = NULL, span = NULL) {
+  .bb_check_combined(combined)
+  type <- .bb_arg(type)
+  selected <- .bb_select_results(x, analysis, measure, table, type)
+  if (!is.null(columns) || !is.null(span)) {
+    if (!is.data.frame(selected)) .bad_input("select one table by name before using `columns` or `span`")
+    if (!is.null(columns)) {
+      if (!is.character(columns) || !length(columns) || anyNA(columns) || anyDuplicated(columns) ||
+          !all(columns %in% names(selected))) {
+        .bad_input(sprintf("`columns` must name distinct columns from %s", paste(names(selected), collapse = ", ")))
+      }
+    }
+    if (!is.null(span)) {
+      .rf_check_span(span)
+      year <- intersect(c("year", "citing_year", "cohort"), names(selected))
+      if (!length(year)) .bad_input("`span` needs a table with year, citing_year or cohort")
+      selected <- selected[.bb_span_inside(selected[[year[1L]]], span), , drop = FALSE]
+      rownames(selected) <- NULL
+    }
+  }
+  # Keep the section and comparison keys until the rows have been grouped.
+  if (!combined) selected <- .bb_separate_tables(selected)
+  subject <- if (inherits(x, "scientometrics_comparison")) x[[1L]] else x
+  named_table <- !is.null(table) || (!is.null(analysis) && !inherits(subject, "scientometrics_bundle"))
+  if (!is.null(columns)) {
+    project <- function(part) .bb_as_table(part[, intersect(columns, names(part)), drop = FALSE])
+  } else if (type == "main" && !named_table) {
+    project <- .ft_summary_table
+  } else {
+    return(selected)
+  }
+  if (is.data.frame(selected)) return(project(selected))
+  selected[] <- lapply(selected, project)
+  selected
+}
+
+# Select complete tables before stacking groups or choosing display columns.
+.bb_select_results <- function(x, analysis, measure, table, type) {
+  if (inherits(x, "scientometrics_comparison")) return(.cp_get(x, analysis, measure, table, type))
+  if (type == "detailed") {
+    if (!is.null(table) || !is.null(measure)) .bad_input("select a specific `table` or `measure` without `type = \"detailed\"`")
+    if (!is.null(analysis)) {
+      .bb_one_string(analysis, "analysis")
+      if (!inherits(x, "scientometrics_bundle") || !analysis %in% names(x))
+        .bad_input("with `type = \"detailed\"`, `analysis` must name an analysis of a subject")
+      x <- x[[analysis]]
+      analysis <- NULL
+    }
+    if (is.data.frame(x) && inherits(x, "scientometrics_table")) return(.bb_table_list(list(), character()))
+  }
+  if (type == "main" && inherits(x, "scientometrics_result") && is.null(analysis) && is.null(table))
+    analysis <- names(x)[1L]
+  selected <- .bb_selected_tables(x, analysis, measure, table)
+  if (type == "all") return(selected)
+  if (is.data.frame(selected)) {
+    if (type == "detailed") return(.bb_table_list(list(), character()))
+    return(selected)
+  }
+  primary <- attr(selected, "main")
+  keep <- names(selected) %in% primary
+  if (type == "detailed") keep <- !keep
+  .bb_table_list(unclass(selected)[keep], primary)
+}
+
+# Remember which tables are primary when the list is reused, grouped or split.
+# Names alone are ambiguous because analysis and table names can contain underscores.
+.bb_table_list <- function(tables, primary) {
+  primary <- names(tables)[names(tables) %in% primary] %||% character()
+  structure(tables, main = primary, class = c("scientometrics_table_list", "list"))
+}
+
+.bb_selected_tables <- function(x, analysis, measure, table) {
   if (inherits(x, "scientometrics_bundle")) return(.bundle_get(x, analysis, measure, table))
-  if (inherits(x, "scientometrics_comparison")) return(.cp_get(x, analysis, measure, table))
   if (!is.null(table)) {
     if (!is.null(analysis)) .bad_input("`table` is for a result of several analyses; name the table of this result in `analysis`")
     analysis <- table
@@ -1306,7 +1402,12 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
     # One result with one table is that table: a data frame, used as one. Several tables come as a named list.
     if (inherits(x, "scientometrics_result") && length(tables) == 1L) return(tables[[1L]])
     # A named list that is shown in brief: each table to the rows asked for, never every row of every table.
-    return(structure(tables, class = c("scientometrics_table_list", "list")))
+    primary <- if (inherits(x, "scientometrics_analysis")) names(.bb_flat_analysis(x))
+    else if (inherits(x, "scientometrics_tables")) names(x)
+    else if (inherits(x, "scientometrics_network")) c("nodes", "edges")
+    else if (inherits(x, "scientometrics_table_list")) attr(x, "main")
+    else names(tables)[1L]
+    return(.bb_table_list(tables, primary))
   }
   .bb_one_string(what, "analysis")
   if (!what %in% names(tables)) {
@@ -1314,6 +1415,42 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
   }
   if (is.null(measure)) return(tables[[what]])
   .bb_measured_rows(tables[[what]], tables, measure)
+}
+
+.bb_check_combined <- function(combined) {
+  if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
+}
+
+# Split only after selection, so filters and the group column of comparisons survive.
+.bb_sections <- function(table) {
+  # Growth mixes estimates with counts, CAGR and dispersion. The latter
+  # have no confidence limits, even when the fit is complete.
+  if (setequal(setdiff(names(table), "group"), c("measure", "value", "conf_low", "conf_high", "note")) &&
+      nrow(table) && all(table$measure %in% names(.bb_growth_labels))) {
+    parts <- .bb_growth_sections(table$measure)
+    summary <- table[parts == "Summary", setdiff(names(table), c("conf_low", "conf_high")), drop = FALSE]
+    return(Filter(\(part) nrow(part) > 0L,
+                  list(Summary = summary, Estimates = table[parts == "Estimates", , drop = FALSE])))
+  }
+  section <- table[["section"]]
+  if (is.null(section) || !length(section)) return(NULL)
+  section <- as.character(section)
+  section[is.na(section) | !nzchar(section)] <- "Unspecified"
+  rows <- split(seq_along(section), factor(section, levels = unique(section)))
+  lapply(rows, \(at) table[at, names(table) != "section", drop = FALSE])
+}
+
+.bb_separate_tables <- function(selected) {
+  tables <- if (is.data.frame(selected)) list(table = selected) else unclass(selected)
+  parts <- Map(\(table, name) {
+    sections <- .bb_sections(table)
+    if (is.null(sections)) return(stats::setNames(list(table), name))
+    if (length(tables) > 1L) names(sections) <- paste(name, names(sections), sep = " / ")
+    sections
+  }, tables, names(tables))
+  primary <- attr(selected, "main") %||% names(tables)
+  main_parts <- parts[names(tables) %in% primary]
+  .bb_table_list(do.call(c, unname(parts)) %||% list(), unlist(lapply(main_parts, names), use.names = FALSE))
 }
 
 # Every table of a result of the package, always as a named list, each as get_results() gives it. The main
@@ -1379,6 +1516,16 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
   shown <- .bb_head(table, rows)
   class(shown) <- "data.frame"
   notes <- NULL
+  # A note wider than the console otherwise prints in a second block, far
+  # below its measure. Keep it with the value and wrap it on the next line.
+  if (.bb_is_growth_table(shown)) {
+    display <- .bb_growth_display(shown)
+    for (i in seq_len(nrow(display))) {
+      group <- if ("group" %in% names(shown)) paste0(shown$group[i], " / ") else ""
+      .bb_growth_row(display, i, group)
+    }
+    return(invisible(table))
+  }
   if (written && "measure" %in% names(shown)) {
     if (notes_apart && "note" %in% names(shown)) {
       notes <- shown[!is.na(shown$note) & nzchar(shown$note), c("measure", "note")]
@@ -1422,9 +1569,10 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
 
 #' @noRd
 #' @export
-print.scientometrics_table_list <- function(x, n = NULL, ...) {
+print.scientometrics_table_list <- function(x, n = NULL, ..., combined = TRUE) {
+  .bb_check_combined(combined)
   if (!is.null(n)) n <- .bb_n(n)
-  tables <- unclass(x)
+  tables <- unclass(if (combined) x else .bb_separate_tables(x))
   invisible(lapply(names(tables), \(name) {
     cat(sprintf("%s: %s rows\n", name, format(nrow(tables[[name]]), big.mark = ",")))
     .bb_print_table(tables[[name]], n, name, ...)
@@ -1450,7 +1598,12 @@ as.data.frame.scientometrics_table_list <- function(x, row.names = NULL, optiona
 
 #' @noRd
 #' @export
-print.scientometrics_table <- function(x, n = NULL, ...) {
+print.scientometrics_table <- function(x, n = NULL, ..., combined = TRUE) {
+  .bb_check_combined(combined)
+  if (!combined) {
+    print(.bb_separate_tables(x), n = n, ...)
+    return(invisible(x))
+  }
   if (!is.null(n)) n <- .bb_n(n)
   .bb_print_table(x, n, ...)
   invisible(x)
@@ -1478,7 +1631,11 @@ print.scientometrics_table <- function(x, n = NULL, ...) {
 # reads it. The sections are those of the table itself, or of the first table of the result that has them.
 .bb_measured_rows <- function(table, tables, measure) {
   if (!"indicator" %in% names(table)) {
-    .bad_input("`measure` chooses indicators or sections: this table has no column `indicator`")
+    key <- if ("measure" %in% names(table)) "measure" else if ("patterns" %in% names(tables) && "name" %in% names(table)) "name"
+    if (is.null(key)) .bad_input("`measure` needs an indicator, a growth measure or a named pattern series")
+    kept <- table[.ft_measured(measure, table[[key]], rep("", nrow(table))), , drop = FALSE]
+    rownames(kept) <- NULL
+    return(kept)
   }
   with_sections <- Filter(\(one) all(c("indicator", "section") %in% names(one)), tables)
   sections <- if ("section" %in% names(table)) {
@@ -1554,6 +1711,61 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
   x
 }
 
+# The same seven measures in the console, documents and manuscripts. A missing
+# interval for an estimate is distinct from a measure that has no interval.
+.bb_growth_sections <- function(measure) {
+  ifelse(measure %in% c("growth_percent_per_year", "doubling_time_years", "average_growth_percent"),
+         "Estimates", "Summary")
+}
+
+.bb_growth_labels <- c(years = "Years", papers = "Papers", growth_percent_per_year = "Growth per year (%)",
+                       doubling_time_years = "Doubling time (years)", cagr_percent = "Compound annual growth (%)",
+                       average_growth_percent = "Mean annual change (%)", dispersion = "Dispersion")
+
+# Only the complete growth table or one of its two sections has this layout.
+.bb_is_growth_table <- function(table) {
+  columns <- setdiff(names(table), "group")
+  measures <- names(.bb_growth_labels)
+  summary <- .bb_growth_sections(measures) == "Summary"
+  if (setequal(columns, c("measure", "value", "note"))) return(setequal(table$measure, measures[summary]))
+  setequal(columns, c("measure", "value", "conf_low", "conf_high", "note")) &&
+    (setequal(table$measure, measures) || setequal(table$measure, measures[!summary]))
+}
+
+.bb_growth_display <- function(table, level = NULL) {
+  counts <- table$measure %in% c("years", "papers")
+  number <- function(values) {
+    text <- formatC(round(values, 2) + 0, format = "f", digits = 2, big.mark = ",")
+    text[counts] <- formatC(values[counts], format = "f", digits = 0, big.mark = ",")
+    text[table$measure == "doubling_time_years" & is.finite(values) & values > 1000] <- "over 1,000"
+    text[is.infinite(values)] <- "unbounded"
+    text[is.na(values)] <- "unavailable"
+    trimws(text)
+  }
+  section <- .bb_growth_sections(table$measure)
+  estimate <- section == "Estimates"
+  if (!is.null(level)) section[estimate] <- sprintf("Estimates (%g%% CI)", 100 * level)
+  value <- number(table$value)
+  note <- table$note
+  note[table$measure == "papers"] <- "Total over the study period"
+  note[table$measure == "growth_percent_per_year"] <- "Quasi-Poisson regression fitted to all years"
+  note[table$measure == "doubling_time_years"] <- "Based on the fitted growth rate"
+  note[table$measure == "dispersion"] <- "A value above 1 indicates more variation than the Poisson model predicts."
+  note <- sub("^first and last year only: ", "First and last years only, ", note)
+  note <- sub("^mean of ([0-9]+) year-to-year changes: unstable when a year has few papers$",
+              "Based on \\1 changes. Sensitive to years with few papers.", note)
+  if (any(estimate)) {
+    interval <- paste(number(table$conf_low), "to", number(table$conf_high))
+    if (is.null(level)) interval <- paste("CI", interval)
+    interval[is.na(table$conf_low) | is.na(table$conf_high)] <- "CI unavailable"
+    value[estimate] <- paste0(value[estimate], " (", interval[estimate], ")")
+    average <- table$measure == "average_growth_percent"
+    note[average & is.na(table$conf_low)] <- "At least two year-to-year changes are needed for an interval"
+    note[average & is.na(table$value)] <- "No eligible year-to-year changes"
+  }
+  data.frame(section = section, measure = unname(.bb_growth_labels[table$measure]), value = value, note = note)
+}
+
 # The growth of the production in words: each measure, its value and what it rests on. The data frame
 # (as.data.frame(x)) keeps the measure names for code.
 # The growth measures in words: one row each, `what`, `value` and `detail`.
@@ -1581,10 +1793,23 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
   lines
 }
 
-.bb_print_growth <- function(x, table) {
-  lines <- .bb_growth_lines(x, table)
-  cat(sprintf("  %-*s  %*s  %s", max(nchar(lines$what)), lines$what, max(nchar(lines$value)), lines$value, lines$detail),
-      sep = "\n")
+.bb_growth_row <- function(lines, i, group = "") {
+  cat(sprintf("  %s%-28s  %s\n", group, lines$measure[i], lines$value[i]))
+  cat(strwrap(lines$note[i], indent = 4, exdent = 4), sep = "\n")
+}
+
+.bb_print_growth <- function(x, table, combined = TRUE) {
+  if (combined) {
+    lines <- .bb_growth_lines(x, table)
+    cat(sprintf("  %-*s  %*s  %s", max(nchar(lines$what)), lines$what, max(nchar(lines$value)), lines$value, lines$detail),
+        sep = "\n")
+  } else {
+    lines <- .bb_growth_display(table, attr(x, "describe")$conf_level)
+    for (heading in unique(lines$section)) {
+      cat("\n", heading, "\n", sep = "")
+      for (i in which(lines$section == heading)) .bb_growth_row(lines, i)
+    }
+  }
   fitted <- x$fitted
   if (!is.null(fitted)) {
     cat("\nPapers per year, observed and fitted:\n")
@@ -1603,19 +1828,21 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
 
 #' @rdname scientometrics_result
 #' @export
-print.scientometrics_result <- function(x, n = NULL, ...) {
+print.scientometrics_result <- function(x, n = NULL, ..., combined = TRUE) {
+  .bb_check_combined(combined)
   if (!is.null(n)) n <- .bb_n(n)
   table <- as.data.frame(x)
   cat(attr(x, "describe")$title, "\n", sep = "")
   if (identical(attr(x, "describe")$kind, "describe") && "section" %in% names(table)) return(invisible(.bb_print_corpus(x, table)))
-  if (identical(attr(x, "describe")$kind, "growth") && "measure" %in% names(table)) return(invisible(.bb_print_growth(x, table)))
+  if (identical(attr(x, "describe")$kind, "growth") && "measure" %in% names(table)) return(invisible(.bb_print_growth(x, table, combined)))
   if (attr(x, "describe")$kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(table)) return(invisible(.ft_print(x)))
   # Each table to the rows of the one rule of the package (.bb_rows_of()): a ranking whole, any other table
   # whole up to 50 rows, a longer one to its first 20 (or the `n` its verb was called with) and a line that
   # says how many more there are.
   tables <- .bb_tables(x)
+  if (!combined) tables <- .bb_separate_tables(tables)
   invisible(lapply(seq_along(tables), \(at) {
-    if (at > 1L) cat(sprintf("\n%s:\n", names(tables)[at]))
+    if (at > 1L || !combined) cat(sprintf("\n%s:\n", names(tables)[at]))
     .bb_print_table(tables[[at]], n, names(tables)[at], written = TRUE, notes_apart = at == 1L, digits = 4)
   }))
   # What the result says beside its tables, the same lines a document shows (.bb_notes()).
@@ -1641,7 +1868,7 @@ print.scientometrics_result <- function(x, n = NULL, ...) {
 .bb_year_column <- function(name, values) {
   if (.bb_never_separated(name)) return(TRUE)
   if (!is.numeric(values)) return(FALSE)
-  named <- grepl("^(first|last|start|end)$|period|(^|_)(used|burst|cited)(_|$)", tolower(name))
+  named <- grepl("^(first|last|start|end|from|to)$|period|(^|_)(used|burst|cited)(_|$)", tolower(name))
   known <- values[is.finite(values)]
   named && length(known) > 0L && all(known >= 1500 & known <= 2100)
 }
@@ -2490,7 +2717,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' years biases the number of papers; `span` and `drop`
 #' exclude such years.
 #' @inheritParams keyword_descriptives
-#' @param n Number of entries analysed, the most frequent over all years; a
+#' @param n Number of entries analysed, ranked by appearances in the reporting years. A
 #'   positive integer, `Inf` or `"all"`. Default 20. For `field_production()`,
 #'   the number of rows printed.
 #' @param year Column of publication years. Default `"PY"`, which also finds the
@@ -2501,8 +2728,9 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #'   [stats::p.adjust()] such as `"BH"`. Default `"none"`. With an adjustment,
 #'   trends are reported on the adjusted p-values.
 #'
-#' @return A `scientometrics_result` with two tables. `field_production()`
-#'   returns the first only, with one row per year with papers.
+#' @return A `scientometrics_result` with annual counts, tests when estimable
+#'   and a `burn_in` table for a positive burn-in. `field_production()` reports
+#'   counts for years with papers and omits the tests.
 #'
 #'   `get_results(x, "trends")`, one row per entry and year, from the first to
 #'   the last year of the data:
@@ -2563,13 +2791,16 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' topics
 #' @seealso [keyword_descriptives()] for the counts over all years;
 #'   [field_trends()] for the indicators of a whole field.
+#' @param burn_in Initial years omitted before ranking entries, computing shares and testing
+#'   trends. Use `5`, `"10%"` or `"mid"` as in [field_periods()]. A positive
+#'   burn-in adds a `burn_in` table with the reporting window.
 #' @name keyword_trends
 #' @usage NULL
 .trends <- function(data,
                          what = c("documents", "sources", "authors", "institutions", "countries", "keywords",
                                   "keywords_plus", "document_types"),
                          n = 20, year = "PY", column = NULL, sep = ";", span = NULL, remove = NULL,
-                         conf_level = 0.95, adjust = "none") {
+                         conf_level = 0.95, adjust = "none", drop = NULL, burn_in = 0) {
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "trends", if (missing(what) || identical(what, "documents")) NULL else what, match.call(),
                      alone = "production"))
@@ -2577,8 +2808,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
   what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
   if (what == "documents" && !is.null(remove)) .bad_input("`remove` needs a `what` that has entries, such as \"keywords\"")
-  data <- .bb_check(data)
-  data <- .bb_span(data, span, year)
+  data <- .bb_span(.bb_check(.bb_drop(data, drop, year)), span, year)
   n <- .bb_n(n)
   .bb_one_string(sep, "sep")
   .bb_needs(data, year)
@@ -2588,11 +2818,19 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
   if (all(is.na(years))) .bad_input(sprintf("`%s` holds no year", year))
   if (anyNA(years)) message(sprintf("trends: %d papers without a year are left out", sum(is.na(years))))
   .ft_check_test(conf_level, adjust)
+  # Rank entries and fit their prevalence using the reporting period only.
+  burn <- .field_burn(years, burn_in, drop)
+  if (!is.null(burn)) {
+    keep <- !is.na(years) & years >= burn$first_year
+    data <- data[keep, , drop = FALSE]
+    years <- years[keep]
+  }
   counted <- if (what == "documents") NULL else .bb_table(data, what, column, sep, remove, "trends")
-  .bb_build_trend(counted, years, what, column, n, if ("TC" %in% names(data)) .bb_number(data$TC), conf_level, adjust)
+  .bb_build_trend(counted, years, what, column, n, if ("TC" %in% names(data)) .bb_number(data$TC), conf_level, adjust, burn, drop)
 }
 
-.bb_build_trend <- function(counted, years, what, column, n, citations = NULL, conf_level = 0.95, adjust = "none") {
+.bb_build_trend <- function(counted, years, what, column, n, citations = NULL, conf_level = 0.95, adjust = "none",
+                            burn = NULL, drop = NULL) {
   # The grid below is of whole years: checked here too, for every caller of the engine.
   years <- .bb_years(years)
   dated <- !is.na(years)
@@ -2606,7 +2844,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
                        format(max(years[dated]) - min(years[dated]) + 1, big.mark = ","),
                        format(rows, big.mark = ",")))
   }
-  span <- seq(min(years[dated]), max(years[dated]))
+  span <- setdiff(seq(burn$first_year %||% min(years[dated]), max(years[dated])), drop)
   per_year <- tabulate(match(years[dated], span), nbins = length(span))
   if (what == "documents") {
     cited <- if (is.null(citations)) rep(NA_real_, length(span)) else {
@@ -2620,7 +2858,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
     table <- table[table$papers > 0, ]
     return(.bb_result(table, "trend", what,
                       sprintf("Annual production: %s papers, %d to %d", format(sum(per_year), big.mark = ","),
-                              min(span), max(span))))
+                              min(span), max(span)), list(tables = list(burn_in = burn))))
   }
   # An entry written twice on one paper is one paper of the entry.
   kept <- which(counted$code <= followed & dated[counted$row])
@@ -2643,7 +2881,8 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
   .bb_result(table, "trend", what,
              sprintf("The %d most frequent %s by year, %d to %d", followed, .bb_label(what, column),
                      min(span), max(span)),
-             list(tables = list(tests = .ft_entry_tests(table, span, per_year, conf_level, adjust))))
+             list(empty_years = span[per_year == 0L],
+                  tables = list(tests = .ft_entry_tests(table, span, per_year, conf_level, adjust), burn_in = burn)))
 }
 
 # ---- cited --------------------------------------------------------------
@@ -3050,7 +3289,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' @usage NULL
 .describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
                      current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, span = NULL, every = NULL,
-                     remove = NULL, summarised = NULL) {
+                     remove = NULL, summarised = NULL, growth_drop = NULL, growth_start = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "describe", if (missing(what)) NULL else what, match.call(), if (missing(n)) NULL else n,
                      alone = "describe"))
@@ -3077,14 +3316,18 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   if (!"AU_CO" %in% names(data) && "C1" %in% names(data)) {
     message("describe: no `country` column, so the countries are left out; country_extract() adds it")
   }
-  if (!is.null(every)) return(.bb_every(data, every, \(piece) .bb_describe_corpus(piece, sep, current_year, references)))
-  .bb_describe_corpus(data, sep, current_year, references, summarised)
+  if (!is.null(every)) {
+    return(.bb_every(data, every, \(piece) .bb_describe_corpus(piece, sep, current_year, references,
+                                                               growth_drop = growth_drop)))
+  }
+  .bb_describe_corpus(data, sep, current_year, references, summarised, growth_drop, growth_start)
 }
 
 # The corpus in sections, one row per measure: keyword_descriptives() without a `what`. `summarised`, a function
 # of a field that gives .bb_field_summary() of it, is passed by a caller that has counted the fields already
 # (data_descriptives()); without it they are counted here.
-.bb_describe_corpus <- function(data, sep, current_year, references, summarised = NULL) {
+.bb_describe_corpus <- function(data, sep, current_year, references, summarised = NULL,
+                                 growth_drop = NULL, growth_start = NULL) {
   has <- \(column) column %in% names(data)
   documents <- nrow(data)
   filled <- \(column) .bb_cell_filled(data[[column]])
@@ -3130,9 +3373,15 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   # The growth of the production, where there are years enough to fit it.
   grown <- if (length(unique(dated)) >= 3L) {
     # A growth fit that did not converge warns (scientometrics_no_converge): left to reach the user.
-    fit <- as.data.frame(field_growth(data))
+    # A retained year can have zero papers. A dropped year never contributes a zero.
+    growth <- if (is.null(growth_start)) {
+      field_growth(data, drop = growth_drop)
+    } else {
+      .bb_growth_fit(dated, setdiff(seq(growth_start, max(dated)), growth_drop), 0.95)
+    }
+    fit <- as.data.frame(growth)
     of <- \(measure, column = "value") fit[[column]][fit$measure == measure]
-    per_calendar_year <- tabulate(match(dated, seq(min(dated), max(dated))), nbins = max(dated) - min(dated) + 1)
+    per_calendar_year <- growth$fitted$papers
     list(row("Growth", "Papers per year, median", stats::median(per_calendar_year)),
          row("Growth", "Papers per year, mean", round(mean(per_calendar_year))),
          row("Growth", sprintf("Growth per year, %% (95%% CI %.1f to %.1f)", of("growth_percent_per_year", "conf_low"),
@@ -4273,6 +4522,7 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' * An incomplete last year lowers the rate; `drop_last` or `drop` excludes it.
 #'   A year excluded by `drop` is absent from the fit.
 #'
+#' @inheritParams field_periods
 #' @inheritParams keyword_descriptives
 #' @param year Column of publication years. Default `"PY"`, which also finds the
 #'   column `year`.
@@ -4282,7 +4532,8 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
 #'   or the type of figure, such as `"bar"`.
 #'
-#' @return A `scientometrics_result` with two tables.
+#' @return A `scientometrics_result` with `growth` and `fitted`. A positive
+#'   burn-in adds a `burn_in` table with the reporting window.
 #'
 #'   `get_results(x, "growth")`, one row per measure:
 #'   * `measure`: `years` and `papers` (the numbers in the analysis),
@@ -4292,6 +4543,12 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #'   * `conf_low`, `conf_high`: confidence limits; `NA` for measures without an
 #'     interval;
 #'   * `note`: the data on which the measure is based.
+#'
+#'   With `get_results(x, "growth", combined = FALSE)`, `Summary` contains
+#'   the years, papers, compound growth and dispersion without interval
+#'   columns. `Estimates` contains fitted growth, doubling time and mean
+#'   annual change with confidence limits. The mean needs at least one
+#'   eligible change and its interval needs at least two.
 #'
 #'   `get_results(x, "fitted")`, one row per year:
 #'   * `year`, `papers`: year and observed number of papers;
@@ -4313,20 +4570,32 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 #' grown <- field_growth(papers)
 #' grown
-#' @seealso [field_production()] for the number of papers per year;
+#' parts <- get_results(grown, "growth", combined = FALSE)
+#' names(parts)
+#' later <- field_growth(papers, burn_in = "10%")
+#' get_results(later, "burn_in")
+#' @seealso [field_sensitivity()] to compare starting years,
+#'   [field_production()] for the number of papers per year,
 #'   [field_lifecycle()] for a logistic model of growth; [field_trends()] for tests
 #'   of trend.
 #' @export
-field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL, drop = NULL) {
+field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL, drop = NULL, burn_in = 0) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "growth", NULL, match.call(), alone = "growth"))
+  if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
+    .bad_input("`conf_level` must be one number between 0 and 1")
+  }
+  calendar <- .bb_growth_calendar(data, year, drop_last, span, drop, burn_in)
+  if (nrow(calendar$annual) < 3L) .bad_input("the growth of the production needs at least three years")
+  .bb_growth_counts(calendar$annual$papers, calendar$annual$year, conf_level, calendar$burn)
+}
+
+# Counts, changes of pace and pattern mining share the same observed bounds.
+.bb_growth_calendar <- function(data, year, drop_last, span, drop, burn_in) {
   data <- .bb_check(data)
   data <- .bb_span(data, span, year)
   .bb_one_string(year, "year")
   .bb_needs(data, year)
   if (!(isTRUE(drop_last) || isFALSE(drop_last))) .bad_input("`drop_last` must be TRUE or FALSE")
-  if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
-    .bad_input("`conf_level` must be one number between 0 and 1")
-  }
   if (!is.null(drop)) data <- .bb_drop(data, drop, year)
   years <- .bb_near_years(data[[year]])
   years <- years[!is.na(years)]
@@ -4339,10 +4608,21 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   if (!all(whole)) message(sprintf("field_growth: %d papers whose year is not a whole number are left out", sum(!whole)))
   years <- years[whole]
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
+  if (drop_last && min(years) == max(years)) .bad_input("`drop_last` leaves no years for growth")
   # A year without papers is an observation of 0; a dropped year is no observation.
   period <- setdiff(seq(min(years), max(years) - if (drop_last) 1 else 0), drop)
+  burn <- .field_burn(period, burn_in, drop)
+  if (!is.null(burn)) period <- period[period >= burn$first_year]
+  list(annual = data.frame(year = period, papers = tabulate(match(years, period), length(period))), burn = burn)
+}
+
+.bb_growth_fit <- function(years, period, conf_level, burn = NULL) {
   if (length(period) < 3L) .bad_input("the growth of the production needs at least three years")
   papers <- tabulate(match(years, period), nbins = length(period))
+  .bb_growth_counts(papers, period, conf_level, burn)
+}
+
+.bb_growth_counts <- function(papers, period, conf_level, burn = NULL) {
   if (sum(papers > 0L) < 2L) .bad_input("the growth of the production needs papers in at least two years")
   model <- .bb_glm(papers ~ period, family = stats::quasipoisson())
   if (!model$converged) {
@@ -4375,7 +4655,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   curve <- data.frame(year = period, papers = papers, fitted = unname(stats::fitted(model)))
   .bb_result(table, "growth", "documents",
              sprintf("Growth of the production, %d to %d", min(period), max(period)),
-             extra = list(tables = list(fitted = curve), conf_level = conf_level))
+             extra = list(tables = list(fitted = curve, burn_in = burn), conf_level = conf_level))
 }
 
 # ---- data_descriptives(): everything at once ------------------------------------------------
@@ -4449,7 +4729,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' @return `data_descriptives()` returns a `scientometrics_analysis` with the
 #'   parts `"corpus"`, `"citations"` and one per field. Each table is a
 #'   `scientometrics_result`.
-#'   * `get_results(x)`: all tables, as a named list of data frames;
+#'   * `get_results(x)` returns the main tables as a named list of data frames;
 #'     `get_results(x, "lotka_fit")`: one of them.
 #'   * `keyword_descriptives(x)`, `field_growth(x)` and the other functions of the
 #'     analyses: the stored result, without computation.
@@ -5224,7 +5504,7 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
 
 .bb_plot_result <- function(x, type, measure, case, label, combined, n, span, drop) {
   x <- .bb_years_drawn(x, span, drop)
-  if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
+  .bb_check_combined(combined)
   about <- attr(x, "describe")
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
   # A network is drawn by cograph, as every network of the package is.
@@ -5233,16 +5513,15 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
     if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
     return(plot_network(x))
   }
-  if (combined) return(.bb_uniform(.bb_draw(x, type, measure, case, label)))
-  # Any other figure of several panels gives its panels, one figure each; a figure of one panel is given as it is.
-  if (!(about$kind %in% c("field_status", "keyword_status", "author_status"))) {
-    return(.bb_figure_apart(.bb_uniform(.bb_draw(x, type, measure, case, label))))
+  figure <- .bb_uniform(.bb_draw(x, type, measure, case, label))
+  if (combined) return(figure)
+  # Split the already filtered series so a section selection still gives one plot per indicator.
+  apart <- .bb_figure_apart(figure)
+  if (about$kind %in% c("field_status", "keyword_status", "author_status") &&
+      inherits(apart, "scientometrics_figures")) {
+    names(apart) <- vapply(apart, \(one) one$data$indicator[1L], character(1))
   }
-  if (!is.null(type)) .bad_input(sprintf("`type` is not for a result of kind \"%s\"", about$kind))
-  # One figure per section, of the sections that hold an indicator asked for.
-  sections <- .ft_sections(x, measure)
-  figures <- lapply(sections, \(indicators) .bb_uniform(.bb_draw(x, NULL, indicators, case, label)))
-  structure(figures, class = "scientometrics_figures")
+  apart
 }
 
 #' @noRd
@@ -5295,7 +5574,8 @@ print.scientometrics_figures <- function(x, ...) {
   # The figure is drawn from the first table or, for the trends of a field, of its authorship or of its
   # vocabulary, from their table by year; a table by year beside another figure does not make it one by year.
   kind <- attr(x, "describe")$kind %||% ""
-  drawn_from <- if (kind %in% c("field_status", "keyword_status", "author_status")) "years" else names(tables)[1L]
+  drawn_from <- if (kind %in% c("field_status", "keyword_status", "author_status", "patterns")) "years" else names(tables)[1L]
+  if (kind == "growth_periods") drawn_from <- "fitted"
   if (length(columns) == 0L || !(drawn_from %in% names(columns)) || is.na(columns[[drawn_from]])) {
     .bad_input("`span` and `drop` are for a figure by year; the figure of this result is not drawn by year")
   }
@@ -5305,6 +5585,8 @@ print.scientometrics_figures <- function(x, ...) {
     .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
   }
   by_year <- !is.na(columns)
+  # A visible period may begin before the plot window.
+  if (kind == "patterns") by_year[names(tables) == "changes"] <- FALSE
   x[by_year] <- Map(\(table, column) {
     years <- .bb_number(table[[column]])
     kept <- table[!is.na(years) & years >= from & years <= to & !(years %in% drop), , drop = FALSE]
@@ -5324,9 +5606,9 @@ print.scientometrics_figures <- function(x, ...) {
 .bb_first_entries <- function(x, n) {
   about <- attr(x, "describe")
   table <- .bb_main(x)
-  entry <- c(trend = "name", cooccurrence = "name", production = "author")[about$kind]
+  entry <- c(trend = "name", patterns = "name", cooccurrence = "name", production = "author")[about$kind]
   if (!is.na(entry)) {
-    if (identical(about$what, "documents")) .bad_input("`n` is for a figure of entries; this result has none")
+    if (identical(about$kind, "trend") && identical(about$what, "documents")) .bad_input("`n` is for a figure of entries; this result has none")
     kept <- table[[entry]] %in% .bb_head(unique(table[[entry]]), n)
   } else if (.bb_is_ranking(x)) {
     place <- if ("period" %in% names(table)) stats::ave(seq_len(nrow(table)), table$period, FUN = seq_along) else seq_len(nrow(table))
@@ -5353,7 +5635,10 @@ print.scientometrics_figures <- function(x, ...) {
     if (!is.null(measure)) .bad_input("`measure` is not for the comparison by gender")
     return(.gd_plot(about))
   }
-  if (case == "title") {
+  # Pattern panels match names across several tables before formatting labels.
+  if (about$kind == "patterns") {
+    about$case <- case
+  } else if (case == "title") {
     # The columns of names take capitals; those that hold the identifiers of measures or of papers, and DOIs,
     # are read as they are written and stay.
     named <- setdiff(names(table)[vapply(table, is.character, logical(1))],
@@ -5613,10 +5898,11 @@ print.scientometrics_figures <- function(x, ...) {
   # "ACM Conference on Innovation and Technology in Computer Science Education (ITiCSE)" is read whole.
   shortened <- make.unique(.bb_short(names_shown, if (length(names_shown) > 8L) 90L else 40L))
   table$name <- factor(shortened[match(table$name, names_shown)], levels = shortened)
+  # A dropped year breaks every observed line and every smoothing window.
+  table$run <- .ft_runs(table$name, table$year)
   rolling <- .bb_drawing$rolling
   if (!is.null(rolling) && length(names_shown) > 1L) {
-    # The rolling mean is the line of each entry; its years are on a grid, every year present.
-    table$papers <- .bb_rolled(table$papers, table$name, rolling, table$year)
+    table$papers <- .bb_rolled(table$papers, table$run, rolling, table$year)
     .bb_drawing$rolled <- TRUE
   }
   # Small panels (more than eight entries) have room for three years on the axis.
@@ -5629,7 +5915,6 @@ print.scientometrics_figures <- function(x, ...) {
     .bb_theme()
   if (length(names_shown) == 1L) {
     # A year missing from the table (no paper, or left out) is a gap: the line joins consecutive years only.
-    table$run <- cumsum(c(TRUE, diff(table$year) != 1))
     if (!is.null(rolling)) {
       # The years as points, and the rolling mean as the line through them.
       table$rolled <- .bb_rolled(table$papers, table$run, rolling, table$year)
@@ -5644,11 +5929,11 @@ print.scientometrics_figures <- function(x, ...) {
              ggplot2::geom_point(colour = .bb_palette[1L], size = .bb_lw(2)))
   }
   if (length(names_shown) > 8L) {
-    return(base + ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(0.8), na.rm = TRUE) +
+    return(base + ggplot2::geom_line(ggplot2::aes(group = .data$run), colour = .bb_palette[1L], linewidth = .bb_lw(0.8), na.rm = TRUE) +
              .bb_panels(width = 22L) + .bb_panel_titles())
   }
   base +
-    ggplot2::geom_line(ggplot2::aes(colour = .data$name, linetype = .data$name), linewidth = .bb_lw(0.8), na.rm = TRUE) +
+    ggplot2::geom_line(ggplot2::aes(colour = .data$name, linetype = .data$name, group = .data$run), linewidth = .bb_lw(0.8), na.rm = TRUE) +
     ggplot2::geom_point(ggplot2::aes(colour = .data$name, shape = .data$name), size = .bb_lw(2), na.rm = TRUE) +
     ggplot2::scale_colour_manual(values = .bb_palette[seq_along(names_shown)]) +
     ggplot2::scale_shape_manual(values = c(16, 17, 15, 3, 4, 8, 18, 1)[seq_along(names_shown)]) +

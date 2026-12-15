@@ -78,7 +78,8 @@
 #'   first column. Whole entries are matched, without regard to capitals and
 #'   spacing. Default `NULL`.
 #'
-#' @return A `scientometrics_result` with two tables. `plot()` draws each keyword as
+#' @return A `scientometrics_result` with the selected entries, all assessed
+#'   entries and a `burn_in` table for a positive burn-in. `plot()` draws each keyword as
 #'   a line from the first to the third quartile, with a point at the median, sized
 #'   by frequency.
 #'
@@ -113,15 +114,17 @@
 #' plot(topics)
 #' @seealso [keyword_trends()] for the papers of each year by term; [keyword_descriptives()]
 #'   for how the terms are read and counted.
+#' @param burn_in Initial years omitted before counting terms and computing
+#'   their dates of use. Use `5`, `"10%"` or `"mid"` as in [field_periods()].
 #' @name keyword_timing
 #' @usage NULL
 .trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", "sources", "institutions", "countries",
                                         "document_types"),
                          n = 20, min_freq = 2, n_per_year = 5, median_years = NULL, column = NULL, sep = ";",
-                         span = NULL, remove = NULL) {
+                         span = NULL, remove = NULL, drop = NULL, burn_in = 0) {
   what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_check(.bb_drop(data, drop)), span)
   n <- .bb_n(n)
   .bb_whole(min_freq, "min_freq")
   .bb_whole(n_per_year, "n_per_year")
@@ -132,6 +135,8 @@
     .bad_input("`median_years` must be two years, the first and the last, such as c(2015, 2025)")
   }
   .bb_needs(data, "PY")
+  burn <- .field_burn(.bb_years(data$PY), burn_in, drop)
+  data <- .burn_rows(data, burn, .bb_years(data$PY))
   counted <- .bb_table(data, what, column, sep, remove, "trend_topics")
   years <- .bb_number(data$PY)[counted$row]
   undated <- is.na(years)
@@ -179,7 +184,7 @@
   .bb_result(shown, "trend_topics", what,
              sprintf("Trend topics of %s: %s terms, median years %s to %s", .bb_label(what, column),
                      format(nrow(shown), big.mark = ","), format(min(shown$year_median)), format(max(shown$year_median))),
-             list(tables = list(terms = terms)), ranking = TRUE)
+             list(tables = list(terms = terms, burn_in = burn)), ranking = TRUE)
 }
 
 # Each term a line from its first to its third quartile, its median a point as large as its frequency.
@@ -950,7 +955,8 @@ network_measures <- function(data,
 #' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
 #'   type of figure, such as `"bar"`.
 #'
-#' @return A `scientometrics_result` with three tables. `plot()` draws the annual
+#' @return A `scientometrics_result` with three tables by default. A positive
+#'   burn-in adds a `burn_in` table with the reporting window. `plot()` draws the annual
 #'   number of papers as points and the fitted curve as a line, dashed for a
 #'   forecast.
 #'
@@ -994,8 +1000,9 @@ network_measures <- function(data,
 #' plot(cycle)
 #' @seealso [field_growth()] for the growth of the papers per year; [keyword_trends()].
 #' @export
+#' @inheritParams field_periods
 field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, conf_level = 0.95, span = NULL,
-                            drop = NULL) {
+                            drop = NULL, burn_in = 0) {
   data <- .bb_span(.bb_check(data), span, year)
   .bb_one_string(year, "year")
   .bb_needs(data, year)
@@ -1013,8 +1020,11 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
   # A year without papers is an observation of 0; a dropped year is no observation.
   period <- setdiff(seq(min(years), max(years) - if (drop_last) 1 else 0), drop)
+  burn <- .field_burn(period, burn_in, drop)
+  if (!is.null(burn)) period <- period[period >= burn$first_year]
   if (length(period) < 4L) .bad_input("the life cycle needs at least four years: it has three parameters")
   papers <- tabulate(match(years, period), nbins = length(period))
+  if (!any(papers > 0L)) .bad_input("the life cycle needs papers in the retained years")
   t <- period - min(period) + 1
   cumulative <- cumsum(papers)
   # bibliometrix's starting values.
@@ -1084,7 +1094,7 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
   .bb_result(table, "life_cycle", "documents",
              sprintf("Life cycle %d to %d: K = %.0f papers, peak in %.1f%s", min(period), max(period), k, base + peak,
                      if (converged) "" else " (the fit did not converge)"),
-             list(tables = list(fit = fit, fitted = curve)))
+             list(tables = list(fit = fit, fitted = curve, burn_in = burn)))
 }
 
 # Papers per year as points, the fitted curve as a line; a forecast in a dashed line.

@@ -24,7 +24,8 @@ keyword_trends(
   plus = FALSE,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 author_trends(
@@ -39,7 +40,8 @@ author_trends(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 source_trends(
@@ -54,7 +56,8 @@ source_trends(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 country_trends(
@@ -69,7 +72,8 @@ country_trends(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 institution_trends(
@@ -84,7 +88,8 @@ institution_trends(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 type_trends(
@@ -99,7 +104,8 @@ type_trends(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 field_production(
@@ -114,7 +120,8 @@ field_production(
   adjust = "none",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
@@ -123,7 +130,7 @@ field_production(
 ...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
 values in one cell are separated by \code{sep}.}
 
-\item{n}{Number of entries analysed, the most frequent over all years; a
+\item{n}{Number of entries analysed, ranked by appearances in the reporting years. A
 positive integer, \code{Inf} or \code{"all"}. Default 20. For \code{field_production()},
 the number of rows printed.}
 
@@ -153,11 +160,15 @@ repeated spaces. Default \code{NULL}.}
 \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default \code{"none"}. With an adjustment,
 trends are reported on the adjusted p-values.}
 
-\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
-keywords only. Default \code{FALSE}.}
-
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
+
+\item{burn_in}{Initial years omitted before ranking entries, computing shares and testing
+trends. Use \code{5}, \code{"10\%"} or \code{"mid"} as in \code{\link[=field_periods]{field_periods()}}. A positive
+burn-in adds a \code{burn_in} table with the reporting window.}
+
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
@@ -166,8 +177,9 @@ or the type of figure, such as \code{"bar"}.}
 once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
-A \code{scientometrics_result} with two tables. \code{field_production()}
-returns the first only, with one row per year with papers.
+A \code{scientometrics_result} with annual counts, tests when estimable
+and a \code{burn_in} table for a positive burn-in. \code{field_production()} reports
+counts for years with papers and omits the tests.
 
 \code{get_results(x, "trends")}, one row per entry and year, from the first to
 the last year of the data:

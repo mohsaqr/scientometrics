@@ -4,7 +4,16 @@
 \alias{get_results}
 \title{Take the tables of a result as data frames}
 \usage{
-get_results(x, analysis = NULL, measure = NULL, table = NULL)
+get_results(
+  x,
+  analysis = NULL,
+  measure = NULL,
+  table = NULL,
+  combined = TRUE,
+  type = c("main", "detailed", "all"),
+  columns = NULL,
+  span = NULL
+)
 }
 \arguments{
 \item{x}{A result of the package: a \code{scientometrics_result}, a
@@ -16,16 +25,35 @@ by its name.}
 
 \item{analysis}{The name of one table, as \code{summary(x)} lists the tables of
 a single result in its column \code{table}; for the result of a subject, such as \code{\link[=keywords]{keywords()}}, the name of one
-of its analyses. Default \code{NULL}: every table.}
+of its analyses. By default, \code{type} determines which tables to return.}
 
 \item{measure}{For a table of indicators (\code{\link[=field_trends]{field_trends()}},
 \code{\link[=vocabulary_trends]{vocabulary_trends()}}, \code{\link[=authorship_trends]{authorship_trends()}}): the indicators or sections whose
 rows are wanted, such as \code{"concentration"} or
 \code{c("papers", "references")}, as \code{plot(x, measure = )} reads them. Default
-\code{NULL}: every row.}
+\code{NULL}: every row. For growth use the names in \code{measure}. For
+pattern tables with named series, use the series names.}
 
-\item{table}{For the result of a subject: another table of the analysis
-named, such as \code{"tests"}, in place of its main table. Default \code{NULL}.}
+\item{table}{A specific table to return with all its columns. For a
+subject, supply \code{analysis} as well. For a single result, the name
+can also be given as the second positional argument.}
+
+\item{combined}{With \code{TRUE} (default), return the selected tables unchanged.
+With \code{FALSE}, return a named list of tables, one per section where
+available. Section names replace the repeated \code{section} column. When
+several tables are selected, the table name precedes the section name.
+The order within each section and the numeric values are preserved.}
+
+\item{type}{\code{"main"} (default) returns the main results. \code{"detailed"}
+returns a named list of supplementary tables, empty if there are none.
+\code{"all"} returns all stored tables, including the complete main table.}
+
+\item{columns}{For one table, names of columns to return in the order
+requested. Overrides the default selection of trend statistics.}
+
+\item{span}{First and last years to return from a table with \code{year},
+\code{citing_year} or \code{cohort}. Applies to every series before selecting
+\code{columns}. \code{NA} leaves an end open. Estimates are unchanged.}
 }
 \value{
 Each table is a base data frame that also has the class
@@ -34,38 +62,37 @@ as a table (numbers rounded, long text shortened, a wide table scrolling)
 and not as console text; in code it is a data frame like any other. It
 holds every row; printed, it is shown as the result itself is: whole up
 to 50 rows, a longer one to its first 20 rows (or the \code{n} asked for) with
-the call that shows them all, \code{print(x, n = "all")}. With \code{x} alone: for a
-single result that holds one table, that data frame; for a single result
-that holds several tables, and for every other kind of result (a set of
-results, an analysis, a network, the result of a subject), a named list of
-data frames, one per table, named as above. With \code{analysis}, the one data
-frame of that name, as the verb made it: for a single result, one row per
-entry, year or measure, as the help of the verb describes. Raises \code{scientometrics_bad_input} when \code{x} is
+the call that shows them all, \code{print(x, n = "all")}. Selecting a table by
+name returns that data frame. For a single result, \code{type = "all"}
+returns a data frame if it holds one table and a named list otherwise.
+Comparisons include a column identifying the group.
+Raises \code{scientometrics_bad_input} when \code{x} is
 not a result of the package, when \code{table} is not one non-empty string,
 when \code{x} has no table of that name (the message lists the names there
 are), or when \code{measure} is given for a table without indicators or names
 no indicator or section.
 }
 \description{
-\code{get_results()} returns the tables of any result of the package as base
-data frames. Called with the result alone it returns the data frame itself
-when the result holds one table, and a named list of data frames when it
-holds several; with the name of a table it returns that table. It answers
-two questions without reaching into the object: which tables a result
-holds, and what is in each.
+\code{get_results()} returns the main table of a single result as a data frame.
+For a subject or a set of results it returns a named list of main tables.
+Use \code{type = "detailed"} for supplementary tables or \code{type = "all"} for
+every stored table with all its columns.
 
-It takes four kinds of object. A single result (\code{scientometrics_result},
-from any verb) gives its own tables: the main table first, under the name
-of what it holds (\code{"frequencies"}, \code{"trends"} ...), then its further
-tables (\code{"tests"}, \code{"summary"} ...). A set of results, one per field
-(\code{scientometrics_tables}, from a verb called without \code{table}), and the
-result of \code{\link[=data_descriptives]{data_descriptives()}} give the main table of each result under the name
-of the result (\code{"authors"}; \code{"frequencies_authors"} in an analysis), and
-each further table under the name of the result and of the table joined by
-\verb{_} (\code{"distribution_authors_summary"}). A network built by
-\code{\link[=networks]{networks()}} (\code{scientometrics_network}) gives \code{"nodes"}, \code{"edges"},
-\code{"measures"} (when centralities were computed), \code{"properties"} and
-\code{"construction"}.
+For \code{\link[=field_trends]{field_trends()}}, \code{\link[=authorship_trends]{authorship_trends()}} and \code{\link[=vocabulary_trends]{vocabulary_trends()}},
+the main summary gives each indicator, its slope and confidence limits,
+the p-value (\code{p_adjusted} when adjusted, otherwise \code{p_value}), \code{serial_p}
+and the trend. Use \code{table = "status"} to retrieve all the statistics
+for these indicators, or \code{columns} to choose your own.
+
+For a subject such as \code{\link[=field]{field()}}, the main tables keep the analysis names.
+Supplementary tables have the analysis name followed by an underscore
+and the table name. For example, \code{growth} holds the growth estimates and
+\code{growth_fitted} holds the observed and fitted counts by year. Only tables
+already computed are available.
+
+For a network, the main tables are \code{nodes} and \code{edges}. Supplementary
+tables describe the network properties and construction, and include
+node measures when centralities were computed.
 }
 \examples{
 papers <- data.frame(
@@ -79,14 +106,22 @@ top <- author_descriptives(papers)
 get_results(top)
 # Several tables: a named list, or one of them by name.
 spread <- citation_distribution(papers)
-tables <- get_results(spread)
+tables <- get_results(spread, type = "all")
 names(tables)
 get_results(spread, analysis = "summary")
-# The analyses of a subject: each table is named by its analysis.
-writers <- authors(papers, analysis = c("descriptives", "trends"))
-tables <- get_results(writers)
-names(tables)
-get_results(writers, analysis = "trends")
+# All tables, main tables only, and supplementary tables only.
+results <- field(papers, analysis = c("production", "growth"))
+all_tables <- get_results(results, type = "all")
+main_tables <- get_results(results)
+details <- get_results(results, type = "detailed")
+names(all_tables)
+names(main_tables)
+names(details)
+get_results(results, analysis = "growth")
+get_results(results, analysis = "growth", table = "fitted")
+trends <- field_trends(computational_thinking, drop = 2026, burn_in = 5, adjust = "BH")
+get_results(trends, measure = c("papers", "first_time_authors"))
+get_results(trends, table = "status", measure = "papers")
 }
 \seealso{
 \code{\link[=as.data.frame]{as.data.frame()}} for the main table of one result;

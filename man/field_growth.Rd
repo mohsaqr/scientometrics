@@ -13,14 +13,12 @@ field_growth(
   drop = NULL,
   n = 20,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper, with the columns of
-\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
-...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
-values in one cell are separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with \code{year} or \code{PY}.}
 
 \item{year}{Column of publication years. Default \code{"PY"}, which also finds the
 column \code{year}.}
@@ -30,13 +28,9 @@ column \code{year}.}
 \item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
 0.95.}
 
-\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
-both included; \code{NA} leaves an end open. Papers outside the span and papers
-without a year are excluded before the analysis. Default \code{NULL}, all
-papers.}
+\item{span}{First and last years to keep. \code{NA} leaves an end open. Default all years.}
 
-\item{drop}{Years excluded before the analysis, such as \code{2026} for an
-incomplete year. Default \code{NULL}.}
+\item{drop}{Years excluded from the analysis, for example an incomplete year.}
 
 \item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
 \code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
@@ -47,9 +41,19 @@ or the type of figure, such as \code{"bar"}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}
+
+\item{burn_in}{Initial years to omit from estimates, after \code{span}, \code{drop}
+and any \code{drop_last}. Use a whole number (\code{5} or \code{"5 years"}), a fraction
+(\code{0.1}), a percentage (\code{"10\%"}), or \code{"mid"} for 50\%. Fractions round up
+to whole years, counting gaps but skipping explicitly dropped years.
+The default \code{0} uses all eligible years. Earlier papers remain available
+for citation matching, ranking and author or keyword history. With a
+positive burn-in, \code{get_results(x, "burn_in")} gives the original limits,
+years excluded, first retained year and number of years retained.}
 }
 \value{
-A \code{scientometrics_result} with two tables.
+A \code{scientometrics_result} with \code{growth} and \code{fitted}. A positive
+burn-in adds a \code{burn_in} table with the reporting window.
 
 \code{get_results(x, "growth")}, one row per measure:
 \itemize{
@@ -61,6 +65,12 @@ A \code{scientometrics_result} with two tables.
 interval;
 \item \code{note}: the data on which the measure is based.
 }
+
+With \code{get_results(x, "growth", combined = FALSE)}, \code{Summary} contains
+the years, papers, compound growth and dispersion without interval
+columns. \code{Estimates} contains fitted growth, doubling time and mean
+annual change with confidence limits. The mean needs at least one
+eligible change and its interval needs at least two.
 
 \code{get_results(x, "fitted")}, one row per year:
 \itemize{
@@ -147,9 +157,14 @@ years.
 papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 grown <- field_growth(papers)
 grown
+parts <- get_results(grown, "growth", combined = FALSE)
+names(parts)
+later <- field_growth(papers, burn_in = "10\%")
+get_results(later, "burn_in")
 }
 \seealso{
-\code{\link[=field_production]{field_production()}} for the number of papers per year;
+\code{\link[=field_sensitivity]{field_sensitivity()}} to compare starting years,
+\code{\link[=field_production]{field_production()}} for the number of papers per year,
 \code{\link[=field_lifecycle]{field_lifecycle()}} for a logistic model of growth; \code{\link[=field_trends]{field_trends()}} for tests
 of trend.
 }

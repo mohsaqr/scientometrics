@@ -26,8 +26,8 @@ data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 \item{buffer}{Number of final years in which a last paper is not an exit; a
 non-negative integer. Default 3; with 0, every last paper is an exit.}
 
-\item{burn_in}{Number of initial calendar years whose cohorts are excluded;
-a non-negative integer. Default 0.}
+\item{burn_in}{Initial years whose cohorts are excluded. Accepts years,
+fractions, percentages or \code{"mid"} as in \code{\link[=field_periods]{field_periods()}}. Default 0.}
 
 \item{transients}{Whether authors with one paper are included in the
 survival estimates; \code{TRUE} or \code{FALSE}. Default \code{TRUE}.}

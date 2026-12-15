@@ -460,6 +460,12 @@ network_of <- function(data,
 #' numbers with one decimal, and missing values as empty cells. The result
 #' itself is not changed.
 #'
+#' For [field_growth()], the estimates and confidence limits are shown to
+#' two decimals, counts as integers. Estimates include the interval at the
+#' confidence level of the fit. The summary contains the four measures without
+#' intervals. Notes wrap within the table. Include
+#' `\usepackage{booktabs,array,caption}` in the LaTeX preamble.
+#'
 #' @param x A `scientometrics_result`, the result of a describing verb.
 #' @param n The number of rows to show, from the top: one whole number.
 #'   Default `NULL`: all of them.
@@ -503,18 +509,35 @@ result_format <- function(x, n = NULL, format = c("gt", "latex"), case = c("titl
   .bb_needs_package("gt", "result_format()")
   table <- as.data.frame(x)
   if (!is.null(n)) table <- utils::head(table, n)
+  about <- attr(x, "describe")
+  growth <- identical(about$kind, "growth")
+  formatted <- if (growth) .bb_growth_gt(table, about$conf_level) else .bb_standard_gt(table, case)
+  if (title) formatted <- gt::tab_header(formatted, title = about$title)
+  if (format == "gt") return(formatted)
+  latex <- as.character(gt::as_latex(formatted))
+  if (!growth) return(latex)
+  packages <- if (title) "booktabs,array,caption" else "booktabs,array"
+  paste(sprintf("%% Requires \\usepackage{%s}", packages), latex, sep = "\n")
+}
+
+.bb_standard_gt <- function(table, case) {
   text <- names(table)[vapply(table, is.character, logical(1))]
   if (case == "title") table[text] <- lapply(table[text], .bb_title_case)
   numbers <- names(table)[vapply(table, is.numeric, logical(1))]
   whole <- numbers[vapply(table[numbers], \(v) all(is.na(v) | v == round(v)), logical(1))]
   headings <- stats::setNames(as.list(.bb_heading(names(table))), names(table))
-  formatted <- gt::gt(table) |>
+  gt::gt(table) |>
     gt::cols_label(.list = headings) |>
     gt::fmt_number(columns = gt::all_of(setdiff(numbers, whole)), decimals = 1) |>
     gt::fmt_number(columns = gt::all_of(setdiff(whole, c("year", "rank"))), decimals = 0) |>
     gt::sub_missing(missing_text = "")
-  if (title) formatted <- gt::tab_header(formatted, title = attr(x, "describe")$title)
-  if (format == "latex") as.character(gt::as_latex(formatted)) else formatted
+}
+
+.bb_growth_gt <- function(table, level) {
+  gt::gt(.bb_growth_display(table, level), groupname_col = "section") |>
+    gt::cols_label(measure = "Measure", value = "Value", note = "Note") |>
+    gt::cols_width("measure" ~ gt::pct(26), "value" ~ gt::pct(32), "note" ~ gt::pct(42)) |>
+    gt::tab_options(table.font.size = "9pt", heading.title.font.size = "12pt")
 }
 
 # Column names as headings: "percent_papers" reads "% papers".

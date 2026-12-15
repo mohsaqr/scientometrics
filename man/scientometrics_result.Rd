@@ -8,6 +8,7 @@
 \alias{print.scientometrics_result}
 \alias{summary.scientometrics_result}
 \alias{plot.scientometrics_result}
+\alias{print.scientometrics_bundle}
 \alias{as.data.frame.scientometrics_bundle}
 \alias{plot.scientometrics_bundle}
 \title{Print, summarise, draw and take the tables of a result}
@@ -18,7 +19,7 @@
 
 \method{as.data.frame}{scientometrics_result}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
-\method{print}{scientometrics_result}(x, n = NULL, ...)
+\method{print}{scientometrics_result}(x, n = NULL, ..., combined = TRUE)
 
 \method{summary}{scientometrics_result}(object, ...)
 
@@ -37,9 +38,11 @@
   ...
 )
 
+\method{print}{scientometrics_bundle}(x, ..., combined = TRUE, n = NULL)
+
 \method{as.data.frame}{scientometrics_bundle}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
-\method{plot}{scientometrics_bundle}(x, analysis = NULL, ...)
+\method{plot}{scientometrics_bundle}(x, analysis = NULL, ..., combined = FALSE)
 }
 \arguments{
 \item{x, object}{A \code{scientometrics_result}; for \code{print()} and \code{plot()} also the
@@ -66,7 +69,18 @@ it, with a message. Otherwise unused.}
 \code{\link[=source_bradford]{source_bradford()}}, \code{"fit"} for \code{\link[=authorship_lotka]{authorship_lotka()}}, \code{"fit"} and \code{"fitted"} for
 \code{\link[=field_growth]{field_growth()}}, or \code{"tests"} for \code{\link[=keyword_trends]{keyword_trends()}}. Default \code{NULL}: the main table.}
 
-\item{type}{For \code{plot()} of a \code{\link[=keyword_trends]{keyword_trends()}} result of entries by year,
+\item{combined}{With \code{FALSE}, draw each panel separately, including one
+figure per indicator for \code{\link[=field_trends]{field_trends()}}, \code{\link[=vocabulary_trends]{vocabulary_trends()}} and
+\code{\link[=authorship_trends]{authorship_trends()}}. A single panel stays one figure. Subject bundles
+default to separate figures. For a single analysis the default is
+\code{TRUE}, which keeps the panels together. For \code{print()}, \code{FALSE} shows
+each analysis and its sections under separate headings. The default
+\code{TRUE} keeps the compact summary of a bundle.}
+
+\item{type}{For \code{\link[=field_patterns]{field_patterns()}}, use \code{"phases"} for shaded local trends,
+\code{"states"} for annual directions,
+\code{"motifs"} for matching intervals or \code{"regimes"} for fitted periods.
+For \code{plot()} of a \code{\link[=keyword_trends]{keyword_trends()}} result of entries by year,
 the figure. \code{"lines"} (default): a line per entry. \code{"highlight"}: a
 panel per entry, the entry drawn strongly over the others in grey, the
 points sized by citations per paper. \code{"panels"}: a panel per entry on
@@ -120,15 +134,6 @@ in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
 \code{"percent"} (default: the entry's share of the appearances shown, or of
 its column for two things), \code{"count"} (its papers) or \code{"none"}.}
 
-\item{combined}{For a figure of several panels: \code{TRUE} (the default) for
-the panels in one figure, \code{FALSE} for one figure per panel (the periods
-of \code{every}, the entries of \code{\link[=plot_panels]{plot_panels()}}, the indicators of a
-comparison). A figure of one panel is the same either way. For a
-\code{\link[=field_trends]{field_trends()}}, \code{\link[=vocabulary_trends]{vocabulary_trends()}} or \code{\link[=authorship_trends]{authorship_trends()}} result:
-\code{TRUE} (default) draws one figure with a panel per indicator; \code{FALSE}
-gives one figure per section, a list named by section that prints them
-one after the other.}
-
 \item{span, drop}{For a figure by year: the years drawn. \code{span} is the
 first and the last, such as \code{c(NA, 2025)} (\code{NA} leaves an end open);
 \code{drop} is years left out, such as \code{2026}. The rows of those years are
@@ -163,7 +168,7 @@ per table of the result, with \code{result} (the kind of result, such as
 columns, separated by commas). \code{head()} and \code{tail()}: a base data frame,
 the first or last \code{n} rows of the main table. \code{as.data.frame()}: a base
 data frame, the main table or the table named by \code{table}. \code{plot()}: a
-\code{ggplot} object; with \code{combined = FALSE}, a list of them, one per section.
+\code{ggplot} object; with \code{combined = FALSE}, a list of them for a multipanel figure, one per panel.
 For the result of a subject, \code{plot()} gives the \code{ggplot} of \code{analysis}, or a
 \code{scientometrics_figures}, a list of figures named by analysis. A warning of
 class \code{scientometrics_no_figure} names an analysis whose data cannot be
@@ -180,8 +185,8 @@ base data frames, each with one row per observation. The main table comes
 first, under the name of what it holds (\code{"frequencies"}, \code{"trends"},
 \code{"concentration"} ...); further tables follow it (\code{"tests"} for
 \code{\link[=keyword_trends]{keyword_trends()}}, \code{"summary"} for \code{\link[=keyword_distribution]{keyword_distribution()}}). These methods show the
-result and hand over its tables; \code{\link[=get_results]{get_results()}} hands over all of them at
-once.
+result and return its tables. Use \code{\link[=get_results]{get_results()}} for the main table
+and \code{get_results(x, type = "all")} for every table.
 
 \code{print()} writes the title of the result, then each table under its name.
 A ranking of entries is shown whole: the \code{n} entries asked for when the
@@ -232,6 +237,6 @@ described
 plot(described, analysis = "descriptives")
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=plot_save]{plot_save()}} to
+\code{\link[=get_results]{get_results()}} to select tables; \code{\link[=plot_save]{plot_save()}} to
 write the figure to a file.
 }

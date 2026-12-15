@@ -108,3 +108,35 @@
 #'   women
 #' }
 "gendernordics"
+
+#' Learning analytics publications and their citation links
+#'
+#' A coded teaching dataset derived from a deduplicated Learning Analytics
+#' bibliography exported from Scopus on 30 November 2026. It includes the
+#' publication years 2010 to 2025, excluding the incomplete export year and
+#' later records. The collection is a sample of the indexed literature.
+#'
+#' @format A data frame with 9,766 rows, one per publication, and seven columns.
+#' \describe{
+#'   \item{id}{Paper code within the collection, starting with P.}
+#'   \item{year}{Publication year.}
+#'   \item{type}{Article, conference paper or book chapter.}
+#'   \item{in_title}{Whether the title contains the phrase "learning analytics",
+#'     ignoring case.}
+#'   \item{author_ids}{Semicolon-separated codes for the recorded author IDs.}
+#'   \item{references_raw}{Distinct cited work codes, separated by semicolons.
+#'     A P code is a match to a paper in the collection. An R code is an
+#'     unresolved or other work. A missing list means no usable links.}
+#'   \item{reference_count}{Count of distinct recorded links after matching.
+#'     Zero does not establish that the original paper has no references.}
+#' }
+#' @details Link construction uses the graph rules of [citation_disruption()],
+#'   including the grouping of reference variants. Matches are estimates.
+#'   Codes are specific to this dataset. No titles, names or reference texts
+#'   are required to run the field analyses.
+#' @source Derived from the Learning Analytics Scopus export. The transformation
+#'   from the deduplicated bibliography is in `data-raw/learning_analytics.R`.
+#' @examples
+#' rates <- field_sensitivity(learning_analytics)
+#' rates
+"learning_analytics"

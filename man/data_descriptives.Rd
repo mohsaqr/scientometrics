@@ -132,7 +132,7 @@ panels of one figure. Default \code{TRUE}; \code{FALSE} draws one figure per fie
 parts \code{"corpus"}, \code{"citations"} and one per field. Each table is a
 \code{scientometrics_result}.
 \itemize{
-\item \code{get_results(x)}: all tables, as a named list of data frames;
+\item \code{get_results(x)} returns the main tables as a named list of data frames;
 \code{get_results(x, "lotka_fit")}: one of them.
 \item \code{keyword_descriptives(x)}, \code{field_growth(x)} and the other functions of the
 analyses: the stored result, without computation.

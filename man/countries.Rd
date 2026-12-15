@@ -52,7 +52,11 @@ the groups of \code{compare}, or the three values with the most papers.}
 \value{
 With one analysis named: the result of its function. Otherwise a
 \code{scientometrics_bundle}, a list of results named by their analysis.
-Printing it lists the analyses and their rows.
+Printing it lists the analyses and their rows. Use \code{print(x, combined = FALSE)}
+to show the tables by analysis and section. Use \code{plot(x, combined = TRUE)}
+to show panels together. By default each panel has its own figure.
+\code{get_results(x)} returns the main results. Use \code{type = "all"}
+for all stored tables or \code{type = "detailed"} for supplementary tables only.
 \code{get_results(x, analysis = "descriptives")} takes the main table of one; with
 \code{table}, another of its tables. An analysis the data cannot support is
 left out, and printing the bundle names it with the reason. With
@@ -105,12 +109,13 @@ papers <- data.frame(
 )
 found <- countries(papers)
 found
-get_results(found, analysis = "descriptives")
-# The figure of every core analysis, each drawn once, from the result already made
-plot(found)
+# Keep each section as a separate data frame
+tables <- get_results(found, combined = FALSE)
+# Draw each panel at full size
+plot(found, combined = FALSE)
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=institutions]{institutions()}}, \code{\link[=field]{field()}} for the other subjects.
+\code{\link[=get_results]{get_results()}} for the tables of the result.
 
 Other subjects:
 \code{\link[=authors]{authors()}},

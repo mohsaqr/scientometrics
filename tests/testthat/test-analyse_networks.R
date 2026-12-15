@@ -58,7 +58,8 @@ test_that("the network is a cograph network with its tables as data frames", {
   network <- hush(networks(team_papers(), network = "authors"))
   expect_s3_class(network, "cograph_network")
   expect_s3_class(network, "scientometrics_network")
-  tables <- get_results(network)
+  expect_named(get_results(network), c("nodes", "edges"))
+  tables <- get_results(network, type = "all")
   expect_named(tables, c("nodes", "edges", "measures", "properties", "construction"))
   expect_true(all(vapply(tables, is.data.frame, logical(1))))
   expect_named(tables$edges, c("from", "to", "weight", "count"))
@@ -77,7 +78,7 @@ test_that("the network is a cograph network with its tables as data frames", {
   expect_equal(tables$measures$betweenness, asked$betweenness[match(tables$measures$node, asked$node)])
   # Other measures can be named, and none.
   expect_true("pagerank" %in% names(get_results(hush(networks(team_papers(), measures = "pagerank")), "measures")))
-  expect_false("measures" %in% names(get_results(hush(networks(team_papers(), measures = NULL)))))
+  expect_false("measures" %in% names(get_results(hush(networks(team_papers(), measures = NULL)), type = "all")))
   expect_output(print(network), "Network of authors (collaboration): 6 nodes, 6 links", fixed = TRUE)
 })
 

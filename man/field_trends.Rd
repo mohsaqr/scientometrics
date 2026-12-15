@@ -18,7 +18,8 @@ field_trends(
   drop = NULL,
   n = 20,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
@@ -71,11 +72,21 @@ the type of figure, such as \code{"bar"}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}
+
+\item{burn_in}{Initial years to omit from estimates, after \code{span}, \code{drop}
+and any \code{drop_last}. Use a whole number (\code{5} or \code{"5 years"}), a fraction
+(\code{0.1}), a percentage (\code{"10\%"}), or \code{"mid"} for 50\%. Fractions round up
+to whole years, counting gaps but skipping explicitly dropped years.
+The default \code{0} uses all eligible years. Earlier papers remain available
+for citation matching, ranking and author or keyword history. With a
+positive burn-in, \code{get_results(x, "burn_in")} gives the original limits,
+years excluded, first retained year and number of years retained.}
 }
 \value{
-A \code{scientometrics_result} with three tables. \code{plot()} draws the annual
+A \code{scientometrics_result} with three tables by default. A positive
+burn-in adds a \code{burn_in} table with the reporting window. \code{plot()} draws the annual
 values with their intervals and Sen's line; \code{measure} selects indicators or
-sections, such as \code{measure = c("papers", "references")}, and \code{combined = FALSE} gives one figure per section.
+sections, such as \code{measure = c("papers", "references")}, and \code{combined = FALSE} gives one figure per indicator.
 
 \code{get_results(x, "status")}, one row per indicator:
 \itemize{

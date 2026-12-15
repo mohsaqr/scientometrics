@@ -78,7 +78,7 @@ test_that("a table cut in a document says the call that prints every row", {
 test_that("as.data.frame() of the tables of a result gives the first table, or the one named", {
   papers <- data.frame(PY = rep(2012:2021, each = 6), AU = "A; B", DE = rep(c("a; b", "b; c", "c; d"), 20))
   status <- suppressMessages(field_trends(papers, references = FALSE))
-  tables <- get_results(status)
+  tables <- get_results(status, type = "all")
   expect_identical(as.data.frame(tables), as.data.frame(status))
   expect_identical(as.data.frame(tables, table = "years"), as.data.frame(status, table = "years"))
   expect_error(as.data.frame(tables, table = "nothing"), class = "scientometrics_bad_input")

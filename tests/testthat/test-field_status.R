@@ -438,12 +438,14 @@ test_that("the result prints in words, in a document and as a figure", {
   expect_error(plot(found, measure = "nothing"), class = "scientometrics_bad_input")
   expect_error(plot(found, measure = 3), class = "scientometrics_bad_input")
   expect_error(plot(found, type = "lines", measure = "papers"), class = "scientometrics_bad_input")
-  # combined = FALSE: one figure per section, each with the panels of its section.
+  # combined = FALSE: one figure per indicator, including within a selected section.
   apart <- plot(found, combined = FALSE)
   expect_s3_class(apart, "scientometrics_figures")
-  expect_identical(names(apart), unique(found$status$section))
-  expect_identical(unname(vapply(apart, panels, integer(1))), as.integer(table(factor(found$status$section, unique(found$status$section)))))
-  expect_identical(names(plot(found, measure = c("papers", "Community"), combined = FALSE)), c("Output", "Community"))
+  expect_identical(names(apart), found$status$indicator)
+  expect_true(all(vapply(apart, panels, integer(1)) == 1L))
+  selected <- plot(found, measure = c("papers", "Community"), combined = FALSE)
+  expect_identical(names(selected), c("papers", found$status$indicator[found$status$section == "Community"]))
+  expect_s3_class(plot(found, measure = "papers", combined = FALSE), "ggplot")
   expect_error(plot(found, combined = NA), class = "scientometrics_bad_input")
   expect_error(plot(found, type = "lines", combined = FALSE), class = "scientometrics_bad_input")
   # A figure of one panel is the same with `combined = FALSE`: there is nothing to give apart.
@@ -556,7 +558,7 @@ test_that("get_results(measure = ) gives the rows of the indicators or sections 
   expect_identical(get_results(status, "shares", measure = "teams")$indicator, "multi_authored")
   expect_error(get_results(status, "status", measure = "nothing"), class = "scientometrics_bad_input")
   expect_error(get_results(status, "authors", measure = "teams"), class = "scientometrics_bad_input")
-  expect_error(get_results(status, measure = "teams"), class = "scientometrics_bad_input")
+  expect_identical(get_results(status, measure = "teams")$indicator, teams$indicator)
 })
 
 test_that("a trend whose correction could not be computed is not said to fail it", {

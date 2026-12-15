@@ -138,7 +138,8 @@ field_descriptives(
   drop = NULL,
   n = 20,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
@@ -203,6 +204,8 @@ or the type of figure, such as \code{"bar"}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}
+
+\item{burn_in}{For \code{field_descriptives()}, omit initial years as described in \code{\link[=field_periods]{field_periods()}}.}
 }
 \value{
 A \code{scientometrics_result} with one table.

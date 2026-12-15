@@ -234,11 +234,11 @@
   stacked
 }
 
-.cp_get <- function(x, analysis, measure, table) {
+.cp_get <- function(x, analysis, measure, table, type = "all") {
   # A group too small for one of the analyses has no table of it: it is named, and the other groups are given.
   held <- lapply(.cp_parts(x), \(part) tryCatch({
-    found <- get_results(part, analysis = analysis, measure = measure, table = table)
-    if (is.data.frame(found)) list(found) else .cp_parts(found)
+    found <- .bb_select_results(part, analysis, measure, table, type)
+    if (is.data.frame(found)) list(found) else unclass(found)
   }, scientometrics_bad_input = \(refusal) refusal))
   without <- vapply(held, inherits, logical(1), what = "condition")
   if (all(without)) stop(held[[1L]])
@@ -247,9 +247,10 @@
   }
   held <- held[!without]
   tables <- unique(unlist(lapply(held, names), use.names = FALSE))
+  if (all(lengths(held) == 0L)) return(.bb_table_list(list(), character()))
   if (is.null(tables)) return(.cp_stack(lapply(held, `[[`, 1L)))
-  structure(lapply(stats::setNames(nm = tables), \(name) .cp_stack(lapply(held, \(one) one[[name]]))),
-            class = c("scientometrics_table_list", "list"))
+  stacked <- lapply(stats::setNames(nm = tables), \(name) .cp_stack(lapply(held, \(one) one[[name]])))
+  .bb_table_list(stacked, unlist(lapply(held, attr, which = "main"), use.names = FALSE))
 }
 
 # The figures of the groups, each titled by its group; `draw` gives the figure, or the figures, of one part.
@@ -338,6 +339,9 @@
 #' @param table Name of another table of the analysis. Default `NULL`, the main
 #'   table.
 #' @param options Chunk options, supplied by knitr.
+#' @param combined With `FALSE`, show the tables of each analysis by section.
+#'   `print()` defaults to a compact summary of a bundle. In documents,
+#'   `knit_print()` defaults to separate sections.
 #' @param ... For `plot()`, arguments of the figure, such as `type`, `measure` or
 #'   `n`. Unused by the other methods.
 #'
@@ -347,8 +351,9 @@
 #'   * `as.data.frame()`: the main table of all groups as one data frame, with
 #'     the first column `group`; for a subject that ran several analyses,
 #'     `scientometrics_bad_input`: take each table with [get_results()].
-#'   * [get_results()]: the main table or another table of all groups, with the
-#'     first column `group`.
+#'   * [get_results()] returns the main results across groups, with
+#'     `group` first. Use `type = "all"` for every available table or
+#'     `type = "detailed"` for just the supplementary tables.
 #'   * `plot()`: a `scientometrics_figures`, with one or more figures per group.
 #'   * `summary()`: a data frame with one row per group: `group`, `papers` and
 #'     `percent_papers`, the percentage of the papers within `span` and `drop`.
@@ -386,15 +391,16 @@ NULL
 
 #' @rdname compare
 #' @export
-print.scientometrics_comparison <- function(x, n = NULL, ...) {
+print.scientometrics_comparison <- function(x, n = NULL, ..., combined = TRUE) {
+  .bb_check_combined(combined)
   cat(sprintf("%s(): %s, compared by %s\n", attr(x, "subject"), paste(attr(x, "analysis"), collapse = ", "), attr(x, "compare")))
   invisible(Map(\(part, title) {
     cat(sprintf("\n---- %s ----\n", title))
-    if (inherits(part, "scientometrics_bundle")) print(part) else print(part, n = n)
+    print(part, n = n, combined = combined)
   }, .cp_parts(x), .cp_titles(x)))
   skipped <- attr(x, "skipped")
   if (nrow(skipped) > 0L) cat("\nLeft out:\n", sprintf("  %s: %s\n", skipped$left_out, skipped$reason), sep = "")
-  cat("\nAll groups in one table: get_results(x)\n")
+  cat("\nAll tables across groups: get_results(x, type = \"all\")\n")
   invisible(x)
 }
 
@@ -422,11 +428,15 @@ plot.scientometrics_comparison <- function(x, ...) .cp_figures(x, \(part) graphi
 
 #' @rdname compare
 #' @exportS3Method knitr::knit_print
-knit_print.scientometrics_comparison <- function(x, options = list(), n = NULL, ...) {
-  if (inherits(.cp_parts(x)[[1L]], "scientometrics_bundle")) return(knitr::normal_print(x))
+knit_print.scientometrics_comparison <- function(x, options = list(), n = NULL, ..., combined = FALSE) {
+  .bb_check_combined(combined)
+  render <- \(part, rows) {
+    if (inherits(part, "scientometrics_bundle")) .kn_bundle_tables(part, rows, combined)
+    else .kn_result_tables(part, rows, combined)
+  }
   rows <- .kn_rows(n, options)
   skipped <- attr(x, "skipped")
-  .kn_output(c(unlist(Map(\(part, title) c(.kn_title(title), "<div style=\"overflow-x: auto;\">", .kn_result_tables(part, rows), "</div>"),
+  .kn_output(c(unlist(Map(\(part, title) c(.kn_title(title), "<div style=\"overflow-x: auto;\">", render(part, rows), "</div>"),
                           .cp_parts(x), .cp_titles(x)), use.names = FALSE),
                if (nrow(skipped) > 0L) .kn_notes(sprintf("Left out: %s: %s", skipped$left_out, skipped$reason))))
 }

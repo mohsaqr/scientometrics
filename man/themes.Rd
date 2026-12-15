@@ -52,7 +52,11 @@ the groups of \code{compare}, or the three values with the most papers.}
 \value{
 With one analysis named: the result of its function. Otherwise a
 \code{scientometrics_bundle}, a list of results named by their analysis.
-Printing it lists the analyses and their rows.
+Printing it lists the analyses and their rows. Use \code{print(x, combined = FALSE)}
+to show the tables by analysis and section. Use \code{plot(x, combined = TRUE)}
+to show panels together. By default each panel has its own figure.
+\code{get_results(x)} returns the main results. Use \code{type = "all"}
+for all stored tables or \code{type = "detailed"} for supplementary tables only.
 \code{get_results(x, analysis = "map")} takes the main table of one; with
 \code{table}, another of its tables. An analysis the data cannot support is
 left out, and printing the bundle names it with the reason. With
@@ -98,16 +102,15 @@ papers <- data.frame(
   AU1_CO = rep(c("KOREA", "NORWAY", "KOREA", "FINLAND"), 5),
   CR = rep(c(first_two, siemens, last_two, gasevic), 5)
 )
-if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
-found <- themes(papers)
-found
-get_results(found, analysis = "map")
-# The figure of every core analysis, each drawn once, from the result already made
-plot(found)
+found <- if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
+  themes(papers)
 }
+if (!is.null(found)) found
+if (!is.null(found)) tables <- get_results(found, combined = FALSE)
+if (!is.null(found)) plot(found, combined = FALSE)
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}}, \code{\link[=field]{field()}} for the other subjects.
+\code{\link[=get_results]{get_results()}} for the tables of the result.
 
 Other subjects:
 \code{\link[=authors]{authors()}},

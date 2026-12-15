@@ -2,6 +2,10 @@
 % Please edit documentation in R/zzz_convention.R
 \name{plot_lines}
 \alias{plot_lines}
+\alias{plot_phases}
+\alias{plot_states}
+\alias{plot_motifs}
+\alias{plot_regimes}
 \alias{plot_highlight}
 \alias{plot_panels}
 \alias{plot_bubble}
@@ -16,6 +20,14 @@
 \title{Draw a result as one kind of figure}
 \usage{
 plot_lines(x, n = NULL, ...)
+
+plot_phases(x, n = NULL, ...)
+
+plot_states(x, n = NULL, ...)
+
+plot_motifs(x, n = NULL, ...)
+
+plot_regimes(x, n = NULL, ...)
 
 plot_highlight(x, n = NULL, ...)
 
@@ -68,6 +80,10 @@ grey), \code{plot_panels()} (a panel per entry), \code{plot_bubble()},
 \code{plot_index()} (each entry against its first year),
 \code{plot_distribution()} (the shares of each year), \code{plot_citations()}
 (with the citations per paper) and \code{\link[=plot_bands]{plot_bands()}}.
+
+For \code{\link[=field_patterns]{field_patterns()}}, \code{plot_phases()} shades local trends, \code{plot_states()}
+shows annual movements, \code{plot_motifs()} highlights matches and
+\code{plot_regimes()} displays the fitted periods.
 
 For a result of two fields crossed (\code{keyword_cooccurrence()} and the
 like): \code{plot_matrix()}, \code{plot_heatmap()}, \code{plot_stacked()},

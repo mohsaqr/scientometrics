@@ -126,7 +126,7 @@
 # Productivity and the co-authorship network of the `period` years up to each year: the papers of each author
 # in those years, and the pairs of authors who share a paper in them. A year with fewer than `period` years of
 # data behind it has no value.
-.as_period <- function(long, code, years, period, top, conf_level, detailed) {
+.as_period <- function(long, code, years, period, top, conf_level, detailed, drop = NULL) {
   first_data <- min(long$year)
   network <- detailed && requireNamespace("igraph", quietly = TRUE)
   empty <- c(authors = NA_real_, one = NA_real_, lotka = NA_real_, lotka_low = NA_real_, lotka_high = NA_real_,
@@ -143,6 +143,7 @@
   end <- ends[findInterval(years, dated) + 1L]
   measured <- vapply(stats::setNames(seq_along(years), names(years)), \(i) {
     if (years[i] - period + 1 < first_data || start[i] > end[i]) return(empty)
+    if (any(drop > years[i] - period & drop <= years[i])) return(empty)
     inside <- seq.int(start[i], end[i])
     if (!is.null(by_year) && length(inside) < nrow(long)) inside <- sort(by_year[inside], method = "radix")
     author <- code[inside]
@@ -180,7 +181,7 @@
 # The four classes of Price and Gursey (1975) for each author of each year: by whether the author has a paper
 # in the `window` years before and in the `window` years after (any earlier and any later year when `window`
 # is NULL). A year too close to an end of the data to see that far has no classes.
-.as_flows <- function(seen, years, window, conf_level) {
+.as_flows <- function(seen, years, window, conf_level, drop = NULL) {
   ordered <- order(seen$author, seen$year, method = "radix")
   author <- seen$author[ordered]
   year <- seen$year[ordered]
@@ -192,6 +193,11 @@
   before <- same_before & (year - c(year[1L], year[-rows])) <= reach
   after <- same_after & (c(year[-1L], year[rows]) - year) <= reach
   seeable <- if (is.null(window)) year > min(year) & year < max(year) else year - window >= min(year) & year + window <= max(year)
+  # A hard exclusion makes a fixed look-back or follow-up incomplete.
+  if (!is.null(window) && length(drop)) {
+    incomplete <- years[vapply(years, \(y) any(abs(drop - y) <= window), logical(1))]
+    seeable <- seeable & !year %in% incomplete
+  }
   everyone <- rep(TRUE, rows)
   class_share <- \(inside) {
     share <- .ft_share(year, years, inside, everyone, conf_level)
@@ -247,7 +253,7 @@
 
 # Every indicator of the authors for every year of `years`, stacked. `long` holds the authorships of all the
 # dated papers: the history of an author is read before the span, and the flows look past it.
-.as_yearly <- function(long, data, years, conf_level, period, window, top, sep, detailed) {
+.as_yearly <- function(long, data, years, conf_level, period, window, top, sep, detailed, drop = NULL) {
   code <- match(long$author, unique(long$author))
   # Each author once in each year of a paper.
   once <- .bb_first_of(code, long$year)
@@ -273,7 +279,7 @@
   series$papers_per_author <- .ft_rows(years, ratio(papers, authors), n = authors)
   series$authorships_per_author <- .ft_rows(years, ratio(authorships, authors), n = authors)
 
-  spread <- .as_period(long, code, years, period, top, conf_level, detailed)
+  spread <- .as_period(long, code, years, period, top, conf_level, detailed, drop)
   held <- !is.na(spread$authors)
   one <- .ft_wilson(ifelse(held, spread$one, 0), ifelse(held, spread$authors, 1), conf_level)
   series$one_paper_authors <- .ft_rows(years, ifelse(held, 100 * spread$one / spread$authors, NA_real_),
@@ -285,7 +291,7 @@
   series$price_elite <- .ft_rows(years, spread$elite, n = spread$authors)
 
   # The continuants are core, so the four classes are always made; the other three are kept when detailed.
-  flows <- .as_flows(seen, years, window, conf_level)
+  flows <- .as_flows(seen, years, window, conf_level, drop)
   series[names(flows)] <- flows
 
   if (detailed) {
@@ -534,9 +540,13 @@
 #'   with fewer papers are excluded from the series, with a message; their papers
 #'   still count as earlier and later papers of an author. Default 1.
 #'
-#' @return A `scientometrics_result` with five tables. `plot()` draws the annual
+#' @return A `scientometrics_result` with five tables and a `burn_in`
+#'   table when a positive burn-in is requested. Author histories and trailing
+#'   windows can include earlier years. A fixed window that crosses a dropped
+#'   year is incomplete. Rankings, tests and entry cohorts use
+#'   the reporting years. `plot()` draws the annual
 #'   values with their intervals and Sen's line; `measure` selects indicators or
-#'   sections, and `combined = FALSE` gives one figure per section.
+#'   sections, and `combined = FALSE` gives one figure per indicator.
 #'
 #'   `get_results(x, "status")`, one row per indicator, `get_results(x, "years")`,
 #'   one row per indicator and year, and `get_results(x, "shares")`, one row per
@@ -591,8 +601,10 @@
 #' status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 #' status
 #' @export
+#' @param burn_in Initial years used as history only. Use `5`, `"10%"` or `"mid"` as in [field_periods()].
 authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
-                          share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {
+                          share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";", drop = NULL, burn_in = 0) {
+  data <- .bb_drop(data, drop)
   .rf_check_span(span)
   # The papers of `span` are the corpus: nothing of another year is read.
   data <- .bb_span(.bb_check(data), span)
@@ -611,21 +623,13 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   .ft_check_test(conf_level, adjust)
   year <- .bb_years(data$PY)
-  per_year <- table(year[!is.na(year)])
-  years <- as.numeric(names(per_year))[per_year >= min_papers]
-  small <- as.numeric(names(per_year))[per_year < min_papers]
-  if (length(small) > 0L) {
-    message(sprintf("authorship_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
-                    format(min_papers), if (length(small) == 1L) "is" else "are"))
-  }
-  if (length(years) < 4L) {
-    .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
-                       if (is.null(span)) "" else " in the span"))
-  }
+  reporting <- .trend_years(year, burn_in, drop, min_papers, span, "authorship_trends")
+  years <- reporting$years
   # Every dated paper of the span is read: the flows of a year look at the years around it.
   dated <- data[!is.na(year), , drop = FALSE]
   long <- .ay_long(dated, sep, "authorship_trends")
-  yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep, detailed)
+  if (!any(long$year %in% years)) .bad_input("no paper in the reporting years has an author")
+  yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep, detailed, drop)
   about <- .as_indicators[match(unique(yearly$indicator), .as_indicators$indicator), , drop = FALSE]
   about$label <- sub("PERIOD", format(period), about$label, fixed = TRUE)
   about$label <- sub("TOP", format(top), about$label, fixed = TRUE)
@@ -645,7 +649,8 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
              sprintf("Author status, %s to %s: %d indicators over %d years; %d rising, %d falling, %d with no trend shown",
                      format(min(years)), format(max(years)), nrow(status), length(years), called[["rising"]],
                      called[["falling"]], called[["no trend shown"]]),
-             list(tables = list(years = assembled$years, shares = assembled$shares, authors = authors, cohorts = cohorts),
+             list(tables = list(years = assembled$years, shares = assembled$shares, authors = authors, cohorts = cohorts,
+                                burn_in = reporting$burn),
                   conf_level = conf_level, adjust = adjust, period = period, window = window, detailed = detailed))
 }
 

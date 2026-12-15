@@ -10,7 +10,7 @@
 \alias{knit_print.scientometrics_comparison}
 \title{Compare analyses between groups of papers}
 \usage{
-\method{print}{scientometrics_comparison}(x, n = NULL, ...)
+\method{print}{scientometrics_comparison}(x, n = NULL, ..., combined = TRUE)
 
 \method{as.data.frame}{scientometrics_comparison}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
@@ -18,7 +18,7 @@
 
 \method{plot}{scientometrics_comparison}(x, ...)
 
-\method{knit_print}{scientometrics_comparison}(x, options = list(), n = NULL, ...)
+\method{knit_print}{scientometrics_comparison}(x, options = list(), n = NULL, ..., combined = FALSE)
 }
 \arguments{
 \item{x, object}{Result of a subject function with \code{compare}.}
@@ -28,6 +28,10 @@ in the analysis.}
 
 \item{...}{For \code{plot()}, arguments of the figure, such as \code{type}, \code{measure} or
 \code{n}. Unused by the other methods.}
+
+\item{combined}{With \code{FALSE}, show the tables of each analysis by section.
+\code{print()} defaults to a compact summary of a bundle. In documents,
+\code{knit_print()} defaults to separate sections.}
 
 \item{row.names, optional}{Unused.}
 
@@ -44,8 +48,9 @@ A subject function with \code{compare} returns a
 \item \code{as.data.frame()}: the main table of all groups as one data frame, with
 the first column \code{group}; for a subject that ran several analyses,
 \code{scientometrics_bad_input}: take each table with \code{\link[=get_results]{get_results()}}.
-\item \code{\link[=get_results]{get_results()}}: the main table or another table of all groups, with the
-first column \code{group}.
+\item \code{\link[=get_results]{get_results()}} returns the main results across groups, with
+\code{group} first. Use \code{type = "all"} for every available table or
+\code{type = "detailed"} for just the supplementary tables.
 \item \code{plot()}: a \code{scientometrics_figures}, with one or more figures per group.
 \item \code{summary()}: a data frame with one row per group: \code{group}, \code{papers} and
 \code{percent_papers}, the percentage of the papers within \code{span} and \code{drop}.

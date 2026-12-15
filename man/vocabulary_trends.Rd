@@ -21,7 +21,8 @@ vocabulary_trends(
   sep = ";",
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
@@ -77,11 +78,14 @@ the type of figure, such as \code{"bar"}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}
+
+\item{burn_in}{Initial years used as history only. Use \code{5}, \code{"10\%"} or \code{"mid"} as in \code{\link[=field_periods]{field_periods()}}.}
 }
 \value{
-A \code{scientometrics_result} with five tables. \code{plot()} draws the annual
+A \code{scientometrics_result} with up to five tables and a \code{burn_in}
+table when a positive burn-in is requested. \code{plot()} draws the annual
 values with their intervals and Sen's line; \code{measure} selects indicators or
-sections, such as \code{measure = c("keywords", "continuity")}, and \code{combined = FALSE} gives one figure per section.
+sections, such as \code{measure = c("keywords", "continuity")}, and \code{combined = FALSE} gives one figure per indicator.
 
 \code{get_results(x, "status")}, one row per indicator, \code{get_results(x, "years")},
 one row per indicator and year, and \code{get_results(x, "shares")}, one row per
@@ -93,7 +97,7 @@ percentage, have the columns described in \code{\link[=field_trends]{field_trend
 \item \code{keyword}: the keyword as first written;
 \item \code{papers}: number of papers in the years tested;
 \item \code{first_used}, \code{year_q1}, \code{year_median}, \code{year_q3}, \code{year_mean}: first year,
-quartiles and mean of the publication years;
+quartiles and mean of the publication years, including burn-in history;
 \item \code{first_percent}, \code{last_percent}: percentage of papers in the first and the
 last year;
 \item \code{slope}, \code{slope_low}, \code{slope_high}: Sen's slope in percentage points per
@@ -121,8 +125,8 @@ years have keywords; the most frequent keyword is then first.
 confidence interval.
 }
 
-The table \code{survival} is absent when no keyword is first used after the first
-year of the data.
+Survival follows keywords first seen after the opening year of the data
+and outside the burn-in period. The table is absent without eligible keywords.
 }
 \description{
 The vocabulary of a research field is the set of keywords of its papers.

@@ -98,7 +98,7 @@ test_that("authorship_trends() gives one row per indicator, per indicator and ye
   expect_true(any(grepl("get_results(x, \"authors\"), get_results(x, \"cohorts\")", shown, fixed = TRUE)))
   expect_false(any(grepl("x$", shown, fixed = TRUE)))
   expect_s3_class(plot(found, measure = "Flows"), "ggplot")
-  expect_identical(names(plot(found, combined = FALSE)), unique(status$section))
+  expect_identical(names(plot(found, combined = FALSE)), status$indicator)
   asked <- quiet(authorship_trends(status_papers(), detailed = TRUE, n = 6, adjust = "BH"))
   expect_equal(asked$status$p_adjusted, stats::p.adjust(asked$status$p_value, "BH"))
 })

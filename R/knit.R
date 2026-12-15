@@ -39,7 +39,10 @@
   rows <- nrow(table)
   shown <- .bb_head(table, .bb_rows_of(table, n))
   class(shown) <- "data.frame"
-  html <- knitr::kable(.kn_written(shown, chars), format = "html", row.names = FALSE, escape = TRUE,
+  # Word boundaries let narrow HTML columns wrap without altering the data.
+  labels <- .bb_sentence(gsub("_", " ", names(shown), fixed = TRUE))
+  labels <- sub("^Cagr( |$)", "CAGR\\1", labels)
+  html <- knitr::kable(.kn_written(shown, chars), col.names = labels, format = "html", row.names = FALSE, escape = TRUE,
                        align = ifelse(vapply(shown, is.numeric, logical(1)), "r", "l"),
                        table.attr = 'class="table table-sm table-striped"')
   c(.kn_title(title), html,
@@ -65,7 +68,15 @@
 
 # The tables of one result as a reader should see them: the corpus summary as sections, growth in
 # words, every other table as it is.
-.kn_result_tables <- function(x, n = NULL) {
+.kn_result_tables <- function(x, n = NULL, combined = TRUE) {
+  display <- function(table, title = NULL, n = NULL, name = NULL) {
+    sections <- if (!combined) .bb_sections(table)
+    if (is.null(sections)) return(.kn_table(table, title, n, name = name))
+    c(.kn_title(title), unlist(Map(\(part, section) {
+      if (is.character(part$share) && isTRUE(all(part$share == ""))) part$share <- NULL
+      .kn_table(part, section, n, name = name)
+    }, sections, names(sections)), use.names = FALSE))
+  }
   about <- attr(x, "describe")
   tables <- .bb_tables(x)
   if (!is.null(n)) n <- .bb_n(n)
@@ -78,20 +89,21 @@
     corpus$value <- .bb_corpus_values(corpus)
     corpus$percent <- ifelse(is.na(corpus$percent), "", sprintf("%.1f%%", corpus$percent))
     names(corpus)[names(corpus) == "percent"] <- "share"
-    return(c(.kn_table(corpus, about$title, n = Inf)))
+    return(display(corpus, about$title, n = Inf))
   }
   if (identical(about$kind, "growth")) {
-    return(c(.kn_table(.bb_growth_lines(x, tables[[1L]]), about$title, n = Inf),
+    growth <- if (combined) .bb_growth_lines(x, tables[[1L]]) else .bb_growth_display(tables[[1L]], about$conf_level)
+    return(c(display(growth, about$title, n = Inf),
              if (!is.null(x$fitted)) .kn_table(data.frame(year = x$fitted$year, papers = x$fitted$papers,
                                                           fitted = round(x$fitted$fitted)),
                                                "Papers per year, observed and fitted", n = Inf)))
   }
   if (about$kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(tables[[1L]])) {
-    return(c(.kn_title(about$title), .kn_notes(notes$above), .kn_table(.ft_lines(x), n = Inf), .kn_notes(notes$below)))
+    return(c(.kn_title(about$title), .kn_notes(notes$above), display(.ft_lines(x), n = Inf), .kn_notes(notes$below)))
   }
   # Every other result: each table to the rows of the one rule of the package (.bb_rows_of()), as print() shows it.
   c(.kn_title(about$title), .kn_notes(notes$above),
-    unlist(Map(\(table, name, first) .kn_table(table, if (!first) name, n, name = name),
+    unlist(Map(\(table, name, first) display(table, if (!first) name, n, name = name),
                tables, names(tables), seq_along(tables) == 1L), use.names = FALSE),
     .kn_notes(notes$below))
 }
@@ -132,7 +144,7 @@
 #' reads a cell such as `(2019)` or `1.` as Markdown.
 #'
 #' @param x A result of the package: a `scientometrics_result`, a
-#'   `scientometrics_analysis`, or a table or the list of tables that
+#'   `scientometrics_analysis`, a subject bundle, or a table or the list of tables that
 #'   [get_results()] returns.
 #' @param options The chunk options, given by knitr. Two are read: `rows`,
 #'   the rows shown of each table, as `n` below (in a Quarto chunk,
@@ -143,6 +155,9 @@
 #'   when there is one, and otherwise every row of a ranking and of a table
 #'   of at most 50 rows, and the first 20 rows of a longer one (50 and 20
 #'   are the `n` the result was made with, when that is more).
+#' @param combined With `FALSE`, show each section under its own heading.
+#'   This is the default for subject bundles. For a single result the
+#'   default is one table with a section column.
 #' @param ... Not used.
 #'
 #' @return A `knit_asis` object, the HTML of the tables as one string,
@@ -162,8 +177,27 @@
 #' @seealso [get_results()] for the tables of a result as data frames.
 #' @name knit_print
 #' @exportS3Method knitr::knit_print
-knit_print.scientometrics_result <- function(x, options = list(), n = NULL, ...) {
-  .kn_output(.kn_result_tables(x, .kn_rows(n, options)))
+knit_print.scientometrics_result <- function(x, options = list(), n = NULL, ..., combined = TRUE) {
+  .bb_check_combined(combined)
+  .kn_output(.kn_result_tables(x, .kn_rows(n, options), combined))
+}
+
+#' @rdname knit_print
+#' @exportS3Method knitr::knit_print
+knit_print.scientometrics_bundle <- function(x, options = list(), n = NULL, ..., combined = FALSE) {
+  .bb_check_combined(combined)
+  .kn_output(.kn_bundle_tables(x, .kn_rows(n, options), combined))
+}
+
+.kn_bundle_tables <- function(x, rows, combined) {
+  skipped <- attr(x, "skipped")
+  c(unlist(lapply(names(x), \(name) {
+    part <- x[[name]]
+    if (inherits(part, "scientometrics_result")) return(.kn_result_tables(part, rows, combined))
+    if (is.data.frame(part)) return(.kn_table(part, name, rows))
+    .kn_title(name)
+  }), use.names = FALSE),
+  if (nrow(skipped)) .kn_notes(sprintf("Left out: %s (%s)", skipped$analysis, skipped$reason)))
 }
 
 # The rows asked for in a document: `n` of knit_print(), or the chunk option `rows`; NULL for the rule of the

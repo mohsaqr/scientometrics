@@ -106,7 +106,9 @@ test_that("what cannot be compared is refused by name", {
 test_that("a comparison prints, draws and lists each group", {
   compared <- quiet(keywords(papers, compare = "gender"))
   expect_output(print(compared), "First author female \\(5 papers\\)")
-  expect_identical(names(get_results(compared)), c("descriptives", "trends"))
+  expect_identical(names(get_results(compared, type = "all")), c("descriptives", "trends", "trends_tests"))
+  expect_identical(names(get_results(compared, type = "main")), c("descriptives", "trends"))
+  expect_identical(get_results(compared, type = "detailed")$trends_tests, get_results(compared, "trends", table = "tests"))
   expect_true("group" %in% names(get_results(compared, analysis = "trends", table = "tests")))
   expect_error(as.data.frame(compared), class = "scientometrics_bad_input")
   one <- quiet(keywords(papers, "descriptives", compare = "gender"))

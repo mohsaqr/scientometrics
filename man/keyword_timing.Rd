@@ -23,7 +23,8 @@ keyword_timing(
   plus = FALSE,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 author_timing(
@@ -38,7 +39,8 @@ author_timing(
   remove = NULL,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 source_timing(
@@ -53,7 +55,8 @@ source_timing(
   remove = NULL,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 country_timing(
@@ -68,7 +71,8 @@ country_timing(
   remove = NULL,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 institution_timing(
@@ -83,7 +87,8 @@ institution_timing(
   remove = NULL,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 
 type_timing(
@@ -98,7 +103,8 @@ type_timing(
   remove = NULL,
   drop = NULL,
   plot = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  burn_in = 0
 )
 }
 \arguments{
@@ -134,11 +140,14 @@ corpus; a character vector, or a data frame or file with the entries in the
 first column. Whole entries are matched, without regard to capitals and
 spacing. Default \code{NULL}.}
 
-\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
-keywords only. Default \code{FALSE}.}
-
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
 year. Default \code{NULL}.}
+
+\item{burn_in}{Initial years omitted before counting terms and computing
+their dates of use. Use \code{5}, \code{"10\%"} or \code{"mid"} as in \code{\link[=field_periods]{field_periods()}}.}
+
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
@@ -147,7 +156,8 @@ or the type of figure, such as \code{"bar"}.}
 once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
-A \code{scientometrics_result} with two tables. \code{plot()} draws each keyword as
+A \code{scientometrics_result} with the selected entries, all assessed
+entries and a \code{burn_in} table for a positive burn-in. \code{plot()} draws each keyword as
 a line from the first to the third quartile, with a point at the median, sized
 by frequency.
 

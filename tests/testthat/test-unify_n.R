@@ -188,7 +188,7 @@ test_that("a document shows every row of a ranking, and of another long table th
   expect_identical(rows_shown(knitr::knit_print(get_results(author_trends(papers, n = 10), analysis = "trends"))), 20L)
 })
 
-test_that("get_results(x) is the data frame of a result with one table, and the list of a result with several", {
+test_that("get_results returns a main data frame and can retrieve all tables", {
   papers <- ranked_papers()
   one <- get_results(author_descriptives(papers, n = 28))
   expect_s3_class(one, "data.frame")
@@ -197,7 +197,7 @@ test_that("get_results(x) is the data frame of a result with one table, and the 
   # A plain data frame: printing it shows all its rows.
   expect_identical(sum(grepl("AUTHOR [0-9]{2} X", utils::capture.output(print(one)))), 28L)
   # Several tables: the named list, as before.
-  several <- get_results(author_trends(papers, n = 5))
+  several <- get_results(author_trends(papers, n = 5), type = "all")
   expect_type(several, "list")
   expect_false(is.data.frame(several))
   expect_named(several, c("trends", "tests"))
@@ -453,7 +453,7 @@ test_that("a document shows as many rows of a long table as the n that was asked
 })
 
 test_that("the tables of a result, taken together, are never printed row by row in full", {
-  tables <- get_results(suppressMessages(keyword_trends(computational_thinking, n = 40)))
+  tables <- get_results(suppressMessages(keyword_trends(computational_thinking, n = 40)), type = "all")
   expect_s3_class(tables, "scientometrics_table_list")
   # Still a list of whole data frames, taken by name.
   expect_true(is.list(tables))
@@ -536,7 +536,7 @@ test_that("a table shows the same rows by every route: the result, its table and
   expect_no_match(utils::capture.output(print(forty)), "more rows")
   # Sixty years of one keyword: the first 20 by every route, each with the line that says how many more.
   sixty <- keyword_trends(data.frame(PY = rep(1961:2020, each = 2), DE = "a; b"), n = 1)
-  tables <- get_results(sixty)
+  tables <- get_results(sixty, type = "all")
   expect_identical(unique(tables$trends$name), "a")
   expect_identical(nrow(tables$trends), 60L)
   routes <- list(sixty, tables, tables$trends)
@@ -564,12 +564,12 @@ test_that("a table shows the same rows by every route: the result, its table and
 
 test_that("the list of tables gives one of them by name, prints every row asked for, and reads the chunk option rows", {
   skip_if_not_installed("knitr")
-  tables <- get_results(keyword_trends(data.frame(PY = rep(1961:2020, each = 2), DE = "a; b"), n = 1))
+  tables <- get_results(keyword_trends(data.frame(PY = rep(1961:2020, each = 2), DE = "a; b"), n = 1), type = "all")
   # The call the printed line names works.
   expect_output(print(tables), "get_results(x, \"trends\") is the table", fixed = TRUE)
   expect_identical(get_results(tables, "trends"), tables$trends)
   expect_identical(get_results(tables, analysis = "tests"), tables$tests)
-  expect_identical(get_results(tables), tables)
+  expect_identical(get_results(tables, type = "all"), tables)
   expect_error(get_results(tables, "none"), class = "scientometrics_bad_input")
   # Every row asked for is printed, whatever the limit of the session.
   old <- options(max.print = 10L)

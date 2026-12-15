@@ -315,9 +315,9 @@ test_that("data_descriptives() holds the tables of its verbs, and its methods re
   expect_identical(head(as.data.frame(report, table = "frequencies_authors"), 1)$papers, 4L)
   listed <- summary(report)
   expect_named(listed, c("part", "table", "result", "what", "rows", "title"))
-  # One row per table; get_results() adds the further tables of each.
+  # One row per table; type = "all" adds the further tables of each.
   expect_identical(nrow(listed), 28L)
-  expect_true(all(listed$table %in% names(get_results(report))))
+  expect_true(all(listed$table %in% names(get_results(report, type = "all"))))
   expect_s3_class(summary(report, "authors"), "scientometrics_tables")
   expect_identical(summary(report, authors), summary(report, "authors"))
   expect_output(printed <- withVisible(print(report)), "Analysis of 5 papers")
@@ -345,7 +345,7 @@ test_that("data_descriptives() does not depend on the order of the papers", {
   backward <- suppressMessages(data_descriptives(papers[rev(seq_len(nrow(papers))), ], current_year = 2026, seed = 1))
   same <- c("lotka", "lotka_fit", "bradford", "bradford_zones", "collaboration", "growth", "growth_fitted",
             "hindex_authors", "distribution_authors")
-  expect_identical(get_results(forward)[same], get_results(backward)[same])
+  expect_identical(get_results(forward, type = "all")[same], get_results(backward, type = "all")[same])
 })
 
 # ---- plot_save() and print() of a set of figures ----------------------------------------

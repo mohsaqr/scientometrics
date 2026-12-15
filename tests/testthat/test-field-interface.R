@@ -1,0 +1,92 @@
+test_that("field functions reuse the package vocabulary", {
+  exports <- getNamespaceExports("scientometrics")
+  expect_false(any(grepl("^field_[a-z]+_", exports)))
+  expect_true(all(c("field_periods", "field_sensitivity") %in% exports))
+  for (fn in list(field_cohesion, field_uptake, field_canon, field_integration, field_exchange)) {
+    expect_true(all(c("column", "cited", "match_by", "identity", "sep", "id") %in% names(formals(fn))))
+  }
+  expect_true("share" %in% names(formals(field_canon)))
+  expect_true("min_references" %in% names(formals(field_integration)))
+  expect_true(all(c("width", "min_freq") %in% names(formals(field_patterns))))
+  for (fn in list(field_workforce, field_decomposition)) expect_true("column" %in% names(formals(fn)))
+})
+
+test_that("one calendar determines growth, growth periods and annual movements", {
+  d <- data.frame(PY = rep(2001:2008, rep(c(2, 7), each = 4)), AU = "A;B")
+  x <- field_patterns(d, span = c(1999, 2008), burn_in = 2)
+  prod <- field_production(d, span = c(1999, 2008), burn_in = 2)
+  expect_equal(x$years$year, 2003:2008)
+  expect_equal(x$years$year, field_patterns(prod)$years$year)
+  expect_equal(field_share(d, d, span = c(1999, 2008), burn_in = 2)$burn_in, x$burn_in)
+  expect_equal(x$burn_in, field_growth(d, span = c(1999, 2008), burn_in = 2)$burn_in)
+  expect_equal(field_patterns(d)$changes$year, 2005)
+  fit <- field_periods(d, change = 2005)
+  expect_equal(fit$periods$from, c(2001, 2005))
+  expect_error(field_periods(d, change = 2005, validation = 6), "validation")
+  expect_error(field_periods(data.frame(PY = 2001), drop_last = TRUE), "drop_last")
+  years <- data.frame(pub = d$PY)
+  expect_equal(field_periods(years, year = "pub", drop_last = TRUE)$fitted$year, 2001:2007)
+  expect_equal(field_workforce(d)$workforce$authors, rep(2, 8))
+  expect_equal(field_share(d, parent = prod, span = c(2003, 2008))$share$percent, rep(100, 6))
+  expect_equal(get_results(field_sensitivity(d, burn_in = c(0, "10%", 5, "mid")))$first_year,
+               c(2001, 2002, 2006, 2005))
+  expect_warning(short <- field_sensitivity(d, drop_last = TRUE), "Insufficient years")
+  expect_equal(nrow(get_results(short)), 3)
+})
+
+test_that("pattern units and series selection match the named inputs", {
+  d <- data.frame(PY = rep(2001:2008, each = 5), DT = rep(c("A","A","A","B","B"), 8))
+  t <- type_trends(d)
+  recent <- get_results(t, table = "trends", span = c(2007, NA), columns = c("name", "papers"))
+  expect_equal(recent$name, c("A", "A", "B", "B"))
+  cp <- suppressMessages(field(d, "production", compare = "type"))
+  expect_identical(get_results(cp, type = "main"), get_results(cp, "trends"))
+  expect_length(get_results(cp, type = "detailed"), 0L)
+  a <- field_patterns(t, n = 1)
+  expect_equal(a$years$value, rep(3, 8))
+  expect_equal(unique(a$years$name), "A")
+  expect_equal(a$motifs$eligible, 1)
+  expect_equal(field_patterns(t, measure = "rank", n = 1)$years$value, rep(1, 8))
+  expect_equal(field_patterns(t, measure = "percent", n = 1)$years$value, rep(60, 8))
+  expect_equal(get_results(a, table = "years", measure = "A")$year, 2001:2008)
+  expect_equal(field_patterns(t, motif = "flat flat", width = 2)$motifs$count, 12)
+  for (type in c("phases", "states", "motifs", "regimes")) {
+    expect_s3_class(.figure_made(a, type), "ggplot")
+    expect_s3_class(plot(a, type = type), "ggplot")
+  }
+  step <- field_patterns(data.frame(PY = rep(2001:2008, rep(c(2, 7), each = 4))))
+  expect_equal(plot_regimes(step, span = c(2006, 2008))$layers[[1]]$data$band, "after")
+})
+
+test_that("selecting columns or rows does not discard section identities", {
+  d <- data.frame(PY = rep(2001:2012, 1:12))
+  b <- field(d, analysis = c("growth", "production"))
+  expect_named(get_results(b, analysis = "growth", type = "detailed"), "fitted")
+  expect_identical(get_results(b$production, type = "main"), get_results(b$production, "trends"))
+  short <- field_production(d, burn_in = 1)
+  expect_identical(get_results(short), get_results(short, "trends"))
+  expect_error(get_results(b$growth, table = "growth", type = "detailed"), "type")
+  parts <- get_results(b$growth, table = "growth", columns = c("measure", "value"), combined = FALSE)
+  expect_named(parts, c("Summary", "Estimates"))
+  expect_named(parts$Summary, c("measure", "value"))
+  expect_equal(nrow(parts$Estimates), 3)
+  expect_error(get_results(b$growth, table = "growth", span = c(2001, 2002)), "span")
+  expect_named(get_results(b$growth, table = "growth", measure = c("papers", "growth_percent_per_year"),
+                           combined = FALSE), c("Summary", "Estimates"))
+  expect_equal(get_results(b$growth, table = "growth", measure = "papers")$value, nrow(d))
+})
+
+test_that("category and work columns share separators and reference inputs are explicit", {
+  d <- data.frame(PY = 2001:2003, id = c("w1","w2","w3"),
+                  works = c("", "w1", "w1|w2"), category = c("A|B", "A", "B"))
+  flows <- field_exchange(d, by = "category", column = "works", sep = "|")
+  expect_setequal(flows$exchange$cited, c("A", "B"))
+  expect_equal(sum(flows$exchange$links), 3)
+  lookup <- data.frame(work = "w1", category = "A")
+  expect_error(field_integration(d, by = "category", classification = lookup), "either")
+  expect_error(field_cohesion(d, column = "works", cited = lookup), "either")
+  a <- data.frame(PY = c(2001, 2001), id = 1:2, CR = "Smith J, 1999, JOURNAL, V1, P1")
+  cited <- reference_extract(a, id = "id")
+  a$CR <- NULL
+  expect_equal(field_cohesion(a, cited = cited)$cohesion$cosine, 1)
+})

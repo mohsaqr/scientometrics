@@ -3,12 +3,15 @@
 \name{knit_print}
 \alias{knit_print}
 \alias{knit_print.scientometrics_result}
+\alias{knit_print.scientometrics_bundle}
 \alias{knit_print.scientometrics_table}
 \alias{knit_print.scientometrics_table_list}
 \alias{knit_print.scientometrics_analysis}
 \title{Show a result as HTML tables in a Quarto or R Markdown document}
 \usage{
-\method{knit_print}{scientometrics_result}(x, options = list(), n = NULL, ...)
+\method{knit_print}{scientometrics_result}(x, options = list(), n = NULL, ..., combined = TRUE)
+
+\method{knit_print}{scientometrics_bundle}(x, options = list(), n = NULL, ..., combined = FALSE)
 
 \method{knit_print}{scientometrics_table}(x, options = list(), n = NULL, ...)
 
@@ -18,7 +21,7 @@
 }
 \arguments{
 \item{x}{A result of the package: a \code{scientometrics_result}, a
-\code{scientometrics_analysis}, or a table or the list of tables that
+\code{scientometrics_analysis}, a subject bundle, or a table or the list of tables that
 \code{\link[=get_results]{get_results()}} returns.}
 
 \item{options}{The chunk options, given by knitr. Two are read: \code{rows},
@@ -33,6 +36,10 @@ of at most 50 rows, and the first 20 rows of a longer one (50 and 20
 are the \code{n} the result was made with, when that is more).}
 
 \item{...}{Not used.}
+
+\item{combined}{With \code{FALSE}, show each section under its own heading.
+This is the default for subject bundles. For a single result the
+default is one table with a section column.}
 }
 \value{
 A \code{knit_asis} object, the HTML of the tables as one string,

@@ -1179,17 +1179,17 @@ test_that("the set of tables of every field prints, stacks and draws each field"
 
 test_that("get_results() names the tables of a result, a set, an analysis and a network", {
   followed <- .trends(tested_papers(), "keywords", n = 4)
-  expect_identical(names(get_results(followed)), c("trends", "tests"))
+  expect_identical(names(get_results(followed, type = "all")), c("trends", "tests"))
   # Each table by its name is the table as.data.frame() gives by the same name.
   invisible(lapply(c("trends", "tests"), \(name) {
     # get_results() marks its tables for documents (class scientometrics_table); the data are the same.
     expect_equal(get_results(followed, analysis = name), as.data.frame(followed, table = name), ignore_attr = c("class", "asked"))
     expect_s3_class(get_results(followed, analysis = name), c("scientometrics_table", "data.frame"), exact = TRUE)
   }))
-  expect_true(all(vapply(get_results(followed), is.data.frame, logical(1))))
+  expect_true(all(vapply(get_results(followed, type = "all"), is.data.frame, logical(1))))
   # A set: the main table of each field under the field, a further table under field_table.
   spread <- .distribution(hand_papers())
-  expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(get_results(spread))))
+  expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(get_results(spread, type = "all"))))
   report <- suppressMessages(data_descriptives(hand_papers(), references = FALSE, current_year = 2026, seed = 1))
   expect_equal(get_results(report, "frequencies_authors"), plain(.frequencies(hand_papers(), what = "authors")),
                ignore_attr = "class")
@@ -1199,7 +1199,7 @@ test_that("get_results() names the tables of a result, a set, an analysis and a 
   skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   network <- networks(hand_papers(), network = "authors")
-  expect_identical(names(get_results(network)), c("nodes", "edges", "measures", "properties", "construction"))
+  expect_identical(names(get_results(network, type = "all")), c("nodes", "edges", "measures", "properties", "construction"))
   expect_error(get_results(network, analysis = "nothing"), class = "scientometrics_bad_input")
 })
 

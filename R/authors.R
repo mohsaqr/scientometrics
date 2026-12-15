@@ -548,7 +548,8 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #' @param burn_in Number of initial calendar years used only as history, with
-#'   measures `NA`; a non-negative integer. Default 1.
+#'   measures `NA`. Accepts years, fractions, percentages or `"mid"` as in
+#'   [field_periods()]. Default 1.
 #' @param repeat_links Whether to add `percent_repeat_links`; `TRUE` or
 #'   `FALSE`. Default `FALSE`.
 #' @param gender Analysis of newcomers by gender, from the `gender` column of
@@ -599,11 +600,12 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #' )
 #' authorship_joiners(papers)
 #' @export
-authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL) {
-  .bb_whole(burn_in, "burn_in", least = 0)
+authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL, drop = NULL) {
   if (!(isTRUE(repeat_links) || isFALSE(repeat_links))) .bad_input("`repeat_links` must be TRUE or FALSE")
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_check(.bb_drop(data, drop)), span)
   long <- .ay_long(data, sep, "authorship_joiners")
+  period <- setdiff(seq(min(long$year), max(long$year)), drop)
+  skipped <- .burn_count(burn_in, length(period))
   code <- match(long$author, unique(long$author))
   first_year <- .bb_extreme_by(long$year, code, max(code))
   newcomer <- first_year[code] == long$year
@@ -651,7 +653,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   table$percent_fully_fresh <- 100 * by_team(as.numeric(touched == 0))
   if (repeat_links) table$percent_repeat_links <- 100 * by_team(prior_links, sum) / by_team(links, sum)
   # A year with nothing before it has no newcomers and no fresh teams to speak of.
-  history <- years < min(years) + burn_in
+  history <- years %in% utils::head(period, min(skipped, length(period)))
   table[history, setdiff(names(table), c("year", "papers", "authorships", "multi_authored"))] <- NA
   if (any(history)) {
     message(sprintf("authorship_joiners: %s %s as history only; %s NA", paste(years[history], collapse = ", "),
@@ -746,8 +748,8 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #' @param buffer Number of final years in which a last paper is not an exit; a
 #'   non-negative integer. Default 3; with 0, every last paper is an exit.
-#' @param burn_in Number of initial calendar years whose cohorts are excluded;
-#'   a non-negative integer. Default 0.
+#' @param burn_in Initial years whose cohorts are excluded. Accepts years,
+#'   fractions, percentages or `"mid"` as in [field_periods()]. Default 0.
 #' @param transients Whether authors with one paper are included in the
 #'   survival estimates; `TRUE` or `FALSE`. Default `TRUE`.
 #' @param conf_level Confidence level of the intervals, between 0 and 1.
@@ -810,15 +812,16 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #' stay
 #' @export
 authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,
-                            sep = ";", span = NULL) {
+                            sep = ";", span = NULL, drop = NULL) {
   .bb_whole(buffer, "buffer", least = 0)
-  .bb_whole(burn_in, "burn_in", least = 0)
   if (!(isTRUE(transients) || isFALSE(transients))) .bad_input("`transients` must be TRUE or FALSE")
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_check(.bb_drop(data, drop)), span)
   long <- .ay_long(data, sep, "authorship_survival")
+  period <- setdiff(seq(min(long$year), max(long$year)), drop)
+  skipped <- .burn_count(burn_in, length(period))
   start <- min(long$year)
   end <- max(long$year)
   code <- match(long$author, unique(long$author))
@@ -826,11 +829,11 @@ authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE
                        last = as.vector(tapply(long$year, code, max)),
                        papers = tabulate(code),
                        lead = as.vector(rowsum(as.integer(long$position == 1L), code, reorder = TRUE)) > 0L)
-  early <- career$first < start + burn_in
+  early <- career$first %in% utils::head(period, min(skipped, length(period)))
   if (all(early)) .bad_input("`burn_in` leaves no cohort: the data covers fewer years")
   if (any(early)) {
     message(sprintf("authorship_survival: the cohorts of %s to %s (%s authors) are left out by `burn_in`", format(start),
-                    format(start + burn_in - 1), format(sum(early), big.mark = ",")))
+                    format(period[skipped]), format(sum(early), big.mark = ",")))
     career <- career[!early, , drop = FALSE]
   }
   gender <- .gd_arg(gender)

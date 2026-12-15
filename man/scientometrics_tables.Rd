@@ -49,11 +49,11 @@ frame, and draw it.
 first column \code{what}. A column that one field's table lacks (such as
 \code{papers_fractional}, which only the authors have) is \code{NA} for the other
 fields. With \code{table}, it returns the main table of one field. \code{\link[=get_results]{get_results()}}
-hands over every table of the set, further tables included, as a named
-list.
+returns a named list of main tables. Use \code{type = "all"} to include
+supplementary tables.
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for every table of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
+\code{\link[=get_results]{get_results()}} to select tables of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
 \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}}, which make it.
 }
 \keyword{internal}

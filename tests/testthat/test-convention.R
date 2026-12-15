@@ -59,8 +59,9 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   # Every analysis of every subject is a function of the package.
   named <- unlist(lapply(.subjects, \(entry) paste0(entry$prefix, "_", c(entry$core, entry$more))))
   expect_true(all(vapply(named, exists, logical(1), mode = "function")))
-  # The tables: the main table of each analysis, of one, or another table of one.
-  expect_identical(names(get_results(core)), names(core))
+  expect_identical(names(get_results(core, type = "all")), c(names(core), "trends_tests"))
+  expect_identical(names(get_results(core, type = "main")), names(core))
+  expect_identical(names(get_results(core, type = "detailed")), "trends_tests")
   # The table of the subject carries the `n` it was asked with, for the rows a document shows; the values are the same.
   expect_equal(as.data.frame(get_results(core, analysis = "trends")), table_of(keyword_trends(yearly)), ignore_attr = "asked")
   expect_true("slope" %in% names(get_results(core, analysis = "trends", table = "tests")))
@@ -212,7 +213,7 @@ test_that("plot() of several analyses gives an argument to the figures that take
   plain <- plot(whole)
   skip_if_not("trends" %in% names(plain))
   apart <- suppressMessages(plot(whole, combined = FALSE))
-  # Every figure drawn before is drawn still; the trends are one figure per section, a figure of one panel is itself.
+  # Every figure drawn before is drawn still; the trends are one figure per indicator, a figure of one panel is itself.
   expect_named(apart, names(plain))
   expect_s3_class(apart$trends, "scientometrics_figures")
   expect_identical(length(apart$trends), length(plot(whole, analysis = "trends", combined = FALSE)))

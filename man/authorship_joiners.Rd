@@ -22,7 +22,8 @@ authorship_joiners(
 data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 
 \item{burn_in}{Number of initial calendar years used only as history, with
-measures \code{NA}; a non-negative integer. Default 1.}
+measures \code{NA}. Accepts years, fractions, percentages or \code{"mid"} as in
+\code{\link[=field_periods]{field_periods()}}. Default 1.}
 
 \item{repeat_links}{Whether to add \code{percent_repeat_links}; \code{TRUE} or
 \code{FALSE}. Default \code{FALSE}.}

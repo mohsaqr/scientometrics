@@ -63,12 +63,12 @@ test_that("numbers are written for reading, by hand", {
   expect_lte(nchar(written$text), 80L)
 })
 
-test_that("a result is one HTML table per table of get_results(), whatever `n`", {
+test_that("a result is one HTML table per stored table, whatever `n`", {
   three <- three_fields(data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A"), DE = c("A;B", "A", "B"),
                                    SO = c("J1", "J1", "J2"), PY = c(2020, 2021, 2022)))
   counted <- \(shown) lengths(regmatches(shown, gregexpr("<table", shown, fixed = TRUE)))
-  expect_equal(counted(knitr::knit_print(three)), length(get_results(three)))
-  expect_equal(counted(knitr::knit_print(three, n = 1)), length(get_results(three)))
+  expect_equal(counted(knitr::knit_print(three)), length(get_results(three, type = "all")))
+  expect_equal(counted(knitr::knit_print(three, n = 1)), length(get_results(three, type = "all")))
   # The first table under the title of the result, the second under its name.
   shown <- knitr::knit_print(three)
   expect_match(shown, "<strong>Three fields: authors, keywords and sources</strong>", fixed = TRUE)

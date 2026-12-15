@@ -40,7 +40,12 @@
   shown <- formals(engine)
   shown$what <- NULL
   shown[names(defaults)] <- defaults
-  formals(wrapper) <- if (with_plus) c(shown, alist(plus = FALSE)) else shown
+  if (with_plus) {
+    # Keyword options precede the common year controls in the public API.
+    position <- match("drop", names(shown), nomatch = length(shown) + 1L) - 1L
+    shown <- append(shown, alist(plus = FALSE), after = position)
+  }
+  formals(wrapper) <- shown
   wrapper
 }
 
@@ -331,12 +336,22 @@ institution_timing <- .for_subject(.trend_topics, "institutions")
 #' @rdname keyword_timing
 #' @export
 type_timing <- .for_subject(.trend_topics, "document_types")
+
 #' @rdname keyword_descriptives
+#' @param burn_in For `field_descriptives()`, omit initial years as described in [field_periods()].
 #' @export
 field_descriptives <- function(data, column = NULL, sep = ";", current_year = as.numeric(format(Sys.Date(), "%Y")),
-                               references = TRUE, span = NULL, every = NULL, remove = NULL) {
-  frame <- parent.frame()
-  .forward(match.call(), .describe, frame)
+                               references = TRUE, span = NULL, every = NULL, remove = NULL, drop = NULL, burn_in = 0) {
+  papers <- .bb_drop(data, drop)
+  burn <- .field_burn(.bb_years(.bb_span(.bb_check(papers), span)$PY), burn_in, drop)
+  call <- match.call()
+  call$drop <- call$burn_in <- NULL
+  if (!is.null(burn)) call$span <- c(burn$first_year, burn$to)
+  call$growth_drop <- drop
+  call$growth_start <- burn$first_year
+  result <- .forward(call, .describe, parent.frame(), data = papers)
+  if (!is.null(burn)) result[["burn_in"]] <- burn
+  result
 }
 
 #' @rdname keyword_trends
@@ -368,6 +383,10 @@ source_hindex <- .for_subject(.hindex, "sources")
   }
   if (kind == "trend" && !identical(about$what, "documents")) {
     return(c("lines", "bands", "highlight", "panels", "bubble", "index", "distribution", "citations"))
+  }
+  if (kind == "patterns") {
+    kinds <- c("regimes", "phases", "states", "motifs")
+    return(if (is.null(about$motif)) kinds else c("motifs", kinds[1:3]))
   }
   if (kind == "cooccurrence") return(c("matrix", "heatmap", "stacked", "contrast", "rose", "marimekko"))
   character()
@@ -493,9 +512,7 @@ source_hindex <- .for_subject(.hindex, "sources")
 # The arguments every figure reads alike are checked once, before any figure is drawn: a wrong value of one is an
 # error of the call, and is not read as "this figure does not take it".
 .bundle_given_checked <- function(given) {
-  if ("combined" %in% names(given) && !(isTRUE(given$combined) || isFALSE(given$combined))) {
-    .bad_input("`combined` must be TRUE or FALSE")
-  }
+  if ("combined" %in% names(given)) .bb_check_combined(given$combined)
   if ("n" %in% names(given) && !is.null(given$n)) .bb_n(given$n)
   if ("span" %in% names(given)) .rf_check_span(given$span)
   .bb_check_ticks(given$ticks, given$rolling)
@@ -510,6 +527,14 @@ source_hindex <- .for_subject(.hindex, "sources")
 # own. Such a function returns no ranking of entries, so its `n` is what `n` is for any table that is not a
 # ranking: how many rows of its tables are shown (.bb_rows_of()). It is checked before anything is computed and
 # kept on the result. Every other argument goes to the function as the user wrote it.
+# New trailing options stay after the pre-existing display arguments. Earlier
+# positional options of authorship_joiners() and authorship_survival() stay put.
+.display_args <- function(inner, controls) {
+  args <- formals(inner)
+  trailing <- identical(utils::tail(names(args), 1L), "burn_in")
+  append(args, controls, after = length(args) - trailing)
+}
+
 .with_plot <- function(inner) {
   adds_n <- !("n" %in% names(formals(inner)))
   outer <- function() {
@@ -525,7 +550,7 @@ source_hindex <- .for_subject(.hindex, "sources")
     if (adds_n) result <- .bb_asked(result, rows)
     .drawn(result, plot)
   }
-  formals(outer) <- c(formals(inner), if (adds_n) alist(n = 20), alist(plot = FALSE))
+  formals(outer) <- .display_args(inner, c(if (adds_n) alist(n = 20), alist(plot = FALSE)))
   outer
 }
 
@@ -543,6 +568,10 @@ source_hindex <- .for_subject(.hindex, "sources")
 #' `plot_index()` (each entry against its first year),
 #' `plot_distribution()` (the shares of each year), `plot_citations()`
 #' (with the citations per paper) and [plot_bands()].
+#'
+#' For [field_patterns()], `plot_phases()` shades local trends, `plot_states()`
+#' shows annual movements, `plot_motifs()` highlights matches and
+#' `plot_regimes()` displays the fitted periods.
 #'
 #' For a result of two fields crossed (`keyword_cooccurrence()` and the
 #' like): `plot_matrix()`, `plot_heatmap()`, `plot_stacked()`,
@@ -576,6 +605,22 @@ source_hindex <- .for_subject(.hindex, "sources")
 #' @seealso [plot_bar()], [plot_bands()], [plot_save()]
 #' @export
 plot_lines <- function(x, n = NULL, ...) .bb_plot_kind(x, "lines", n = n, ...)
+
+#' @rdname plot_lines
+#' @export
+plot_phases <- function(x, n = NULL, ...) .bb_plot_kind(x, "phases", n = n, ...)
+
+#' @rdname plot_lines
+#' @export
+plot_states <- function(x, n = NULL, ...) .bb_plot_kind(x, "states", n = n, ...)
+
+#' @rdname plot_lines
+#' @export
+plot_motifs <- function(x, n = NULL, ...) .bb_plot_kind(x, "motifs", n = n, ...)
+
+#' @rdname plot_lines
+#' @export
+plot_regimes <- function(x, n = NULL, ...) .bb_plot_kind(x, "regimes", n = n, ...)
 
 #' @rdname plot_lines
 #' @export
@@ -718,7 +763,10 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     if (!(isTRUE(plot) || (is.character(plot) && length(plot) == 1L && !is.na(plot)))) {
       .bad_input("`plot` must be TRUE, FALSE or the kind of a figure, such as \"bar\"")
     }
-    .bundle_figures(made[!refused], \(part) .figure_shown(part, plot))
+    if (isTRUE(plot)) {
+      figures <- .bundle_figures(made[!refused], \(part) graphics::plot(part, combined = FALSE))
+      invisible(lapply(figures, print))
+    } else .bundle_figures(made[!refused], \(part) .figure_shown(part, plot))
   }
   results
 }
@@ -836,7 +884,11 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   the groups of `compare`, or the three values with the most papers.", "#'",
     "#' @return With one analysis named: the result of its function. Otherwise a",
     "#'   `scientometrics_bundle`, a list of results named by their analysis.",
-    "#'   Printing it lists the analyses and their rows.",
+    "#'   Printing it lists the analyses and their rows. Use `print(x, combined = FALSE)`",
+    "#'   to show the tables by analysis and section. Use `plot(x, combined = TRUE)`",
+    "#'   to show panels together. By default each panel has its own figure.",
+    "#'   `get_results(x)` returns the main results. Use `type = \"all\"`",
+    "#'   for all stored tables or `type = \"detailed\"` for supplementary tables only.",
     sprintf("#'   `get_results(x, analysis = \"%s\")` takes the main table of one; with", first),
     "#'   `table`, another of its tables. An analysis the data cannot support is",
     "#'   left out, and printing the bundle names it with the reason. With",
@@ -854,7 +906,7 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#' first_two <- paste(siemens, ferguson, sep = \"; \")",
     "#' last_two <- paste(ferguson, gasevic, sep = \"; \")",
     "#' papers <- data.frame(",
-    "#'   PY = rep(2018:2022, each = 4),",
+    if (subject == "field") "#'   PY = rep(2018:2022, times = 2:6)," else "#'   PY = rep(2018:2022, each = 4),",
     "#'   AU = rep(c(\"KIM J; LEE A\", \"LEE A\", \"CHO M; KIM J\", \"PARK S\"), 5),",
     "#'   DE = c(\"MOOC\", \"MOOC\", \"MOOC\", \"MOOC\", \"AI; MOOC\", \"MOOC\", \"MOOC\", \"LMS\",",
     "#'          \"AI; MOOC\", \"AI\", \"MOOC\", \"LMS\", \"AI\", \"AI; MOOC\", \"AI\", \"LMS\",",
@@ -866,26 +918,24 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   AU1_CO = rep(c(\"KOREA\", \"NORWAY\", \"KOREA\", \"FINLAND\"), 5),",
     "#'   CR = rep(c(first_two, siemens, last_two, gasevic), 5)",
     "#' )",
-    # A subject whose analyses need a suggested package runs its example only where that package is installed.
+    # Keep the table and plot as separate visible expressions in pkgdown.
     if (!is.null(.subject_example_needs[[subject]])) {
-      sprintf("#' if (%s) {", paste(sprintf("requireNamespace(\"%s\", quietly = TRUE)", .subject_example_needs[[subject]]),
-                                    collapse = " && "))
+      needs <- paste(sprintf("requireNamespace(\"%s\", quietly = TRUE)", .subject_example_needs[[subject]]),
+                     collapse = " && ")
+      c(sprintf("#' found <- if (%s) {", needs), sprintf("#'   %s(papers)", subject), "#' }",
+        "#' if (!is.null(found)) found",
+        "#' if (!is.null(found)) tables <- get_results(found, combined = FALSE)",
+        "#' if (!is.null(found)) plot(found, combined = FALSE)")
+    } else {
+      c(sprintf("#' found <- %s(papers)", subject), "#' found",
+        "#' # Keep each section as a separate data frame",
+        "#' tables <- get_results(found, combined = FALSE)",
+        "#' # Draw each panel at full size",
+        "#' plot(found, combined = FALSE)")
     },
-    sprintf("#' found <- %s(papers)", subject), "#' found",
-    sprintf("#' get_results(found, analysis = \"%s\")", names(.subject_example(subject))),
-    "#' # The figure of every core analysis, each drawn once, from the result already made",
-    "#' plot(found)",
-    if (!is.null(.subject_example_needs[[subject]])) "#' }",
-    sprintf("#' @seealso [get_results()] for the tables of the result; %s for the other subjects.",
-            paste(sprintf("[%s()]", setdiff(names(.subjects), subject)), collapse = ", ")),
+    "#' @seealso [get_results()] for the tables of the result.",
     "#' @family subjects", "#' @export")
   sub("^#' ?", "", lines)
-}
-# The analysis shown in the example of a subject: its first core analysis, or the one the small example supports.
-.subject_example <- function(subject) {
-  shown <- c(citations = "distribution")
-  word <- if (subject %in% names(shown)) shown[[subject]] else .subjects[[subject]]$core[1L]
-  stats::setNames(subject, word)
 }
 
 #' @eval .subject_help("authors")
@@ -949,27 +999,49 @@ institutions <- function(data, analysis = "core", plot = FALSE, span = NULL, dro
 }
 
 #' @eval .subject_help("field")
+#' @details Use `field(data, burn_in = "10%")` to skip the opening tenth
+#'   of the eligible years in each analysis. For a bundle `x`, inspect the
+#'   window of the growth model with `get_results(x, "growth", table = "burn_in")`.
+#'   With `compare`, each group uses its own eligible years.
+#' @seealso For separate analyses of changes in a field, see
+#'   [field_periods()], [field_sensitivity()], [field_patterns()], [field_share()], [field_decomposition()],
+#'   [field_workforce()], [field_cohesion()], [field_uptake()], [field_canon()],
+#'   [field_integration()] and [field_exchange()]. See also [learning_analytics].
+#' @inheritParams field_periods
 field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
-                  compare = NULL, groups = NULL) {
-  .subject("field", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
+                  compare = NULL, groups = NULL, burn_in = 0) {
+  if (missing(burn_in)) return(.subject("field", data, analysis, plot, span, drop, ..., compare = compare, groups = groups))
+  .subject("field", data, analysis, plot, span, drop, ..., burn_in = burn_in, compare = compare, groups = groups)
 }
 
-#' @noRd
+#' @rdname scientometrics_result
 #' @export
-print.scientometrics_bundle <- function(x, ...) {
+print.scientometrics_bundle <- function(x, ..., combined = TRUE, n = NULL) {
+  .bb_check_combined(combined)
+  if (!is.null(n)) n <- .bb_n(n)
   subject <- attr(x, "subject")
   skipped <- attr(x, "skipped")
   cat(sprintf("%s(): %d analys%s\n", subject, length(x), if (length(x) == 1L) "is" else "es"))
-  rows <- vapply(unclass(x), \(one) {
-    table <- if (inherits(one, "scientometrics_result")) as.data.frame(one) else one
-    if (is.data.frame(table)) sprintf("%s rows", format(nrow(table), big.mark = ",")) else class(one)[1L]
-  }, character(1))
-  cat(sprintf("  %-14s %s\n", names(x), rows), sep = "")
+  if (!combined) {
+    for (name in names(x)) {
+      cat("\n", name, "\n", sep = "")
+      part <- x[[name]]
+      if (inherits(part, "scientometrics_result")) print(part, n = n, combined = FALSE)
+      else if (is.data.frame(part)) .bb_print_table(part, n)
+      else print(part)
+    }
+  } else {
+    rows <- vapply(unclass(x), \(one) {
+      table <- if (inherits(one, "scientometrics_result")) as.data.frame(one) else one
+      if (is.data.frame(table)) sprintf("%s rows", format(nrow(table), big.mark = ",")) else class(one)[1L]
+    }, character(1))
+    cat(sprintf("  %-14s %s\n", names(x), rows), sep = "")
+  }
   if (nrow(skipped) > 0L) {
     cat("Left out:\n")
     cat(sprintf("  %-14s %s\n", skipped$analysis, skipped$reason), sep = "")
   }
-  cat(sprintf("Take a table with get_results(x, analysis = \"%s\")\n", names(x)[1L]))
+  if (combined) cat(sprintf("Take a table with get_results(x, analysis = \"%s\")\n", names(x)[1L]))
   invisible(x)
 }
 
@@ -983,7 +1055,8 @@ as.data.frame.scientometrics_bundle <- function(x, row.names = NULL, optional = 
 
 #' @rdname scientometrics_result
 #' @export
-plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
+plot.scientometrics_bundle <- function(x, analysis = NULL, ..., combined = FALSE) {
+  .bb_check_combined(combined)
   parts <- unclass(x)
   attributes(parts) <- list(names = names(x))
   if (!is.null(analysis)) {
@@ -991,9 +1064,11 @@ plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
     if (!analysis %in% names(parts)) {
       .bad_input(sprintf("there is no analysis \"%s\"; there are %s", analysis, paste(dQuote(names(parts), FALSE), collapse = ", ")))
     }
-    return(graphics::plot(parts[[analysis]], ...))
+    return(graphics::plot(parts[[analysis]], ..., combined = combined))
   }
-  drawn <- if (...length() == 0L) .bundle_figures(parts, graphics::plot) else .bundle_figures_given(parts, list(...))
+  drawn <- if (...length() == 0L) {
+    .bundle_figures(parts, \(part) graphics::plot(part, combined = combined))
+  } else .bundle_figures_given(parts, list(..., combined = combined))
   if (length(drawn) == 0L) .bad_input("no analysis of this result has a figure")
   structure(drawn, class = "scientometrics_figures")
 }
@@ -1224,6 +1299,8 @@ list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir =
 
 .analyses <- unique(c(
   unlist(lapply(.subjects, \(entry) paste0(entry$prefix, "_", c(entry$core, entry$more))), use.names = FALSE),
+  "field_periods", "field_sensitivity", "field_patterns", "field_share", "field_decomposition", "field_workforce", "field_cohesion",
+  "field_integration", "field_uptake", "field_canon", "field_exchange",
   "type_descriptives", "type_trends", "type_distribution", "type_concentration", "type_thresholds", "type_timing",
   "keyword_cooccurrence", "author_cooccurrence", "source_cooccurrence", "country_cooccurrence",
   "institution_cooccurrence", "type_cooccurrence", "team_impact", "paper_novelty", "gender_authorship", "gender_descriptives",
@@ -1235,14 +1312,15 @@ list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir =
 list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = environment(.subject)))), .analyses),
          envir = environment(.subject))
 
-# The tables of a result of several analyses: the main table of each; of one, its main table or another.
+# Collect stored tables before applying the requested type. A named analysis selects its main table unless another is requested.
 .bundle_get <- function(x, analysis, measure, table) {
   held <- unclass(x)
   attributes(held) <- list(names = names(x))
-  main <- \(one) if (inherits(one, "scientometrics_result")) .bb_tables(one)[[1L]] else .bb_as_table(one)
   if (is.null(analysis)) {
     if (!(is.null(measure) && is.null(table))) .bad_input("`measure` and `table` choose within one analysis: name it in `analysis`")
-    return(lapply(held, main))
+    # Keep the display settings of each analysis, just as when selected by name.
+    tables <- lapply(held, \(one) if (is.data.frame(one)) list(.bb_as_table(one)) else .bb_tables(one))
+    return(.bb_table_list(.bb_every_table(tables), names(held)))
   }
   .bb_one_string(analysis, "analysis")
   if (!analysis %in% names(held)) {
@@ -1253,7 +1331,7 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
     if (!(is.null(measure) && is.null(table))) .bad_input(sprintf("the analysis \"%s\" is one table", analysis))
     return(.bb_as_table(one))
   }
-  get_results(one, analysis = table %||% names(.bb_tables(one))[1L], measure = measure)
+  .bb_selected_tables(one, table %||% names(.bb_tables(one))[1L], measure, NULL)
 }
 
 # ---- `verbose`, said once for every verb that takes it -------------------------------------------
@@ -1650,7 +1728,7 @@ NULL
     progress$done()
     if (result$visible) result$value else invisible(result$value)
   }
-  formals(outer) <- c(formals(inner), alist(verbose = FALSE))
+  formals(outer) <- .display_args(inner, alist(verbose = FALSE))
   outer
 }
 

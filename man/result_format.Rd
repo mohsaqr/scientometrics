@@ -48,6 +48,12 @@ unless \code{case = "asis"}, whole numbers are written with thousands
 separators and no decimals (years and ranks without separators), other
 numbers with one decimal, and missing values as empty cells. The result
 itself is not changed.
+
+For \code{\link[=field_growth]{field_growth()}}, the estimates and confidence limits are shown to
+two decimals, counts as integers. Estimates include the interval at the
+confidence level of the fit. The summary contains the four measures without
+intervals. Notes wrap within the table. Include
+\verb{\\usepackage\{booktabs,array,caption\}} in the LaTeX preamble.
 }
 \examples{
 papers <- data.frame(

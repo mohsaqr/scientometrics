@@ -311,7 +311,7 @@
   # Fewer than four years with keywords give no test: the keywords keep their rows, without a trend.
   tests <- .ft_entry_tests(counted, years, papers, conf_level, adjust) %||% .ks_untested(followed, rowSums(r), adjust)
   at <- match(tests$name, followed)
-  # The years of all the papers that use the keyword, the years before the span too.
+  # The years of all the papers that use the keyword, including the burn-in years.
   when <- split(used$year[used$key %in% followed], factor(used$key[used$key %in% followed], levels = followed))
   age <- vapply(when, \(v) c(min(v), stats::quantile(v, c(0.25, 0.5, 0.75), names = FALSE, type = 7), mean(v)), numeric(5))
   share <- 100 * sweep(r, 2L, ifelse(papers > 0, papers, NA_real_), "/")
@@ -359,10 +359,11 @@
 # its first year to its last; it has left when the last year of the data does
 # not use it. The share still in use after 1, 2, ... years, by the
 # product-limit method.
-.ks_survival <- function(used, upto, conf_level) {
+.ks_survival <- function(used, upto, conf_level, start = NULL) {
   first <- tapply(used$year, used$key, min)
   last <- tapply(used$year, used$key, max)
   entered <- first > min(used$year)
+  if (!is.null(start)) entered <- entered & first >= start
   if (!any(entered)) return(NULL)
   time <- (last - first + 1)[entered]
   left <- (last < max(used$year))[entered]
@@ -519,10 +520,11 @@
 #' @param column Column of keywords analysed in place of `DE` or `ID`. Default
 #'   `NULL`.
 #'
-#' @return A `scientometrics_result` with five tables. `plot()` draws the annual
+#' @return A `scientometrics_result` with up to five tables and a `burn_in`
+#'   table when a positive burn-in is requested. `plot()` draws the annual
 #'   values with their intervals and Sen's line; `measure` selects indicators or
 #'   sections, such as `measure = c("keywords", "continuity")`, and `combined =
-#'   FALSE` gives one figure per section.
+#'   FALSE` gives one figure per indicator.
 #'
 #'   `get_results(x, "status")`, one row per indicator, `get_results(x, "years")`,
 #'   one row per indicator and year, and `get_results(x, "shares")`, one row per
@@ -533,7 +535,7 @@
 #'   * `keyword`: the keyword as first written;
 #'   * `papers`: number of papers in the years tested;
 #'   * `first_used`, `year_q1`, `year_median`, `year_q3`, `year_mean`: first year,
-#'     quartiles and mean of the publication years;
+#'     quartiles and mean of the publication years, including burn-in history;
 #'   * `first_percent`, `last_percent`: percentage of papers in the first and the
 #'     last year;
 #'   * `slope`, `slope_low`, `slope_high`: Sen's slope in percentage points per
@@ -558,8 +560,8 @@
 #'   * `percent_in_use`, `conf_low`, `conf_high`: percentage still in use and
 #'     confidence interval.
 #'
-#'   The table `survival` is absent when no keyword is first used after the first
-#'   year of the data.
+#'   Survival follows keywords first seen after the opening year of the data
+#'   and outside the burn-in period. The table is absent without eligible keywords.
 #'
 #' @section Conditions:
 #' * Error `scientometrics_bad_input`: invalid argument; `data` without rows, a
@@ -586,9 +588,11 @@
 #' status <- vocabulary_trends(papers, n = 8, leading = 3)
 #' status
 #' @export
+#' @param burn_in Initial years used as history only. Use `5`, `"10%"` or `"mid"` as in [field_periods()].
 vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_level = 0.95,
                            adjust = "none", leading = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
-                           survival_years = 10, column = NULL, sep = ";") {
+                           survival_years = 10, column = NULL, sep = ";", drop = NULL, burn_in = 0) {
+  data <- .bb_drop(data, drop)
   top <- leading
   what <- .bb_plus_field(plus)
   .rf_check_span(span)
@@ -609,17 +613,8 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   }
   field <- .bb_column(data, what, if (is.null(column)) NULL else .bb_tag_names(column))
   year <- .bb_years(data$PY)
-  per_year <- table(year[!is.na(year)])
-  years <- as.numeric(names(per_year))[per_year >= min_papers]
-  small <- as.numeric(names(per_year))[per_year < min_papers]
-  if (length(small) > 0L) {
-    message(sprintf("vocabulary_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
-                    format(min_papers), if (length(small) == 1L) "is" else "are"))
-  }
-  if (length(years) < 4L) {
-    .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
-                       if (is.null(span)) "" else " in the span"))
-  }
+  reporting <- .trend_years(year, burn_in, drop, min_papers, span, "vocabulary_trends")
+  years <- reporting$years
   # A last year with fewer than `min_papers` papers is not reported, and is not read.
   kept <- !is.na(year) & year <= max(years)
   data <- data[kept, , drop = FALSE]
@@ -628,8 +623,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   used <- read$used
   if (!any(used$year %in% years)) .bad_input(sprintf("no paper of these years has a keyword in `%s`", .bb_tidy_names(field)))
   per_paper <- tabulate(used$paper, nbins = nrow(data))
-  papers_of_year <- as.numeric(per_year[as.character(years)])
-  yearly <- .ks_yearly(used, per_paper, year, years, papers_of_year, conf_level, top, sample_papers)
+  yearly <- .ks_yearly(used, per_paper, year, years, reporting$papers, conf_level, top, sample_papers)
   about <- .ks_indicators[match(unique(yearly$indicator), .ks_indicators$indicator), , drop = FALSE]
   about$label <- sub("SAMPLE", format(attr(yearly, "sample_papers"), big.mark = ","), about$label, fixed = TRUE)
   about$label <- sub("TOP", format(top), about$label, fixed = TRUE)
@@ -641,7 +635,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   with_keywords <- as.numeric(tabulate(match(year[per_paper > 0L], years), nbins = length(years)))
   authors <- if ("AU" %in% names(data)) lapply(strsplit(as.character(data$AU), sep, fixed = TRUE), \(a) unique(trimws(a[!is.na(a)])))
   keywords <- .ks_keywords(used, followed, read$label, years, with_keywords, authors, conf_level, adjust, s, gamma)
-  survival <- .ks_survival(used, survival_years, conf_level)
+  survival <- .ks_survival(used, survival_years, conf_level, reporting$burn$first_year)
 
   status <- assembled$trends
   counted <- table(factor(status$trend, levels = c("rising", "falling", "no trend shown")))
@@ -650,7 +644,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
                      format(min(years)), format(max(years)), nrow(status), length(years), counted[["rising"]],
                      counted[["falling"]], counted[["no trend shown"]]),
              list(tables = list(years = assembled$years, shares = assembled$shares, keywords = keywords,
-                                survival = survival),
+                                survival = survival, burn_in = reporting$burn),
                   conf_level = conf_level, adjust = adjust, sample_papers = attr(yearly, "sample_papers")))
 }
 

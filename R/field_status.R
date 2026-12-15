@@ -285,6 +285,7 @@
                      stringsAsFactors = FALSE)
   used <- unique(used[!is.na(used$year) & used$year %in% years & !is.na(used$keyword) & nzchar(used$keyword), ,
                       drop = FALSE])
+  if (!nrow(used)) return(NULL)
   per_paper <- tabulate(used$paper, nbins = length(parts))
   with_keywords <- per_paper > 0L
   papers <- as.numeric(tabulate(match(year[with_keywords], years), nbins = length(years)))
@@ -342,10 +343,11 @@
   papers <- nrow(data)
   dated <- !is.na(year)
   has <- \(column) column %in% names(data)
-  filled <- \(column) .bb_cell_filled(data[[column]])
+  reported <- year %in% years
+  filled <- \(column) reported & .bb_cell_filled(data[[column]])
   series <- list(papers = .ft_rows(years, .ft_count(year, years, dated), n = .ft_count(year, years, dated)))
 
-  if (has("AU")) {
+  if (has("AU") && any(filled("AU"))) {
     # A missing author list is no author, not one: as authorship_collaboration() reads it.
     size <- .bb_tokens(data, "authors", NULL, sep)$per_paper
     authored <- dated & size > 0L
@@ -353,7 +355,7 @@
     series$collaborative_index <- .ft_mean(year, years, ifelse(authored, size, NA_real_), conf_level)
     series$collaborative_coefficient <- .ft_mean(year, years, ifelse(authored, 1 - 1 / size, NA_real_), conf_level)
     # An author is new in the year of the first paper the data holds: read among all the years of the data,
-    # the years before the span too. The first year of the data has nothing before it.
+    # including the burn-in years. The first year of the data has nothing before it.
     long <- .ay_long(data, sep, "field_trends")
     author <- match(long$author, unique(long$author))
     once <- .bb_first_of(author, long$year)
@@ -367,7 +369,7 @@
     # The authorships are not needed past here: freed before the countries are read.
     rm(long, author, once, seen, first, new)
   }
-  if (has("AU_CO")) {
+  if (has("AU_CO") && any(filled("AU_CO"))) {
     countries <- .bb_paper_countries(data, sep)$count
     series$international_collaboration <- .ft_share(year, years, countries > 1L, dated & countries > 0L, conf_level)
   }
@@ -390,8 +392,10 @@
                                                            numeric(1), USE.NAMES = FALSE),
                                             n = as.numeric(lengths(by_year, use.names = FALSE)))
   }
-  if (has("DE") && any(filled("DE"))) {
-    spread <- .ft_keyword_diversity(data$DE, year, years, sep, conf_level, sample_papers)
+  spread <- if (has("DE") && any(filled("DE"))) {
+    .ft_keyword_diversity(data$DE, year, years, sep, conf_level, sample_papers)
+  }
+  if (!is.null(spread)) {
     series[names(spread$series)] <- spread$series
     sample_papers <- spread$sample_papers
     themes <- .ft_keyword_continuity(data$DE, year, years, sep, conf_level)
@@ -627,10 +631,11 @@
 #' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
 #'   the type of figure, such as `"bar"`.
 #'
-#' @return A `scientometrics_result` with three tables. `plot()` draws the annual
+#' @return A `scientometrics_result` with three tables by default. A positive
+#'   burn-in adds a `burn_in` table with the reporting window. `plot()` draws the annual
 #'   values with their intervals and Sen's line; `measure` selects indicators or
 #'   sections, such as `measure = c("papers", "references")`, and `combined =
-#'   FALSE` gives one figure per section.
+#'   FALSE` gives one figure per indicator.
 #'
 #'   `get_results(x, "status")`, one row per indicator:
 #'   * `section`, `indicator`, `label`: group, name and description;
@@ -693,8 +698,11 @@
 #' status <- field_trends(papers)
 #' status
 #' @export
+#' @inheritParams field_periods
 field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
-                         min_papers = 1, sample_papers = NULL, sep = ";", cited = NULL) {
+                         min_papers = 1, sample_papers = NULL, sep = ";", cited = NULL, drop = NULL, burn_in = 0) {
+  data <- .bb_drop(data, drop)
+  if (!is.null(cited)) cited <- .bb_drop(cited, drop)
   .rf_check_span(span)
   # The papers of `span` are the corpus: nothing of another year is read.
   data <- .bb_cited(.bb_check(data), cited, "field_trends", span)
@@ -706,17 +714,8 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   .ft_check_test(conf_level, adjust)
   if (!(isTRUE(references) || isFALSE(references))) .bad_input("`references` must be TRUE or FALSE")
   year <- .bb_years(data$PY)
-  per_year <- table(year[!is.na(year)])
-  years <- as.numeric(names(per_year))[per_year >= min_papers]
-  small <- as.numeric(names(per_year))[per_year < min_papers]
-  if (length(small) > 0L) {
-    message(sprintf("field_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
-                    format(min_papers), if (length(small) == 1L) "is" else "are"))
-  }
-  if (length(years) < 4L) {
-    .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
-                       if (is.null(span)) "" else " in the span"))
-  }
+  reporting <- .trend_years(year, burn_in, drop, min_papers, span, "field_trends")
+  years <- reporting$years
   # A last year with fewer than `min_papers` papers is not reported, and is not read.
   kept <- !is.na(year) & year <= max(years)
   yearly <- .ft_yearly(data[kept, , drop = FALSE], year[kept], years, conf_level, recent, references, sep, sample_papers)
@@ -732,7 +731,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
              sprintf("Field status, %s to %s: %d indicators over %d years; %d rising, %d falling, %d with no trend shown",
                      format(min(years)), format(max(years)), nrow(trends), length(years), counted[["rising"]],
                      counted[["falling"]], counted[["no trend shown"]]),
-             list(tables = list(years = years_table, shares = shares), conf_level = conf_level, adjust = adjust,
+             list(tables = list(years = years_table, shares = shares, burn_in = reporting$burn), conf_level = conf_level, adjust = adjust,
                   sample_papers = attr(yearly, "sample_papers")))
 }
 
@@ -822,6 +821,15 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
 
 .ft_p <- function(p) ifelse(is.na(p), "", ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p)))
 
+# The numeric summary shared by field, authorship and vocabulary trends.
+.ft_summary_table <- function(table) {
+  p <- if ("p_adjusted" %in% names(table)) "p_adjusted" else "p_value"
+  columns <- c("indicator", "slope", "slope_low", "slope_high", p, "serial_p", "trend")
+  if (!all(columns %in% names(table))) return(table)
+  groups <- intersect(c("group", "compared"), names(table))
+  table[c(groups, columns)]
+}
+
 # The trends in words, one row per indicator: what print() and a document show.
 .ft_lines <- function(x) {
   table <- .bb_main(x)
@@ -891,21 +899,6 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
 }
 
 # ---- the figure ------------------------------------------------------------
-
-# Every indicator over the years: the values with their intervals, and Sen's
-# line (dashed), each in a panel of its own named by the indicator and its trend.
-# The indicators of each section, of those `measure` names (all by default): a list named by section.
-.ft_sections <- function(x, measure = NULL) {
-  years <- x$years
-  indicators <- unique(years$indicator)
-  sections <- years$section[match(indicators, years$indicator)]
-  if (!is.null(measure)) {
-    kept <- .ft_measured(measure, indicators, sections)
-    indicators <- indicators[kept]
-    sections <- sections[kept]
-  }
-  split(indicators, factor(sections, levels = unique(sections)))
-}
 
 # A section or indicator in lowercase, as it is written in `measure`: "References" is "references".
 .ft_one_word <- function(names) gsub("[^a-z0-9]+", "_", tolower(trimws(names)))
