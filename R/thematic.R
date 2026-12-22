@@ -139,11 +139,37 @@
   }, numeric(1))
 }
 
+# The PageRank of each word: over the whole network ("network"), or within its own theme, on the
+# co-occurrence counts among the words of that theme ("cluster"; Aria et al., 2026). Within a theme the
+# values of its words sum to 1, so a word is read against the theme it belongs to and not against the field.
+.tm_pagerank <- function(graph, counts, group, where) {
+  if (identical(where, "network")) {
+    return(as.vector(igraph::page_rank(graph, directed = FALSE, damping = 0.85)$vector))
+  }
+  damping <- 0.85
+  counted <- igraph::set_edge_attr(graph, "weight", value = counts)
+  within <- numeric(igraph::vcount(graph))
+  for (one in unique(group)) {
+    at <- which(group == one)
+    theme <- igraph::induced_subgraph(counted, at)
+    share <- as.vector(igraph::page_rank(theme, directed = FALSE, damping = damping)$vector)
+    # A word that co-occurs with no other word of its own theme takes the share a walk reaches it by at
+    # random, as bibliometrix does: the values of a theme then no longer add to 1, and a theme of such
+    # words weighs less in a lineage than its number of words would give it.
+    share[igraph::degree(theme) == 0] <- (1 - damping) / length(at)
+    within[at] <- share
+  }
+  within
+}
+
 # The thematic map of one set of papers: the work of theme_map(), also used by
 # theme_evolution() for each period.
 .tm_map <- function(data, column, sep, min_freq, per_thousand, counting, similarity, threshold, min_occur, top_n,
-                    cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold, caller) {
+                    cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold, caller,
+                    pagerank = "network") {
   terms <- .tm_terms(data, column, sep)
+  # The least number of papers a word is kept with in the measures (bibliometrix: per thousand papers, at least 2).
+  least <- if (per_thousand) max(2, floor(min_freq * nrow(data) / 1000)) else min_freq
   # Without a paper of two terms there is no link (bibnets 0.7.0 then stops with an
   # error of its own under a similarity).
   if (!any(tabulate(terms$paper, nbins = nrow(data)) > 1L)) {
@@ -189,9 +215,12 @@
   igraph::V(graph)$name <- words
   found <- .tm_cluster(graph, cluster, resolution, runs, seed)
   group <- found$membership
-  pagerank <- as.vector(igraph::page_rank(graph, directed = FALSE, damping = 0.85)$vector)
-  # The least number of papers a word is kept with in the measures (bibliometrix: per thousand papers, at least 2).
-  least <- if (per_thousand) max(2, floor(min_freq * nrow(data) / 1000)) else min_freq
+  membership_on <- pagerank
+  pagerank <- .tm_pagerank(graph, network$count, group, "network")
+  # The PageRank of a word within its own theme (Aria et al., 2026): what a lineage between two themes is
+  # measured on, and what `pagerank = "cluster"` assigns papers by. The words table keeps both.
+  in_theme <- .tm_pagerank(graph, network$count, group, "cluster")
+  for_membership <- if (identical(membership_on, "network")) pagerank else in_theme
   kept <- papers_of >= least
   share <- papers_of / as.vector(rowsum(papers_of, group, reorder = TRUE))[match(group, sort(unique(group)))]
   score <- (label_weight * share + (1 - label_weight) * pagerank) * 100
@@ -234,7 +263,8 @@
   themes$cluster <- seq_len(nrow(themes))
   number <- themes$cluster[match(group, themes$group)]
   word_table <- data.frame(word = words, cluster = number, name = themes$name[match(number, themes$cluster)],
-                           papers = papers_of, share_of_cluster = share, pagerank = pagerank, score = score,
+                           papers = papers_of, share_of_cluster = share, pagerank = pagerank,
+                           pagerank_in_theme = in_theme, score = score,
                            kept = kept, stringsAsFactors = FALSE)
   word_table <- word_table[order(is.na(word_table$cluster), word_table$cluster, -word_table$score, word_table$word,
                                  method = "radix"), , drop = FALSE]
@@ -249,7 +279,7 @@
   hits <- terms[!is.na(on_map), , drop = FALSE]
   at <- which(kept)[on_map[!is.na(on_map)]]
   hits$cluster <- number[at]
-  hits$weight <- pagerank[at] / papers_of[at]
+  hits$weight <- for_membership[at] / papers_of[at]
   hits$pagerank <- pagerank[at]
   cell <- .bb_pair_key(hits$paper, hits$cluster)
   cell <- match(cell, unique(cell))
@@ -441,6 +471,15 @@
 #'     network;
 #'   * `"walktrap"`, `"fast_greedy"`, `"edge_betweenness"` or `"optimal"`;
 #'   * `"none"`: all keywords in one theme.
+#' @param pagerank Which PageRank of a word is read: `"network"` (default),
+#'   its PageRank over the whole co-occurrence network, or `"cluster"`, the
+#'   one within its own theme, on the co-occurrence counts among that theme's
+#'   words, as Aria et al. (2026) have it. It decides the theme a paper is
+#'   assigned to and, in [theme_evolution()], how a lineage is weighed:
+#'   `"cluster"` makes `inc_weighted` the share of the source theme's
+#'   PageRank the shared words carry, which runs one way, where `"network"`
+#'   keeps the shared occurrences over the smaller theme. The `pagerank` of
+#'   the words table is the network one either way, and so is `score`.
 #' @param cluster_on Link weights for community detection and PageRank: `"count"`
 #'   (default), the number of papers with both keywords, or `"weight"`, the weight
 #'   after `counting` and `similarity`.
@@ -541,6 +580,16 @@
 #'   themes
 #'   plot(themes)
 #' }
+#' @references
+#' Callon, Courtial and Laville (1991), \doi{10.1007/BF02019280}: the
+#' strategic diagram of centrality and density.
+#'
+#' Cobo, Lopez-Herrera, Herrera-Viedma and Herrera (2011),
+#' \doi{10.1016/j.joi.2010.10.002}: the thematic map and its evolution.
+#'
+#' Aria, D'Aniello, Misuraca and Spano (2026),
+#' \doi{10.1016/j.joi.2026.101877}: themes on the normalised network, and the
+#' PageRank within a theme that `pagerank = "cluster"` assigns papers by.
 #' @seealso [theme_evolution()] for the themes period by period,
 #'   [theme_structure()] for a map of the terms by correspondence
 #'   analysis, [networks()] and [network_of()] for the keyword
@@ -551,7 +600,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
                          threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
                          resolution = NULL, runs = 10, seed = NULL, label_weight = 0.5, n_labels = 1,
-                         assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
+                         assign_threshold = 0.5, pagerank = c("network", "cluster"), synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                          remove = NULL) {
   # `n` is the rows shown, kept on the result by .bb_result(); the network is as large as `terms` says.
   n <- .bb_n(n)
@@ -559,13 +608,14 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
   what <- .bb_plus_field(plus)
   cluster <- .bb_arg(cluster)
   cluster_on <- .bb_arg(cluster_on)
+  pagerank <- .bb_arg(pagerank)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
   seed <- .seed_or_drawn(seed, room = runs)
   ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_map")
   map <- .tm_map(ready$data, ready$column, sep, min_freq, per_thousand, counting, similarity, threshold, min_occur,
                  top_n, cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold,
-                 "theme_map")
+                 "theme_map", pagerank = pagerank)
   .bb_result(map$themes, "themes", what,
              sprintf("Thematic map of %s: %d themes, words with %d papers or more", .bb_label(what, column),
                      nrow(map$themes), map$least),
@@ -642,16 +692,18 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 }
 
 # The links from the themes of one period to those of the next, by the kept words they share.
-.tm_links <- function(before, after, period_before, period_after, lineage_weight) {
+.tm_links <- function(before, after, period_before, period_after, lineage_weight, on = "network") {
   a <- before$words[before$words$kept, , drop = FALSE]
   b <- after$words[after$words$kept, , drop = FALSE]
   sized <- \(words) data.frame(cluster = sort(unique(words$cluster)),
                                len = tabulate(words$cluster)[sort(unique(words$cluster))],
                                tot = as.vector(rowsum(words$papers, words$cluster, reorder = TRUE)),
-                               pr = as.vector(rowsum(words$pagerank, words$cluster, reorder = TRUE)))
+                               pr = as.vector(rowsum(words$pagerank, words$cluster, reorder = TRUE)),
+                               pr_in = as.vector(rowsum(words$pagerank_in_theme, words$cluster, reorder = TRUE)))
   size_a <- sized(a)
   size_b <- sized(b)
-  shared <- merge(a[c("word", "cluster", "papers", "pagerank")], b[c("word", "cluster", "papers", "pagerank")],
+  shared <- merge(a[c("word", "cluster", "papers", "pagerank", "pagerank_in_theme")],
+                  b[c("word", "cluster", "papers", "pagerank", "pagerank_in_theme")],
                   by = "word", suffixes = c("_a", "_b"))
   if (nrow(shared) == 0L) return(NULL)
   pair <- paste(shared$cluster_a, shared$cluster_b, sep = "\r")
@@ -668,9 +720,19 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
   of_a <- size_a[match(links$from, size_a$cluster), ]
   of_b <- size_b[match(links$to, size_b$cluster), ]
   links$inclusion <- links$shared / pmin(of_a$len, of_b$len)
-  links$inc_weighted <- links$occurrences / pmin(of_a$tot, of_b$tot)
+  # Two ways of weighing a lineage. `on = "network"`, the default: the shared occurrences over the smaller
+  # of the two themes, and the PageRank of each word over the whole network. `on = "cluster"`: the share of
+  # the source theme's PageRank carried by the words it shares, which runs one way, as a lineage does, and
+  # the PageRank of a word within its own theme (Aria et al., 2026).
+  if (identical(on, "cluster")) {
+    links$inc_weighted <- sum_by(shared$pagerank_in_theme_a) / of_a$pr_in
+    links$pagerank_index <- sqrt(sum_by(shared$pagerank_in_theme_a * shared$pagerank_in_theme_b) /
+                                 (of_a$pr_in * of_b$pr_in))
+  } else {
+    links$inc_weighted <- links$occurrences / pmin(of_a$tot, of_b$tot)
+    links$pagerank_index <- sqrt(sum_by(shared$pagerank_a * shared$pagerank_b) / (of_a$pr * of_b$pr))
+  }
   links$stability <- links$shared / (of_a$len + of_b$len - links$shared)
-  links$pagerank_index <- sqrt(sum_by(shared$pagerank_a * shared$pagerank_b) / (of_a$pr * of_b$pr))
   links$lineage_strength <- lineage_weight * links$inc_weighted + (1 - lineage_weight) * links$pagerank_index
   links[order(links$from, -links$inc_weighted, links$to, method = "radix"), , drop = FALSE]
 }
@@ -802,6 +864,13 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'   evolution
 #'   plot(evolution)
 #' }
+#' @references
+#' Cobo, Lopez-Herrera, Herrera-Viedma and Herrera (2011),
+#' \doi{10.1016/j.joi.2010.10.002}: themes followed from period to period.
+#'
+#' Aria, D'Aniello, Misuraca and Spano (2026),
+#' \doi{10.1016/j.joi.2026.101877}: the integrated framework for the
+#' strength of a lineage between two themes.
 #' @seealso [theme_map()] for the map of one period, [keyword_trends()] for the
 #'   keywords year by year.
 #' @export
@@ -809,7 +878,8 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
                                per_thousand = TRUE, n = 20, terms = 250, counting = "full", similarity = "association",
                                threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"),
-                               cluster_on = c("count", "weight"), resolution = NULL, runs = 10, seed = NULL,
+                               cluster_on = c("count", "weight"), pagerank = c("network", "cluster"),
+                               resolution = NULL, runs = 10, seed = NULL,
                                label_weight = 0.5, n_labels = 1, assign_threshold = 0.5, lineage_weight = 0.5,
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
@@ -820,6 +890,7 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
   what <- .bb_plus_field(plus)
   cluster <- .bb_arg(cluster)
   cluster_on <- .bb_arg(cluster_on)
+  pagerank <- .bb_arg(pagerank)
   flow <- .bb_arg(flow)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
@@ -843,7 +914,7 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
             sprintf("theme_evolution, %s", names_of[k]))
   })
   links <- Filter(Negate(is.null), lapply(seq_len(length(maps) - 1L), \(k) {
-    .tm_links(maps[[k]], maps[[k + 1L]], names_of[k], names_of[k + 1L], lineage_weight)
+    .tm_links(maps[[k]], maps[[k + 1L]], names_of[k], names_of[k + 1L], lineage_weight, pagerank)
   }))
   if (length(links) == 0L) .bad_input("no theme of a period shares a word with a theme of the next")
   links <- do.call(rbind, links)

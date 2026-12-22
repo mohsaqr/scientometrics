@@ -25,6 +25,7 @@ theme_map(
   label_weight = 0.5,
   n_labels = 1,
   assign_threshold = 0.5,
+  pagerank = c("network", "cluster"),
   synonyms = NULL,
   size = 0.5,
   repel = TRUE,
@@ -104,6 +105,16 @@ positive integer. Default 1.}
 
 \item{assign_threshold}{Minimum share for the assignment of a paper to a theme,
 above 0 and at most 1. Default 0.5.}
+
+\item{pagerank}{Which PageRank of a word is read: \code{"network"} (default),
+its PageRank over the whole co-occurrence network, or \code{"cluster"}, the
+one within its own theme, on the co-occurrence counts among that theme's
+words, as Aria et al. (2026) have it. It decides the theme a paper is
+assigned to and, in \code{\link[=theme_evolution]{theme_evolution()}}, how a lineage is weighed:
+\code{"cluster"} makes \code{inc_weighted} the share of the source theme's
+PageRank the shared words carry, which runs one way, where \code{"network"}
+keeps the shared occurrences over the smaller theme. The \code{pagerank} of
+the words table is the network one either way, and so is \code{score}.}
 
 \item{synonyms}{Keywords merged before the analysis, and before \code{remove}: a data
 frame, or an \code{.xlsx} or \code{.csv} file, with columns \code{from} and \code{to}; or strings
@@ -314,6 +325,17 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   themes
   plot(themes)
 }
+}
+\references{
+Callon, Courtial and Laville (1991), \doi{10.1007/BF02019280}: the
+strategic diagram of centrality and density.
+
+Cobo, Lopez-Herrera, Herrera-Viedma and Herrera (2011),
+\doi{10.1016/j.joi.2010.10.002}: the thematic map and its evolution.
+
+Aria, D'Aniello, Misuraca and Spano (2026),
+\doi{10.1016/j.joi.2026.101877}: themes on the normalised network, and the
+PageRank within a theme that \code{pagerank = "cluster"} assigns papers by.
 }
 \seealso{
 \code{\link[=theme_evolution]{theme_evolution()}} for the themes period by period,

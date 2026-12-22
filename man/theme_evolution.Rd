@@ -20,6 +20,7 @@ theme_evolution(
   cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
     "spinglass", "edge_betweenness", "optimal", "none"),
   cluster_on = c("count", "weight"),
+  pagerank = c("network", "cluster"),
   resolution = NULL,
   runs = 10,
   seed = NULL,
@@ -94,6 +95,16 @@ network;
 \item{cluster_on}{Link weights for community detection and PageRank: \code{"count"}
 (default), the number of papers with both keywords, or \code{"weight"}, the weight
 after \code{counting} and \code{similarity}.}
+
+\item{pagerank}{Which PageRank of a word is read: \code{"network"} (default),
+its PageRank over the whole co-occurrence network, or \code{"cluster"}, the
+one within its own theme, on the co-occurrence counts among that theme's
+words, as Aria et al. (2026) have it. It decides the theme a paper is
+assigned to and, in \code{\link[=theme_evolution]{theme_evolution()}}, how a lineage is weighed:
+\code{"cluster"} makes \code{inc_weighted} the share of the source theme's
+PageRank the shared words carry, which runs one way, where \code{"network"}
+keeps the shared occurrences over the smaller theme. The \code{pagerank} of
+the words table is the network one either way, and so is \code{score}.}
 
 \item{resolution}{Resolution of the Louvain and Leiden algorithms; a positive
 number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
@@ -277,6 +288,14 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   evolution
   plot(evolution)
 }
+}
+\references{
+Cobo, Lopez-Herrera, Herrera-Viedma and Herrera (2011),
+\doi{10.1016/j.joi.2010.10.002}: themes followed from period to period.
+
+Aria, D'Aniello, Misuraca and Spano (2026),
+\doi{10.1016/j.joi.2026.101877}: the integrated framework for the
+strength of a lineage between two themes.
 }
 \seealso{
 \code{\link[=theme_map]{theme_map()}} for the map of one period, \code{\link[=keyword_trends]{keyword_trends()}} for the

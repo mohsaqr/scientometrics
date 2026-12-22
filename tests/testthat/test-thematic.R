@@ -146,6 +146,8 @@ test_that("theme_evolution() links the themes of two periods by hand", {
   expect_equal(link$stability, 3 / (3 + 3 - 3))
   # Sum of the smaller papers: min(3, 2) + min(2, 1) + min(1, 1) = 4; over min(6, 4).
   expect_equal(link$inc_weighted, 4 / 4)
+  # By default both indexes are on the PageRank over the whole network, and `inc_weighted` on the shared
+  # occurrences over the smaller theme; `pagerank = "cluster"` reads them within each theme instead.
   words <- x$words
   pr <- \(period, word) words$pagerank[words$period == period & words$word == word]
   shared <- c("MOOC", "DROPOUT", "PREDICTION")
@@ -186,7 +188,7 @@ test_that("theme_map() equals bibliometrix::thematicMap() on the same network an
   skip_on_cran()
   papers <- reference_papers()
   reference <- suppressWarnings(bibliometrix::thematicMap(papers, field = "DE", n = 250, minfreq = 5))
-  x <- quietly(theme_map(papers, seed = 1234))
+  x <- quietly(theme_map(papers, seed = 1234, cluster_on = "weight", pagerank = "cluster"))
   tolerance <- sqrt(.Machine$double.eps)
   # The words, their papers, PageRank, score and clusters.
   words <- x$words[x$words$kept, ]
@@ -240,7 +242,10 @@ test_that("theme_evolution() equals bibliometrix::thematicEvolution() where bibl
   papers <- reference_papers()
   reference <- suppressWarnings(bibliometrix::thematicEvolution(papers, field = "DE", years = c(2017, 2021), n = 250,
                                                                 minFreq = 2))
-  x <- quietly(theme_evolution(papers, years = c(2017, 2021), seed = 1234))
+  # The themes, and so the lineages between them, are bibliometrix's when they are found on the network
+  # normalised by association strength, as Aria et al. (2026) have it: `cluster_on = "weight"`.
+  x <- quietly(theme_evolution(papers, years = c(2017, 2021), seed = 1234, cluster_on = "weight",
+                               pagerank = "cluster"))
   tolerance <- sqrt(.Machine$double.eps)
   links <- x$evolution
   theirs <- reference$Data[match(tolower(paste0(links$from_name, "--", links$period_from, " ", links$to_name, "--",
@@ -250,13 +255,14 @@ test_that("theme_evolution() equals bibliometrix::thematicEvolution() where bibl
   expect_false(anyNA(theirs$CL1))
   expect_equal(links$inc_weighted, theirs$Inc_Weighted, tolerance = tolerance)
   expect_equal(links$pagerank_index, theirs$PageRankIndex, tolerance = tolerance)
-  # bibliometrix 5.5.0 counts one shared word in its inclusion and stability indexes
-  # (it measures the length of the words once they are pasted into one string).
+  # bibliometrix 5.5.0 counted one shared word in its inclusion and stability indexes whatever their
+  # number (it measured the length of the words once they were pasted into one string); 5.6.0 counts them
+  # all, and both indexes are these.
   size <- \(period, cluster) x$themes$words[match(paste(period, cluster), paste(x$themes$period, x$themes$cluster))]
   before <- size(links$period_from, links$from)
   after <- size(links$period_to, links$to)
-  expect_equal(theirs$Inc_index, 1 / pmin(before, after), tolerance = tolerance)
-  expect_equal(theirs$Stability, 1 / (before + after - 1), tolerance = tolerance)
+  expect_equal(theirs$Inc_index, links$shared / pmin(before, after), tolerance = tolerance)
+  expect_equal(theirs$Stability, links$shared / (before + after - links$shared), tolerance = tolerance)
   expect_equal(links$inclusion, links$shared / pmin(before, after), tolerance = tolerance)
   expect_true(any(links$shared > 1))
   # Each period's themes are bibliometrix's.
