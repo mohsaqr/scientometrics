@@ -187,14 +187,15 @@ test_that("bibliometrix's drawn links equal these when each field has as many en
   both <- matched(bx, ours)
   expect_equal(nrow(both), nrow(ours$flows))
   expect_equal(both$papers, both$bx, tolerance = sqrt(.Machine$double.eps))
-  # With 17 keywords in the data and n = 20, bibliometrix's meltx() pairs the wrong entries: of its 388
-  # drawn links, 134 agree with the counts.
-  wrong <- bibliometrix::threeFieldsPlot(U, fields = c("AU", "DE", "SO"), n = c(20, 20, 20))$x$attrs[[1]]
-  label <- toupper(wrong$node$label)
-  bx <- data.frame(from = label[wrong$link$source + 1], to = label[wrong$link$target + 1], bx = wrong$link$value)
+  # With 17 keywords in the data and n = 20 the fields are of unequal size. bibliometrix's meltx() used to
+  # pair the wrong entries there, drawing 388 links of which 134 agreed with the counts; 5.6.0 indexes the
+  # matrix by its own names and draws them all, and every one agrees.
+  uneven <- bibliometrix::threeFieldsPlot(U, fields = c("AU", "DE", "SO"), n = c(20, 20, 20))$x$attrs[[1]]
+  label <- toupper(uneven$node$label)
+  bx <- data.frame(from = label[uneven$link$source + 1], to = label[uneven$link$target + 1], bx = uneven$link$value)
   both <- matched(bx, suppressMessages(three_fields(U)))
-  expect_equal(nrow(bx), 388L)
-  expect_equal(sum(both$bx == both$papers, na.rm = TRUE), 134L)
+  expect_equal(nrow(bx), 451L)
+  expect_equal(sum(both$bx == both$papers, na.rm = TRUE), 451L)
 })
 
 # ---- network_coupling() -----------------------------------------------------------------
