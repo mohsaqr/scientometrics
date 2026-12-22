@@ -174,11 +174,12 @@ keywords only. Default \code{FALSE}.}
 incomplete year. Default \code{NULL}.}
 
 \item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
-\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full, and 20
+rows is the fewest printed of a longer one: here \code{n} asks for more rows,
+not fewer. \code{print(x, n = )} prints exactly the rows it is given. The
 estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
-or the type of figure, such as \code{"bar"}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 }
 \value{
 A \code{scientometrics_result} with one table. \code{plot()} draws the Lorenz

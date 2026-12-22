@@ -180,8 +180,7 @@ type_trends <- .for_subject(.trends, "document_types")
 #' @rdname keyword_distribution
 #' @param plus Whether to analyse Keywords Plus in place of the author keywords;
 #'   keywords only. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 keyword_distribution <- .for_subject(.distribution, "keywords", with_plus = TRUE)
 
@@ -208,8 +207,7 @@ type_distribution <- .for_subject(.distribution, "document_types")
 #' @rdname keyword_concentration
 #' @param plus Whether to analyse Keywords Plus in place of the author keywords;
 #'   keywords only. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 keyword_concentration <- .for_subject(.concentration, "keywords", with_plus = TRUE)
 
@@ -236,8 +234,7 @@ type_concentration <- .for_subject(.concentration, "document_types")
 #' @rdname keyword_thresholds
 #' @param plus Whether to analyse Keywords Plus in place of the author keywords;
 #'   keywords only. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 keyword_thresholds <- .for_subject(.thresholds, "keywords", with_plus = TRUE)
 
@@ -264,8 +261,7 @@ type_thresholds <- .for_subject(.thresholds, "document_types")
 #' @rdname keyword_combinations
 #' @param plus Whether to analyse Keywords Plus in place of the author keywords;
 #'   keywords only. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 keyword_combinations <- .for_subject(.combinations, "keywords", with_plus = TRUE)
 
@@ -312,8 +308,7 @@ type_cooccurrence <- .for_subject(.cooccurrence, "document_types")
 #' @rdname keyword_timing
 #' @param plus Whether to analyse Keywords Plus in place of the author keywords;
 #'   keywords only. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 keyword_timing <- .for_subject(.trend_topics, "keywords", with_plus = TRUE)
 
@@ -363,8 +358,7 @@ field_production <- .for_subject(.trends, "documents")
 citation_distribution <- .for_subject(.distribution, "citations")
 
 #' @rdname author_hindex
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @export
 author_hindex <- .for_subject(.hindex, "authors")
 
@@ -714,7 +708,21 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   # One analysis asked for by name is the call of its own function, with its own arguments. Every analysis
   # takes `n`: how many entries it returns or, when it returns no ranking, how many rows of its tables are shown.
   if (length(chosen) == 1L && !(analysis[1L] %in% c("core", "all"))) {
-    return(do.call(run(chosen), c(list(data), years, list(...), list(plot = plot))))
+    one <- run(chosen)
+    given <- list(...)
+    # An argument the analysis has not is named here, as it is when several analyses are asked for, and not
+    # left to R's "unused argument", which does not say which analysis was run.
+    # A name is read as R reads it: in full, or shortened to one argument (`conf` for `conf_level`), which the
+    # analysis called by itself takes. Only a name that fits none is unknown.
+    formal_names <- names(formals(one))
+    named <- names(given)
+    named <- if (is.null(named)) character() else named[nzchar(named)]
+    unknown <- if ("..." %in% formal_names) character() else named[is.na(pmatch(named, formal_names))]
+    if (length(unknown) > 0L) {
+      .bad_input(sprintf("%s is not an argument of %s_%s()", paste(sprintf("`%s`", unknown), collapse = ", "),
+                         entry$prefix, chosen))
+    }
+    return(do.call(one, c(list(data), years, given, list(plot = plot))))
   }
   # Several analyses: an argument goes to every analysis asked for that has it (`n`, which they all have, and
   # the filters they share, such as `span` and `remove`). One that none of them has is refused by name.
@@ -1079,7 +1087,9 @@ plot.scientometrics_bundle <- function(x, analysis = NULL, ..., combined = FALSE
 # tables that are shown. The help of each such function says so, from here: one text for all of them.
 .shown_n_help <- function() {
   c("@param n Number of rows printed of each table; a positive integer, `Inf` or",
-    "  `\"all\"`. Default 20; tables of up to 50 rows are printed in full. The",
+    "  `\"all\"`. Default 20; tables of up to 50 rows are printed in full, and 20",
+    "  rows is the fewest printed of a longer one: here `n` asks for more rows,",
+    "  not fewer. `print(x, n = )` prints exactly the rows it is given. The",
     "  estimates and the returned tables do not depend on `n`.")
 }
 

@@ -42,7 +42,10 @@
   id_table <- .au_read_ids(ids)
   matched <- .au_match_papers(data, record, authors, full_names, years, id_table)
   if (!any(matched$status != "record not in ids")) {
-    .bad_input(sprintf("no record of `data$%s` is in `ids`; is `record_id` the Scopus EID?", record_id))
+    # The column is named as the caller knows it (`source_id`), with the tag it became (`UT`) beside it.
+    tidy <- .bb_tidy_names(record_id)
+    named <- if (tidy == record_id) sprintf("`data$%s`", record_id) else sprintf("`data$%s` (`%s`)", tidy, record_id)
+    .bad_input(sprintf("no record of %s is in `ids`; is `record_id` the Scopus EID?", named))
   }
   entries <- matched$entries
 

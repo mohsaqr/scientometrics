@@ -55,11 +55,12 @@ the column \code{id} of \code{data}, which then contains no references. Default
 incomplete year. Default \code{NULL}.}
 
 \item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
-\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full, and 20
+rows is the fewest printed of a longer one: here \code{n} asks for more rows,
+not fewer. \code{print(x, n = )} prints exactly the rows it is given. The
 estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
-the type of figure, such as \code{"bar"}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}

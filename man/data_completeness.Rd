@@ -33,7 +33,9 @@ missing for every paper? Default \code{TRUE}, as bibliometrix does.}
 as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
-\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full, and 20
+rows is the fewest printed of a longer one: here \code{n} asks for more rows,
+not fewer. \code{print(x, n = )} prints exactly the rows it is given. The
 estimates and the returned tables do not depend on \code{n}.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default

@@ -622,8 +622,7 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #' @param id Column of paper identifiers, such as `"id"`, with a unique, non-empty
 #'   value for every row of `data`; an error for a table of references. Default
 #'   `NULL`, no identifiers.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
-#'   the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables. `plot()` draws the mean and
 #'   median age, the Price index and the percentage of old references by year.

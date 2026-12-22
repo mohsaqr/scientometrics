@@ -415,7 +415,12 @@
 }
 
 .au_merge_ids <- function(papers, ids, column, sep, needed = TRUE) {
-  if (!is.null(ids)) return(.au_verb(papers, ids = ids))
+  # The records are matched to `ids` by their Scopus EID, which data_read() keeps as `source_id`: the papers
+  # are named by that column, not by the `eid` of a bibliometrix frame, which a tidy bibliography never has.
+  if (!is.null(ids)) {
+    record_id <- if ("source_id" %in% names(papers)) "source_id" else "eid"
+    return(.au_verb(papers, ids = ids, record_id = record_id))
+  }
   table <- .au_id_table(papers, column, sep)
   if (is.null(table)) {
     if (!needed) return(papers)
@@ -1090,7 +1095,12 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
   progress <- .bb_progress("reference_clean", verbose)
   .bb_one_string(sep, "sep")
   papers <- if (.rf_is_table(data)) data else data_tidy(data)
-  if (!.rf_is_table(data)) .bb_needs(papers, "references")
+  if (!.rf_is_table(data)) {
+    .bb_needs(papers, "references")
+    # As the other cleaners refuse a column that is not text: a column of numbers is no list of references,
+    # and would otherwise be cleaned as the spelling "123".
+    .kw_check_columns(papers, "references", what = "reference")
+  }
   kinds <- .cd_include(include, .rf_kinds)
   finders <- .cd_find(find, "edit")
   least <- .cd_threshold(threshold, c(edit = 0.75))[["edit"]]

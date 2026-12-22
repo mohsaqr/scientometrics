@@ -356,12 +356,15 @@ data_bibliometrix <- function(data) {
 #' @param drop A character vector of columns left out, by their names in the
 #'   result, such as `"references"`: the references are the largest part of
 #'   a Scopus export, and a corpus that does not fit in memory with them
-#'   may fit without (see "Memory"). A name the data does not have is
-#'   passed over. Default `NULL`: every column is kept.
+#'   may fit without (see "Memory"). A name that is no column of the files
+#'   is refused, with the nearest name there is: a misspelt name would
+#'   leave the column in, and the reading would take the memory it was
+#'   meant to spare. Default `NULL`: every column is kept.
 #' @param keep A character vector of the columns kept, by their names in the
 #'   result, such as `c("title", "year", "authors", "keywords")`, in place
 #'   of `drop`: every other column is left out. `id` is always there. A
-#'   name the data does not have is passed over. Default `NULL`.
+#'   name that is no column of the files is refused, as in `drop`. Default
+#'   `NULL`.
 #' @param drop_empty The share of empty cells (`NA` or blank) from which a
 #'   column is left out: one number above 0 and at most 1, such as `0.9` for
 #'   the columns 90% empty or more, or `1` for the wholly empty ones only. It

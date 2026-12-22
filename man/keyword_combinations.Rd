@@ -95,8 +95,7 @@ keywords only. Default \code{FALSE}.}
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
-or the type of figure, such as \code{"bar"}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}

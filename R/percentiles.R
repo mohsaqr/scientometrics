@@ -148,8 +148,7 @@
 #'   otherwise `SR`, otherwise the row number in `data`.
 #' @param min_papers Minimum number of papers per unit in the table `units`; a
 #'   positive integer. Default 1.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with three tables. `plot()` draws
 #'   `pp_top_10` for the 25 units with most papers, with the reference value of

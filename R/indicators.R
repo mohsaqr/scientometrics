@@ -273,8 +273,7 @@
 #'   a year are excluded before the analysis. Default `NULL`, all papers.
 #' @param drop Years excluded before the analysis, such as `2026` for an incomplete
 #'   year. Default `NULL`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
-#'   type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables, or four for authors. `plot()`
 #'   draws the scores of the papers or the totals; with `order_by = "mean"`, the
@@ -952,8 +951,7 @@ network_measures <- function(data,
 #' @param drop Years excluded before the analysis, such as `2026` for an incomplete
 #'   year. Default `NULL`. An excluded year is absent from the fit; a year without
 #'   papers enters with 0.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
-#'   type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with three tables by default. A positive
 #'   burn-in adds a `burn_in` table with the reporting window. `plot()` draws the annual

@@ -1,5 +1,24 @@
 # scientometrics 0.8.2
 
+* A result that has one figure says so when `plot` asks for a kind of
+  figure, in place of the refusal of a `keyword_trends()` result it was
+  taken for: `field_growth()`, `field_lifecycle()`, `field_trends()`,
+  `author_hindex()`, `team_impact()` and `authorship()` among them. The
+  help of those functions no longer offers a type of figure they have not.
+* `author_clean(include = "ids", ids = )` reads a bibliography of
+  `data_read()`, which holds the Scopus EID as `source_id`; it asked for a
+  column `eid` that such a bibliography never has.
+* `institution_clean()` and `reference_clean()` name what their columns
+  hold when one is not text, in place of "keyword column(s)", and name the
+  column as it was given (`addresses (C1)`). `reference_clean()` now
+  refuses a column of numbers, as the other cleaners do.
+* The `replace` of the cleaners names `.xls` among the files it reads, as
+  it has read them all along.
+* An argument of none of the analyses is refused by name when one analysis
+  is asked for, as it already was for several.
+* The help of `data_read()` says that `drop` and `keep` refuse a name that
+  is no column of the files, which is what they do; and the help of `n`
+  says that 20 rows is the fewest printed of a long table.
 * `get_results()` now defaults to `type = "main"`. A single analysis
   returns its main data frame. Use `type = "all"` for the previous
   output or `type = "detailed"` for supplementary tables only.

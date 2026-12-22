@@ -1141,7 +1141,11 @@ plot_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = 
   }
   about <- attr(x, "describe")
   if (!(inherits(x, "scientometrics_result") && identical(about$kind, "trend") && !identical(about$what, "documents"))) {
-    .bad_input("`x` must be a keyword_trends() result of entries by year, such as .trends(data, what = \"keywords\")")
+    # A result of the package that has no bands names its kind: plot = "bands" of a subject lands here.
+    .bad_input(sprintf("%s must be a keyword_trends() result of entries by year, such as .trends(data, what = \"keywords\")",
+                       if (inherits(x, "scientometrics_result")) {
+                         sprintf("`x`, a result of kind \"%s\",", about$kind %||% "")
+                       } else "`x`"))
   }
   marks <- .bb_choice(marks, c("ticks", "dots", "points", "lines"), "marks")
   unit <- .bb_choice(unit, c("papers", "rate"), "unit")

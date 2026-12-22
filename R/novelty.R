@@ -166,8 +166,7 @@
 #'   between 0 (rarest pair) and 1. Default 0.1.
 #' @param pairs Pairs of a paper: `"sources"` (default) or `"references"`; see
 #'   Estimator.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables. `plot()` draws the mean
 #'   and median novelty by year.

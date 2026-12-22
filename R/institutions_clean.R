@@ -99,7 +99,7 @@
 .in_check <- function(data, affiliations, doi, openalex, cache, mailto) {
   if (!is.data.frame(data)) .bad_input("`data` must be a data frame")
   if (nrow(data) == 0L) .bad_input("`data` has no papers")
-  .kw_check_columns(data, affiliations)
+  .kw_check_columns(data, affiliations, what = "affiliation")
   if (!(isTRUE(openalex) || isFALSE(openalex))) .bad_input("`openalex` must be TRUE or FALSE")
   # The DOI is what OpenAlex is asked by: without OpenAlex it is not needed.
   if (!(is.character(doi) && length(doi) == 1L && !is.na(doi))) .bad_input("`doi` must name one column")

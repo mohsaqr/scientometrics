@@ -2605,8 +2605,7 @@ summary.scientometrics_result <- function(object, ...) {
 #'   order of the byline.
 #' @param n Number of authors returned, those with most papers; a positive
 #'   integer, `Inf` or `"all"`. Default 20.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table.
 #'
@@ -2923,8 +2922,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #'   `Inf` or `"all"`. Default 20.
 #' @param current_year Last year of the citation period \eqn{Y}; an integer.
 #'   Default: the current calendar year.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table.
 #'
@@ -3846,8 +3844,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #'   seed drawn from the random state of the session (reproduced by
 #'   [set.seed()] before the call). Default `NULL`. With a seed, the random
 #'   state of the session is unchanged.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables.
 #'
@@ -3998,8 +3995,7 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, bo
 #' @param n Number of sources in the table `sources`, most papers first; a
 #'   positive integer, `Inf` or `"all"`. Default 20. The zones, the fit and the
 #'   figure include all sources.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with three tables.
 #'
@@ -4356,8 +4352,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
 #' @param year Column of publication years. Default `"PY"`, which also finds the
 #'   column `year`. With `NULL` or without the column, the table has the row of
 #'   the whole corpus only.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table.
 #'
@@ -4529,8 +4524,7 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' @param drop_last Whether to exclude the last year. Default `FALSE`.
 #' @param conf_level Confidence level of the intervals, between 0 and 1. Default
 #'   0.95.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with `growth` and `fitted`. A positive
 #'   burn-in adds a `burn_in` table with the reporting window.
@@ -5664,7 +5658,18 @@ print.scientometrics_figures <- function(x, ...) {
     if (!is.null(measure)) .bad_input("`measure` is for a keyword_trends() result")
     return(.bb_plot_cooccurrence_as(table, about, type, label))
   }
-  if (!(is.null(type) && is.null(measure))) return(.bb_plot_trend_as(table, about, type, measure))
+  # Every kind that takes a type of its own has answered by now. What is left has its one figure and no other:
+  # it says so, rather than falling through to the trend of entries `type` and `measure` belong to and being
+  # refused as one of those ("`type` and `measure` are for a keyword_trends() result").
+  if (!(is.null(type) && is.null(measure))) {
+    if (about$kind %in% c("field_status", "keyword_status", "author_status")) {
+      .bad_input(sprintf("`type` is not for a result of kind \"%s\"; `measure` names the indicators drawn", about$kind))
+    }
+    if (!(about$kind == "trend" && !identical(about$what, "documents"))) {
+      .bad_input(sprintf("a result of kind \"%s\" has one figure: plot = TRUE, or plot(x), draws it", about$kind))
+    }
+    return(.bb_plot_trend_as(table, about, type, measure))
+  }
   draw <- switch(about$kind, cooccurrence = .bb_plot_cooccurrence, combinations = .bb_plot_combinations,
                  entries = .bb_plot_entries,
                  top = .bb_plot_top, countries = .bb_plot_countries, threshold = .bb_plot_threshold,

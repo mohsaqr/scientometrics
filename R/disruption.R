@@ -203,8 +203,7 @@
 #'   result does not depend on `cores`.
 #' @param shared_variant Variant of `disruption_shared`: `"threshold"` (default)
 #'   or `"crossdi"`; see Estimator.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @param cited Table of [reference_read()] or [reference_extract()] with an
 #'   `id`, for papers read without references; matched to `data` by `id`.
 #'   Default `NULL`, the references in `data`.

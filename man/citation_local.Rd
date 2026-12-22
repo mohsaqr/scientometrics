@@ -60,8 +60,7 @@ once a tenth, with the time left. Default \code{FALSE}.}
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
-the type of figure, such as \code{"bar"}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 }
 \value{
 A \code{scientometrics_result} with three tables. \code{plot()} draws the local

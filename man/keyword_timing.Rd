@@ -149,8 +149,7 @@ their dates of use. Use \code{5}, \code{"10\%"} or \code{"mid"} as in \code{\lin
 \item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
 keywords only. Default \code{FALSE}.}
 
-\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
-or the type of figure, such as \code{"bar"}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}

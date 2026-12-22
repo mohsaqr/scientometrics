@@ -168,8 +168,7 @@
 #' @param remove Authors excluded from the table: a character vector, or a
 #'   data frame or file with the names in the first column. Whole names are
 #'   matched without regard to capitals and spacing. Default `NULL`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table, or two with `gender =
 #'   "compared"`. `plot()` draws the positions of each author; `plot(x, type =
@@ -307,8 +306,7 @@ author_positions <- function(data, n = 20,
 #'   year (`PY`) is required for `span` and `drop`.
 #' @param intentional Whether to estimate the percentage of papers in
 #'   intentional alphabetical order; `TRUE` or `FALSE`. Default `FALSE`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table. `plot()` draws the
 #'   observed and expected percentages by number of authors.
@@ -408,8 +406,7 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
 #'   * `NULL` (default): all authors, without gender;
 #'   * `"female"`, `"male"`: women or men only;
 #'   * `"compared"`: all authors, with a second table by gender.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table, or two with `gender =
 #'   "compared"`. `plot()` draws the four percentages by year; `plot(x, type =
@@ -558,8 +555,7 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #'   * `NULL` (default): all authors, without gender;
 #'   * `"female"`, `"male"`: authorships of women or men only;
 #'   * `"compared"`: all authors, with a second table by gender.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with one table, or two with `gender =
 #'   "compared"`. `plot()` draws the newcomers and both freshness measures by
@@ -759,8 +755,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #'   * `NULL` (default): all authors, without gender;
 #'   * `"female"`, `"male"`: cohorts of women or men only;
 #'   * `"compared"`: all authors, with two further tables by gender.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
-#'   or the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables, or four with `gender =
 #'   "compared"`. `plot()` draws the survival of each cohort; `plot(x, type =

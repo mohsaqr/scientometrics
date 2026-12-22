@@ -129,10 +129,12 @@
   out
 }
 
-.kw_check_columns <- function(data, columns) {
+# `what` is what the columns hold, so that the institution cleaner, which checks its affiliations here too,
+# does not refuse them as keywords.
+.kw_check_columns <- function(data, columns, what = "keyword") {
   if (!is.data.frame(data)) .bad_input("`data` must be a data frame")
   if (!is.character(columns) || length(columns) == 0L || anyNA(columns)) {
-    .bad_input("`columns` must name one or more keyword columns")
+    .bad_input(sprintf("`columns` must name one or more %s columns", what))
   }
   absent <- setdiff(columns, names(data))
   if (length(absent) > 0L) {
@@ -140,7 +142,10 @@
   }
   not_text <- columns[!vapply(columns, \(f) is.character(data[[f]]) || all(is.na(data[[f]])), logical(1))]
   if (length(not_text) > 0L) {
-    .bad_input(sprintf("keyword column(s) %s must be character", paste(not_text, collapse = ", ")))
+    # The column is named as the caller wrote it (`addresses`), with the tag it became (`C1`) beside it.
+    tidy <- .bb_tidy_names(not_text)
+    .bad_input(sprintf("%s column(s) %s must be character", what,
+                       paste(ifelse(tidy == not_text, not_text, sprintf("%s (%s)", tidy, not_text)), collapse = ", ")))
   }
   invisible(TRUE)
 }
@@ -302,7 +307,7 @@
   tables <- lapply(tables, \(t) if (is.character(t) && length(t) == 1L) .kw_read_table(t) else t)
   tables <- lapply(tables, .kr_review_as_table)
   if (!all(vapply(tables, \(t) is.data.frame(t) && all(c("OLD", "NEW") %in% names(t)), logical(1)))) {
-    .bad_input("`replace` must be tables with columns OLD and NEW, or paths to .csv/.xlsx files holding them")
+    .bad_input("`replace` must be tables with columns OLD and NEW, or paths to .csv/.xlsx/.xls files holding them")
   }
   lapply(tables, .kw_table_map)
 }
