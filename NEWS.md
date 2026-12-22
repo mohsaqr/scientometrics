@@ -1,5 +1,9 @@
 # scientometrics 0.8.2
 
+* `citation_historiograph()` draws the papers of the data by default:
+  `outside` is `FALSE`, since the works outside them need a bibnets that
+  reads them, which no released version does. `outside = TRUE` asks for
+  them and says so where it cannot. The default call worked nowhere before.
 * A result that has one figure says so when `plot` asks for a kind of
   figure, in place of the refusal of a `keyword_trends()` result it was
   taken for: `field_growth()`, `field_lifecycle()`, `field_trends()`,

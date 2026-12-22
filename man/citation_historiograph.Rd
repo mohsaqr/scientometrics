@@ -14,7 +14,7 @@ citation_historiograph(
   id = NULL,
   by = c("doi", "title"),
   span = NULL,
-  outside = TRUE,
+  outside = FALSE,
   cited_span = NULL,
   fetch = FALSE,
   key = NULL,
@@ -54,7 +54,9 @@ included; \code{NA} leaves an end open. Papers outside the span and papers
 without a year are excluded before the analysis. Default \code{NULL}, all
 papers.}
 
-\item{outside}{Whether to include works outside the corpus. Default \code{TRUE}.}
+\item{outside}{Whether to include works outside the corpus. Default \code{FALSE},
+the papers of the data alone: the works outside them need a bibnets that
+reads them, which \code{TRUE} asks for and refuses without.}
 
 \item{cited_span}{With \code{outside = TRUE}, first and last publication year of the
 works outside the corpus, such as \code{c(2000, 2026)}; \code{NA} leaves an end open.

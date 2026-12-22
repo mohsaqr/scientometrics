@@ -429,8 +429,7 @@
 #' @param remove Authors excluded before the ranking: a character vector, or a
 #'   data frame or file with the names in the first column. Whole names are
 #'   compared, without regard to capitals and spacing. Default `NULL`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
-#'   the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with two tables. `plot()` draws the years of
 #'   each author, with points sized by papers and shaded by citations per year.
@@ -606,8 +605,7 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'   vector, or a data frame or file with the values in the first column. Whole
 #'   values are compared, without regard to capitals and spacing. Default
 #'   `NULL`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
-#'   the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @param cited Cited references stored apart from the papers: a table of
 #'   [reference_read()] or [reference_extract()] created with `id` and matched to
 #'   the column `id` of `data`, which then contains no references. The table
@@ -932,8 +930,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #'   papers.
 #' @param drop Years excluded before the analysis, such as `2026` for an
 #'   incomplete year. Default `NULL`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
-#'   the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #' @param cited Cited references stored apart from the papers: a table of
 #'   [reference_read()] or [reference_extract()] created with `id` and matched to
 #'   the column `id` of `data`, which then contains no references. The table
@@ -1539,8 +1536,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' @param n Number of papers returned and drawn, the most locally cited first; a
 #'   positive integer, or `Inf` or `"all"` for all papers. Default 20. The scores
 #'   of authors include all papers for every `n`.
-#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
-#'   the type of figure, such as `"bar"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 #'
 #' @return A `scientometrics_result` with three tables. `plot()` draws the local
 #'   citation scores as bars.
@@ -1682,7 +1678,9 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' @param min_lcs Minimum LCS; a non-negative integer. Default 1. The value 0
 #'   includes the papers of the corpus without local citations.
 #' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
-#' @param outside Whether to include works outside the corpus. Default `TRUE`.
+#' @param outside Whether to include works outside the corpus. Default `FALSE`,
+#'   the papers of the data alone: the works outside them need a bibnets that
+#'   reads them, which `TRUE` asks for and refuses without.
 #' @param cited_span With `outside = TRUE`, first and last publication year of the
 #'   works outside the corpus, such as `c(2000, 2026)`; `NA` leaves an end open.
 #'   Works outside the corpus without a year are then excluded. Papers of the
@@ -1751,7 +1749,7 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #'   [reference_match()] for the links, [bibnets::historiograph()].
 #' @export
 citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
-                                   id = NULL, by = c("doi", "title"), span = NULL, outside = TRUE, cited_span = NULL,
+                                   id = NULL, by = c("doi", "title"), span = NULL, outside = FALSE, cited_span = NULL,
                                    fetch = FALSE, key = NULL, plot = FALSE, cited = NULL) {
   by <- .ct_by(by)
   n <- .bb_n(n)
