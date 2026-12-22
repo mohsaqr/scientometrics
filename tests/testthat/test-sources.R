@@ -270,24 +270,36 @@ test_that("data_deduplicate() and bibliometrix on a Web of Science and a Scopus 
   invisible(utils::capture.output(merged <- bibliometrix::mergeDbSources(wos, scopus)))
   removed_here <- ours$removed$ROW
   removed_there <- setdiff(stacked$ROW, merged$ROW)
+  letters_only <- \(text) gsub("[^A-Z0-9]", "", toupper(text))
   expect_equal(nrow(stacked), 816L)
   expect_equal(nrow(ours$papers), 598L)
-  expect_equal(nrow(merged), 597L)
-  # The 209 records removed by both are the same; 9 are removed here only and 10 there only. One of the 10 is a
-  # paper that Scopus lists twice, under two spellings of its journal (rows 519 and 520).
-  expect_length(intersect(removed_here, removed_there), 209L)
-  only_here <- setdiff(removed_here, removed_there)
-  only_there <- setdiff(removed_there, removed_here)
+  expect_equal(nrow(merged), 596L)
+  # Which copy of a pair goes is each function's own choice, and the two choose differently: of the same
+  # paper of 2016, bibliometrix drops row 2 where this drops row 337. Counted row by row that is two
+  # disagreements and not none, which puts 41 and 43 rows apart where 9 and 8 duplicates are. The
+  # duplicates found are compared instead, by the title and year their copies share.
+  group <- paste(letters_only(stacked$title), stacked$year)
+  groups_here <- unique(group[match(removed_here, stacked$ROW)])
+  groups_there <- unique(group[match(removed_there, stacked$ROW)])
+  expect_length(intersect(groups_here, groups_there), 206L)
+  only_here <- setdiff(groups_here, groups_there)
+  only_there <- setdiff(groups_there, groups_here)
   expect_length(only_here, 9L)
-  expect_length(only_there, 10L)
-  # Removed here only: the titles differ in punctuation, which bibliometrix keeps as a
-  # missing space ("BIBLIOMETRICS/THEORY" against "BIBLIOMETRICS THEORY").
-  letters_only <- \(text) gsub("[^A-Z0-9]", "", toupper(text))
-  gone <- ours$removed[match(only_here, ours$removed$ROW), ]
-  expect_identical(letters_only(gone$title), letters_only(stacked$title[match(gone$duplicate_of, stacked$id)]))
-  # Removed there only: titles and years shared by two journals of one database, put in review here.
-  in_review <- stacked$id[match(only_there, stacked$ROW)]
-  expect_true(all(in_review %in% c(ours$review$id, ours$review$other_id)))
+  expect_length(only_there, 8L)
+  # Found here only: the copies differ in punctuation, which bibliometrix reads as two titles
+  # ("BIBLIOMETRICS/THEORY" against "BIBLIOMETRICS THEORY"), so it keeps them both.
+  punctuation <- vapply(only_here, \(k) {
+    titles <- stacked$title[group == k]
+    length(unique(titles)) > 1L && length(unique(letters_only(titles))) == 1L
+  }, logical(1))
+  expect_true(all(punctuation))
+  # Found there only: seven are a title and year shared by two or three journals, which this puts in
+  # `review` instead of removing; the eighth is Barre's paper, dated 1994 by one database and 1995 by the
+  # other, which no rule here joins across years (below).
+  reviewed <- vapply(only_there, \(k) any(stacked$id[group == k] %in% c(ours$review$id, ours$review$other_id)),
+                     logical(1))
+  expect_equal(sum(reviewed), 7L)
+  expect_equal(sum(!reviewed), 1L)
   # duplicatedMatching(tol = 0.95) removes no more than its exact matching: rows of the
   # whole matrix of similarities must be equal for a record to go.
   M <- data_bibliometrix(stacked)
@@ -295,6 +307,18 @@ test_that("data_deduplicate() and bibliometrix on a Web of Science and a Scopus 
                nrow(bibliometrix::duplicatedMatching(M, Field = "TI", exact = TRUE)))
   similar <- quiet(data_deduplicate(stacked, tolerance = 0.95))
   expect_true(all(similar$review$similarity[similar$review$reason == "similar titles"] >= 0.95))
+  # A copy of one paper dated by two databases a year apart (Barre, Scientometrics 1994 and 1995, rows 272
+  # and 766) is put in `review` and not removed: no rule here tolerates a year of difference, where
+  # bibliometrix 5.6.0 joins such a pair itself when the title is unique and long, the first author shares a
+  # word and the source is the same. `confirmed` removes it once a person has checked it.
+  barre <- stacked$id[stacked$ROW %in% c(272L, 766L)]
+  expect_length(barre, 2L)
+  loose <- quiet(data_deduplicate(stacked, keep = "first", within_year = FALSE, tolerance = 0.95))
+  expect_false(any(loose$removed$ROW %in% c(272L, 766L)))
+  expect_true(any(loose$review$id %in% barre & loose$review$other_id %in% barre))
+  decided <- quiet(data_deduplicate(stacked, keep = "first",
+                                    confirmed = data.frame(id = barre[2L], other_id = barre[1L])))
+  expect_true(any(decided$removed$ROW == 766L))
 })
 
 test_that("a deduplication is drawn, without a title", {
