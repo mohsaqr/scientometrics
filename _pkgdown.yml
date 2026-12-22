@@ -2,6 +2,7 @@ url: https://pak.dynasite.org/scientometrics
 
 template:
   bootstrap: 5
+  math-rendering: katex
 
 navbar:
   structure:

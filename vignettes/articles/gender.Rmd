@@ -100,12 +100,23 @@ stored in the cache of the package; the call reads the 1,523 answers needed at t
 confidence is not a measured probability. The threshold is 0.90, because most confidence values are 0.90 or
 0.95.
 
-```{r ai}
+The call is not run when the article is built: the model answers from the browser, and the article would ask
+for them again on every build. The table below is the result it gave.
+
+```{r ai, eval = FALSE}
 gendered_nano <- gender_infer(papers, method = c("names", "ai"), model = "gemini-nano", threshold = 0.90)
 women_nano <- gender_authorship(gendered_nano)
 positions_nano <- get_results(women_nano, table = "positions")
 positions_nano
 ```
+
+| position | authorships | assigned | percent_assigned | women | men | percent_women | percent_women_fractional |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| all | 10,415 | 9,898 | 95.04 | 6,975 | 2,923 | 70.47 | 74.50 |
+| first | 2,078 | 1,982 | 95.38 | 1,483 | 499 | 74.82 | |
+| last | 2,078 | 1,993 | 95.91 | 1,411 | 582 | 70.80 | |
+| middle | 4,927 | 4,634 | 94.05 | 3,063 | 1,571 | 66.10 | |
+| sole | 1,332 | 1,289 | 96.77 | 1,018 | 271 | 78.98 | |
 
 The assigned share increases to 94.1% of the authors (6,414 of 6,818) and 95.0% of the authorships. Women hold
 70.5% of the assigned authorships, 74.8% of first and 70.8% of last authorships, within 2.3 percentage points
