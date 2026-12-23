@@ -3,11 +3,21 @@ url: https://pak.dynasite.org/scientometrics
 template:
   bootstrap: 5
   math-rendering: katex
+  light-switch: true
+  bslib:
+    # The first colour of the figures (Okabe-Ito), so the site and the plots agree.
+    primary: "#0072B2"
+    link-color: "#0072B2"
+    base_font: {google: "Source Sans 3"}
+    heading_font: {google: "Source Sans 3"}
+    code_font: {google: "JetBrains Mono"}
+  theme: atom-one-light
+  theme-dark: atom-one-dark
 
 navbar:
   structure:
     left:  [intro, reference, articles, news]
-    right: [search]
+    right: [search, lightswitch, github]
 
 articles:
 - title: Tutorial

@@ -38,3 +38,22 @@ main .result-tables table:not([data-wide]) { display: table; }
 }
 main .sourceCode img { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
 main .r-plt a img { cursor: zoom-in; }
+
+/* The navbar in the first colour of the figures (Okabe-Ito), darker where the page is dark.
+   pkgdown drops its own `navbar: bg:` when the light switch is on, so the colour is set here. */
+.navbar {
+  background-color: #0072B2 !important;
+  border-bottom: 1px solid rgba(0, 0, 0, .12);
+}
+[data-bs-theme="dark"] .navbar {
+  background-color: #044f7f !important;
+  border-bottom-color: rgba(255, 255, 255, .10);
+}
+.navbar .navbar-brand,
+.navbar .nav-link,
+.navbar .nav-text,
+.navbar .navbar-toggler-icon { color: #ffffff; }
+.navbar .nav-link:hover,
+.navbar .nav-link:focus { color: rgba(255, 255, 255, .78); }
+.navbar .dropdown-toggle::after { color: #ffffff; }
+.navbar .navbar-toggler { border-color: rgba(255, 255, 255, .4); }

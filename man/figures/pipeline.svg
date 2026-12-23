@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" width="780" height="250"
+     font-family="'Source Sans 3', 'Helvetica Neue', Arial, sans-serif" role="img"
+     aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">The pipeline of scientometrics</title>
+  <desc id="pipeline-desc">Three stages. Import reads and joins exports with data_read, data_merge and
+    data_subset. Cleaning gives one written form to authors, keywords, institutions and references with
+    data_clean and the four cleaners. Analysis runs a subject such as field, authors or keywords, and
+    get_results and plot return its tables and figures.</desc>
+  <style>
+    .stage { font-size: 16px; font-weight: 600; fill: #111111; }
+    .fn    { font-size: 13px; fill: #44474d; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+    .note  { font-size: 12.5px; fill: #6a6e76; }
+    .box   { fill: #ffffff; }
+    .arrow { fill: #9aa0a6; }
+    @media (prefers-color-scheme: dark) {
+      .stage { fill: #e8eaed; }
+      .fn    { fill: #b9bec6; }
+      .note  { fill: #949aa3; }
+      .box   { fill: #16191d; }
+      .arrow { fill: #767b83; }
+    }
+  </style>
+
+  <!-- import -->
+  <rect class="box" x="8" y="20" width="214" height="54" rx="8" fill-opacity="1"
+        stroke="#0072B2" stroke-width="2"/>
+  <text class="stage" x="115" y="53" text-anchor="middle">Import</text>
+  <text class="fn" x="115" y="100" text-anchor="middle">data_read()</text>
+  <text class="fn" x="115" y="122" text-anchor="middle">data_merge()</text>
+  <text class="fn" x="115" y="144" text-anchor="middle">data_subset()</text>
+  <text class="note" x="115" y="220" text-anchor="middle">9 databases, 22 export formats</text>
+
+  <path class="arrow" d="M234 47 h30 v-7 l18 13 -18 13 v-7 h-30 z"/>
+
+  <!-- cleaning -->
+  <rect class="box" x="294" y="20" width="214" height="54" rx="8"
+        stroke="#E69F00" stroke-width="2"/>
+  <text class="stage" x="401" y="53" text-anchor="middle">Cleaning</text>
+  <text class="fn" x="401" y="100" text-anchor="middle">data_clean()</text>
+  <text class="fn" x="401" y="122" text-anchor="middle">author_clean()</text>
+  <text class="fn" x="401" y="144" text-anchor="middle">keyword_clean()</text>
+  <text class="fn" x="401" y="166" text-anchor="middle">institution_clean()</text>
+  <text class="fn" x="401" y="188" text-anchor="middle">reference_clean()</text>
+  <text class="note" x="401" y="220" text-anchor="middle">one written form for each name</text>
+
+  <path class="arrow" d="M520 47 h30 v-7 l18 13 -18 13 v-7 h-30 z"/>
+
+  <!-- analysis -->
+  <rect class="box" x="580" y="20" width="192" height="54" rx="8"
+        stroke="#009E73" stroke-width="2"/>
+  <text class="stage" x="676" y="53" text-anchor="middle">Analysis</text>
+  <text class="fn" x="676" y="100" text-anchor="middle">field()</text>
+  <text class="fn" x="676" y="122" text-anchor="middle">authors()</text>
+  <text class="fn" x="676" y="144" text-anchor="middle">keywords()</text>
+  <text class="fn" x="676" y="166" text-anchor="middle">sources()</text>
+  <text class="fn" x="676" y="188" text-anchor="middle">citations()</text>
+  <text class="note" x="676" y="220" text-anchor="middle">get_results(), plot()</text>
+</svg>
