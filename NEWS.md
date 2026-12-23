@@ -4,6 +4,17 @@
   `outside` is `FALSE`, since the works outside them need a bibnets that
   reads them, which no released version does. `outside = TRUE` asks for
   them and says so where it cannot. The default call worked nowhere before.
+* `theme_map()` and `theme_evolution()` take `pagerank`: `"cluster"` reads
+  the PageRank of a keyword within its own theme, where `"network"`, the
+  default, reads it over the whole co-occurrence network. It decides the
+  theme a paper is assigned to, and in `theme_evolution()` how a lineage is
+  weighed: the share of the source theme's PageRank its shared keywords
+  carry, which runs one way, where the default keeps the shared occurrences
+  over the smaller theme. With `cluster_on = "weight"` it is the method of
+  Aria, D'Aniello, Misuraca and Spano (2026), which the help pages now cite
+  beside Callon et al. (1991) and Cobo et al. (2011). The words of a map
+  carry their `pagerank_in_theme`. Nothing changes for a caller who does not
+  ask for it.
 * A result that has one figure says so when `plot` asks for a kind of
   figure, in place of the refusal of a `keyword_trends()` result it was
   taken for: `field_growth()`, `field_lifecycle()`, `field_trends()`,

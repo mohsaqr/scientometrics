@@ -140,8 +140,8 @@
 }
 
 # The PageRank of each word: over the whole network ("network"), or within its own theme, on the
-# co-occurrence counts among the words of that theme ("cluster"; Aria et al., 2026). Within a theme the
-# values of its words sum to 1, so a word is read against the theme it belongs to and not against the field.
+# co-occurrence counts among the words of that theme ("cluster"; Aria et al., 2026), so that a word is read
+# against the theme it belongs to and not against the field.
 .tm_pagerank <- function(graph, counts, group, where) {
   if (identical(where, "network")) {
     return(as.vector(igraph::page_rank(graph, directed = FALSE, damping = 0.85)$vector))
@@ -532,6 +532,9 @@
 #'   * `cluster`, `name`: the theme; `NA` for a community without a keyword of
 #'     `min_freq` papers;
 #'   * `share_of_cluster`, `pagerank`, `score`: \eqn{s_i}, \eqn{p_i} and the score;
+#'   * `pagerank_in_theme`: the PageRank of the keyword within its own theme,
+#'     on the co-occurrence counts among that theme's keywords; what
+#'     `pagerank = "cluster"` reads;
 #'   * `kept`: whether the keyword has at least `min_freq` papers.
 #'
 #'   `get_results(x, "links")`, one row per link:

@@ -166,6 +166,9 @@ diagram, with bubbles proportional in area to \code{frequency}.
 \item \code{cluster}, \code{name}: the theme; \code{NA} for a community without a keyword of
 \code{min_freq} papers;
 \item \code{share_of_cluster}, \code{pagerank}, \code{score}: \eqn{s_i}, \eqn{p_i} and the score;
+\item \code{pagerank_in_theme}: the PageRank of the keyword within its own theme,
+on the co-occurrence counts among that theme's keywords; what
+\code{pagerank = "cluster"} reads;
 \item \code{kept}: whether the keyword has at least \code{min_freq} papers.
 }
 
